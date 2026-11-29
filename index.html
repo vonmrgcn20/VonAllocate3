@@ -21,18 +21,15 @@
   <!-- QRPh EMVCo Scanner & Dynamic QR Code Generator -->
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Poppins"', '"Montserrat"', 'system-ui', '-apple-system', 'sans-serif'],
-            display: ['"Montserrat"', '"Poppins"', 'system-ui', 'sans-serif'],
-            num: ['"Poppins"', '"Montserrat"', 'system-ui', 'sans-serif'],
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
+            display: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
+            num: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
           }
         }
       }
@@ -69,27 +66,46 @@
       box-sizing: border-box;
     }
 
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+    @media (min-width: 768px) {
+      html {
+        font-size: 17px;
+      }
+    }
+    @media (min-width: 1024px) {
+      html {
+        font-size: 18px;
+      }
+    }
+
     html, body {
       max-width: 100%;
       overflow-x: clip;
     }
 
     body {
-      font-family: 'Poppins', 'Montserrat', system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 0.94rem;
+      line-height: 1.48;
       background-color: var(--bg-canvas);
       color: var(--text-primary);
       user-select: none;
       transition: background-color 0.2s ease, color 0.2s ease;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     h1, h2, h3, h4 {
-      font-family: 'Montserrat', 'Poppins', system-ui, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      letter-spacing: -0.01em;
     }
 
     input, textarea, select {
       user-select: text;
-      font-family: 'Poppins', 'Montserrat', system-ui, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       min-width: 0;
       max-width: 100%;
     }
@@ -104,11 +120,26 @@
       word-break: break-word;
     }
 
-    /* High-Legibility Poppins/Montserrat Tabular Numbers */
+    /* High-Legibility Facebook-Style Tabular Numbers */
     .mono-num {
-      font-family: 'Poppins', 'Montserrat', system-ui, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.01em;
+      font-feature-settings: "tnum" 1;
+      letter-spacing: 0.005em;
+    }
+
+    /* Keep small metadata labels legible at 80%-90% zoom across devices */
+    html .text-\[9px\] {
+      font-size: 0.72rem;
+      line-height: 1.35;
+    }
+    html .text-\[10px\] {
+      font-size: 0.76rem;
+      line-height: 1.38;
+    }
+    html .text-\[11px\] {
+      font-size: 0.82rem;
+      line-height: 1.42;
     }
 
     .app-card {
@@ -497,11 +528,21 @@
 
     .confetti-piece {
       position: absolute;
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 2px;
       pointer-events: none;
-      animation: confettiBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: confettiBurst 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mission-pop-card {
+        animation: none !important;
+      }
+      .confetti-piece {
+        animation: none !important;
+        opacity: 0 !important;
+      }
     }
 
     /* QRPh Scannable Frame Glow */
@@ -1431,227 +1472,260 @@
       </section>
 
       <!-- ==================== PAGE 3: WANTS / DREAM / INVESTMENT ==================== -->
-      <section id="page-goals" class="hidden p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-5 min-w-0">
+      <section id="page-goals" class="hidden p-3 sm:p-6 max-w-[1440px] mx-auto space-y-4 min-w-0">
 
-        <div class="app-card rounded-2xl p-4 sm:p-5 space-y-3.5 border-l-4 border-l-purple-500 min-w-0">
-          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 min-w-0">
+        <!-- Simplified Vault Summary Header -->
+        <div class="app-card rounded-2xl p-4 sm:p-5 space-y-3.5 min-w-0">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 min-w-0">
             <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-              <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 border border-purple-500/30 flex items-center justify-center shrink-0">
+              <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 border border-purple-500/25 flex items-center justify-center shrink-0">
                 <i data-lucide="target" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <h3 class="text-sm font-bold">Wants, Dreams &amp; Investment Vault</h3>
-                  <span id="goals-overall-pct-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30 mono-num whitespace-nowrap">
+                  <h3 class="text-base font-bold tracking-tight">Wants, Dreams &amp; Investment Vault</h3>
+                  <span id="goals-overall-pct-pill" class="text-xs font-bold text-purple-400 mono-num whitespace-nowrap">
                     0% Funded
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30 whitespace-nowrap">
-                    Smart Auto-Categorizer
                   </span>
                 </div>
                 <p id="goals-research-insight" class="text-xs mt-0.5 break-words" style="color: var(--text-secondary)">
-                  Save first before buying — set a deadline on any item to auto-calculate &amp; boost weekly allocations.
+                  Save first before buying &mdash; divide prices into weekly schedules or fund at your own pace.
                 </p>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-5 xl:flex xl:flex-wrap items-center gap-2.5 sm:gap-4 text-left sm:text-right pt-2 xl:pt-0 border-t xl:border-t-0 app-divider min-w-0">
-              <div class="p-2 sm:p-0 rounded-xl app-subcard sm:bg-transparent sm:border-0 min-w-0">
-                <div class="text-[10px] uppercase tracking-wider font-semibold truncate" style="color: var(--text-muted)">Total Saved Up</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-wrap items-center gap-2.5 sm:gap-5 pt-2.5 lg:pt-0 border-t lg:border-t-0 app-divider min-w-0">
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider font-semibold truncate" style="color: var(--text-muted)">Total Saved</div>
                 <div id="goals-total-saved" class="text-sm font-extrabold text-emerald-400 mono-num truncate">₱0.00</div>
               </div>
-              <div class="p-2 sm:p-0 rounded-xl app-subcard sm:bg-transparent sm:border-0 min-w-0">
+              <div class="min-w-0">
                 <div class="text-[10px] uppercase tracking-wider font-semibold truncate" style="color: var(--text-muted)">Total Target</div>
                 <div id="goals-total-target" class="text-sm font-bold mono-num truncate">₱0.00</div>
               </div>
-              <div class="p-2 sm:p-0 rounded-xl app-subcard sm:bg-transparent sm:border-0 min-w-0">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-pink-400 truncate">Wants</div>
-                <div id="goals-sum-wants" class="text-xs font-bold text-pink-400 mono-num truncate">₱0</div>
-              </div>
-              <div class="p-2 sm:p-0 rounded-xl app-subcard sm:bg-transparent sm:border-0 min-w-0">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-purple-400 truncate">Dreams</div>
-                <div id="goals-sum-dream" class="text-xs font-bold text-purple-400 mono-num truncate">₱0</div>
-              </div>
-              <div class="col-span-2 sm:col-span-1 p-2 sm:p-0 rounded-xl app-subcard sm:bg-transparent sm:border-0 min-w-0">
-                <div class="text-[10px] uppercase tracking-wider font-semibold text-cyan-400 truncate">Investments</div>
-                <div id="goals-sum-invest" class="text-xs font-bold text-cyan-400 mono-num truncate">₱0</div>
+              <div class="col-span-2 sm:col-span-1 min-w-0">
+                <div class="text-[10px] uppercase tracking-wider font-semibold text-purple-400 truncate">Active Weekly</div>
+                <div id="goals-weekly-boost-total" class="text-sm font-extrabold text-purple-400 mono-num truncate">₱0.00/wk</div>
               </div>
             </div>
           </div>
 
           <div>
-            <div class="w-full h-2.5 rounded-full overflow-hidden flex app-subcard">
+            <div class="w-full h-2 rounded-full overflow-hidden flex app-subcard">
               <div id="goals-bar-invest" class="bg-cyan-400 h-full transition-all duration-300" style="width: 34%"></div>
               <div id="goals-bar-dream" class="bg-purple-500 h-full transition-all duration-300" style="width: 33%"></div>
               <div id="goals-bar-wants" class="bg-pink-500 h-full transition-all duration-300" style="width: 33%"></div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] mt-2" style="color: var(--text-secondary)">
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-cyan-400 inline-block shrink-0"></span> Investment (<span id="goals-pct-invest">0%</span>)</span>
-                <span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-purple-500 inline-block shrink-0"></span> Dream (<span id="goals-pct-dream">0%</span>)</span>
-                <span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-2 h-2 rounded-full bg-pink-500 inline-block shrink-0"></span> Wants (<span id="goals-pct-wants">0%</span>)</span>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span class="flex items-center gap-1.5 whitespace-nowrap">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400 inline-block shrink-0"></span>
+                  Investment <strong id="goals-sum-invest" class="text-cyan-400 mono-num">₱0</strong> (<span id="goals-pct-invest">0%</span>)
+                </span>
+                <span class="flex items-center gap-1.5 whitespace-nowrap">
+                  <span class="w-2 h-2 rounded-full bg-purple-500 inline-block shrink-0"></span>
+                  Dream <strong id="goals-sum-dream" class="text-purple-400 mono-num">₱0</strong> (<span id="goals-pct-dream">0%</span>)
+                </span>
+                <span class="flex items-center gap-1.5 whitespace-nowrap">
+                  <span class="w-2 h-2 rounded-full bg-pink-500 inline-block shrink-0"></span>
+                  Wants <strong id="goals-sum-wants" class="text-pink-400 mono-num">₱0</strong> (<span id="goals-pct-wants">0%</span>)
+                </span>
               </div>
-              <span id="goals-weekly-boost-total" class="font-semibold text-purple-400 mono-num">Weekly Deadline Boost: ₱0.00/wk</span>
+              <span id="goals-active-vault-summary" class="text-[11px] font-semibold mono-num whitespace-nowrap" style="color: var(--text-muted)">0 active allocating</span>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start min-w-0">
-
-          <div class="lg:col-span-5 xl:col-span-4 app-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-              </div>
-              <div class="min-w-0">
-                <h3 class="text-sm font-bold truncate">Add Goal or Saved Item</h3>
-                <p class="text-[11px] break-words" style="color: var(--text-secondary)">Auto-categorized using behavioral &amp; ROI research</p>
-              </div>
-            </div>
-
-            <form id="add-goal-form" onsubmit="handleAddGoalSubmit(event)" class="space-y-3">
-              <div class="min-w-0">
-                <label class="block text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--text-secondary)">
-                  Item / Dream / Investment Name
-                </label>
-                <input id="goal-input-name" type="text" required placeholder="e.g. Pag-IBIG MP2, Japan Trip, Nike Shoes..."
-                  oninput="handleGoalInputLivePreview()"
-                  class="w-full px-3 py-2.5 rounded-xl app-input text-xs font-semibold" />
-              </div>
-
-              <div class="p-3 rounded-xl app-subcard space-y-2.5 border border-purple-500/25 min-w-0">
-                <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <span class="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 min-w-0" style="color: var(--text-muted)">
-                    <i data-lucide="brain-circuit" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
-                    <span id="goal-auto-mode-label" class="truncate">Research Auto-Category</span>
-                  </span>
-                  <span id="goal-research-tag" class="px-2 py-0.5 rounded-md text-[10px] font-bold pill-pink whitespace-nowrap shrink-0">
-                    Lifestyle Dial
-                  </span>
-                </div>
-
-                <div class="flex flex-wrap gap-1.5" id="goal-category-pills">
-                  <button type="button" onclick="selectGoalCategoryManual('Wants')" id="cat-pill-Wants"
-                    class="flex-1 min-w-[78px] py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer pill-pink whitespace-nowrap text-center">
-                    Wants
-                  </button>
-                  <button type="button" onclick="selectGoalCategoryManual('Dream')" id="cat-pill-Dream"
-                    class="flex-1 min-w-[78px] py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer app-card opacity-65 hover:opacity-100 whitespace-nowrap text-center">
-                    Dream
-                  </button>
-                  <button type="button" onclick="selectGoalCategoryManual('Investment')" id="cat-pill-Investment"
-                    class="flex-1 min-w-[92px] py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer app-card opacity-65 hover:opacity-100 whitespace-nowrap text-center">
-                    Investment
-                  </button>
-                </div>
-
-                <p id="goal-research-reason" class="text-[11px] leading-relaxed break-words" style="color: var(--text-secondary)">
-                  Type any item above — our classifier checks asset ROI, cost magnitude, and 50/30/20 spending rules.
-                </p>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2.5 min-w-0">
-                <div class="min-w-0">
-                  <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 truncate" style="color: var(--text-secondary)">Target Price</label>
-                  <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
-                    <input id="goal-input-target" type="text" inputmode="decimal" required placeholder="0"
-                      oninput="handleGoalInputLivePreview()"
-                      class="w-full pl-7 pr-3 py-2.5 rounded-xl app-input text-xs font-bold mono-num" />
-                  </div>
-                </div>
-                <div class="min-w-0">
-                  <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 truncate" style="color: var(--text-secondary)">Already Saved</label>
-                  <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
-                    <input id="goal-input-saved" type="text" inputmode="decimal" placeholder="0"
-                      oninput="handleGoalInputLivePreview()"
-                      class="w-full pl-7 pr-3 py-2.5 rounded-xl app-input text-xs font-bold text-emerald-400 mono-num" />
-                  </div>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
-                <div class="min-w-0">
-                  <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 truncate" style="color: var(--text-secondary)">Saved In Wallet</label>
-                  <select id="goal-input-bank" class="w-full px-2.5 py-2.5 rounded-xl app-input text-xs font-semibold"></select>
-                </div>
-                <div class="min-w-0">
-                  <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 truncate" style="color: var(--text-secondary)">Deadline (Optional)</label>
-                  <input id="goal-input-deadline" type="date"
-                    onchange="handleGoalInputLivePreview()"
-                    class="w-full px-2.5 py-2.5 rounded-xl app-input text-xs font-semibold" />
-                </div>
-              </div>
-
-              <div class="min-w-0">
-                <label class="block text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--text-secondary)">Note / Purpose (Optional)</label>
-                <input id="goal-input-note" type="text" placeholder="e.g. For freelance video editing or emergency buffer"
-                  oninput="handleGoalInputLivePreview()"
-                  class="w-full px-3 py-2.5 rounded-xl app-input text-xs" />
-              </div>
-
-              <div class="p-3 rounded-xl app-subcard space-y-2 min-w-0">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span id="goal-pace-label" class="min-w-0 break-words" style="color: var(--text-secondary)">No deadline &bull; Save at your own pace</span>
-                  <strong id="goal-pace-weekly" class="text-purple-400 mono-num whitespace-nowrap shrink-0">₱0.00/wk</strong>
-                </div>
-
-                <label id="goal-allocate-weekly-row" class="hidden flex items-center gap-2 text-[11px] cursor-pointer pt-1 border-t app-divider" style="color: var(--text-secondary)">
-                  <input id="goal-input-allocate-weekly" type="checkbox" checked class="aesthetic-checkbox" />
-                  <span>Allocate this weekly amount in Budget to buy faster</span>
-                </label>
-              </div>
-
-              <button type="submit"
-                class="w-full py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs shadow-md shadow-purple-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
-                <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
-                <span>Save to Goal Vault</span>
-              </button>
-            </form>
+        <!-- Primary Action Toolbar: View Switcher + Collapse/Expand + Add Drawer Toggle -->
+        <div class="app-card rounded-2xl p-3 sm:p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
+          <!-- Segmented View Switcher -->
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl app-subcard w-full md:w-auto min-w-0">
+            <button type="button" id="goals-view-btn-all" onclick="setGoalsViewMode('all')"
+              class="flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer bg-purple-600 text-white shadow-xs">
+              All Vaults (<span id="goals-view-count-all">0</span>)
+            </button>
+            <button type="button" id="goals-view-btn-active" onclick="setGoalsViewMode('active-vault')"
+              class="flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer opacity-75 hover:opacity-100 flex items-center justify-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+              <span>Active Vault View (<span id="goals-view-count-active">0</span>)</span>
+            </button>
           </div>
 
-          <div class="lg:col-span-7 xl:col-span-8 space-y-4 min-w-0">
-            <div class="app-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
-              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar min-w-0" id="goals-filter-tabs">
-                <button type="button" onclick="setGoalsFilter('All')" data-filter="All"
-                  class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white whitespace-nowrap shrink-0 transition cursor-pointer">
-                  All (<span id="filter-count-All">0</span>)
-                </button>
-                <button type="button" onclick="setGoalsFilter('Investment')" data-filter="Investment"
-                  class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer">
-                  Investment (<span id="filter-count-Investment">0</span>)
-                </button>
-                <button type="button" onclick="setGoalsFilter('Dream')" data-filter="Dream"
-                  class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer">
-                  Dream (<span id="filter-count-Dream">0</span>)
-                </button>
-                <button type="button" onclick="setGoalsFilter('Wants')" data-filter="Wants"
-                  class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer">
-                  Wants (<span id="filter-count-Wants">0</span>)
-                </button>
-                <button type="button" onclick="setGoalsFilter('Achieved')" data-filter="Achieved"
-                  class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer">
-                  Achieved (<span id="filter-count-Achieved">0</span>)
-                </button>
-              </div>
-
-              <div class="flex items-center justify-end gap-2 shrink-0">
-                <span class="text-[11px] font-semibold" style="color: var(--text-muted)">Sort:</span>
-                <select id="goals-sort-select" onchange="renderGoalsPage()"
-                  class="px-2.5 py-1.5 rounded-xl app-input text-xs font-semibold">
-                  <option value="deadline">Deadline Urgency</option>
-                  <option value="progress">Closest to 100%</option>
-                  <option value="highest">Highest Target Price</option>
-                  <option value="newest">Newest Added</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="goals-cards-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start min-w-0"></div>
+          <div class="flex flex-wrap items-center justify-end gap-2 min-w-0">
+            <button type="button" id="goals-expand-all-btn" onclick="toggleAllGoalsCards()"
+              class="px-3 py-1.5 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+              <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+              <span id="goals-expand-all-label">Expand All</span>
+            </button>
+            <button type="button" id="goals-add-toggle-btn" onclick="toggleGoalAddPanel()"
+              class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i>
+              <span id="goals-add-toggle-label">Add Vault Item</span>
+              <i id="goals-add-panel-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200 shrink-0"></i>
+            </button>
           </div>
-
         </div>
+
+        <!-- Collapsible Add Vault Item Drawer (Collapsed at Base Position) -->
+        <div id="goals-add-panel-wrap" class="accordion-content">
+          <div class="accordion-inner">
+            <div class="app-card rounded-2xl p-4 sm:p-5 space-y-3.5 border border-purple-500/25 min-w-0">
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-bold truncate">New Vault Item</h4>
+                    <p class="text-[11px] truncate" style="color: var(--text-secondary)">Auto-categorized &amp; optional weekly division</p>
+                  </div>
+                </div>
+                <button type="button" onclick="toggleGoalAddPanel(false)"
+                  class="px-2.5 py-1 rounded-lg app-subcard text-xs font-semibold hover:text-rose-400 transition cursor-pointer shrink-0">
+                  Close
+                </button>
+              </div>
+
+              <form id="add-goal-form" onsubmit="handleAddGoalSubmit(event)" class="space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 min-w-0">
+                  <div class="md:col-span-5 min-w-0">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--text-secondary)">
+                      Item / Dream / Investment Name
+                    </label>
+                    <input id="goal-input-name" type="text" required placeholder="e.g. Pag-IBIG MP2, Japan Trip, Nike Shoes..."
+                      oninput="handleGoalInputLivePreview()"
+                      class="w-full px-3 py-2 rounded-xl app-input text-xs font-semibold" />
+                  </div>
+
+                  <div class="md:col-span-3 sm:col-span-6 min-w-0">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 truncate" style="color: var(--text-secondary)">Target Price</label>
+                    <div class="relative">
+                      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
+                      <input id="goal-input-target" type="text" inputmode="decimal" required placeholder="0"
+                        oninput="handleGoalInputLivePreview()"
+                        class="w-full pl-7 pr-3 py-2 rounded-xl app-input text-xs font-bold mono-num" />
+                    </div>
+                  </div>
+
+                  <div class="md:col-span-2 sm:col-span-6 min-w-0">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 truncate" style="color: var(--text-secondary)">Already Saved</label>
+                    <div class="relative">
+                      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
+                      <input id="goal-input-saved" type="text" inputmode="decimal" placeholder="0"
+                        oninput="handleGoalInputLivePreview()"
+                        class="w-full pl-7 pr-3 py-2 rounded-xl app-input text-xs font-bold text-emerald-400 mono-num" />
+                    </div>
+                  </div>
+
+                  <div class="md:col-span-2 min-w-0">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 truncate" style="color: var(--text-secondary)">Wallet</label>
+                    <select id="goal-input-bank" class="w-full px-2.5 py-2 rounded-xl app-input text-xs font-semibold"></select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 min-w-0 items-end">
+                  <div class="md:col-span-4 min-w-0">
+                    <div class="flex items-center justify-between gap-1.5 mb-1">
+                      <span id="goal-auto-mode-label" class="text-[10px] font-bold uppercase tracking-wider truncate" style="color: var(--text-secondary)">Category</span>
+                      <span id="goal-research-tag" class="text-[10px] font-semibold truncate" style="color: var(--text-muted)">Lifestyle Dial</span>
+                    </div>
+                    <div class="flex items-center gap-1.5" id="goal-category-pills">
+                      <button type="button" onclick="selectGoalCategoryManual('Wants')" id="cat-pill-Wants"
+                        class="flex-1 min-w-[74px] py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer pill-pink whitespace-nowrap text-center">
+                        Wants
+                      </button>
+                      <button type="button" onclick="selectGoalCategoryManual('Dream')" id="cat-pill-Dream"
+                        class="flex-1 min-w-[74px] py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer app-card opacity-65 hover:opacity-100 whitespace-nowrap text-center">
+                        Dream
+                      </button>
+                      <button type="button" onclick="selectGoalCategoryManual('Investment')" id="cat-pill-Investment"
+                        class="flex-1 min-w-[88px] py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer app-card opacity-65 hover:opacity-100 whitespace-nowrap text-center">
+                        Investment
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="md:col-span-3 min-w-0">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 truncate" style="color: var(--text-secondary)">Target Date (Optional)</label>
+                    <input id="goal-input-deadline" type="date"
+                      onchange="handleGoalInputLivePreview()"
+                      class="w-full px-2.5 py-2 rounded-xl app-input text-xs font-semibold" />
+                  </div>
+
+                  <div class="md:col-span-3 min-w-0">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider mb-1 truncate" style="color: var(--text-secondary)">Note (Optional)</label>
+                    <input id="goal-input-note" type="text" placeholder="e.g. For work or savings milestone"
+                      oninput="handleGoalInputLivePreview()"
+                      class="w-full px-3 py-2 rounded-xl app-input text-xs" />
+                  </div>
+
+                  <div class="md:col-span-2 min-w-0">
+                    <button type="submit"
+                      class="w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
+                      <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+                      <span>Save Item</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="px-3 py-2 rounded-xl app-subcard flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <span id="goal-pace-label" class="break-words" style="color: var(--text-secondary)">No deadline &bull; Save at your own pace</span>
+                    <span class="hidden sm:inline" style="color: var(--text-muted)">&middot;</span>
+                    <span id="goal-research-reason" class="text-[11px] break-words" style="color: var(--text-muted)">Auto-classifies Wants, Dreams &amp; Investments.</span>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0 ml-auto">
+                    <label id="goal-allocate-weekly-row" class="hidden flex items-center gap-1.5 text-[11px] cursor-pointer font-semibold" style="color: var(--text-secondary)">
+                      <input id="goal-input-allocate-weekly" type="checkbox" checked class="aesthetic-checkbox" />
+                      <span>Active Weekly Allocate</span>
+                    </label>
+                    <strong id="goal-pace-weekly" class="text-purple-400 mono-num whitespace-nowrap">Flexible</strong>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs + Sort Bar -->
+        <div class="app-card rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar min-w-0" id="goals-filter-tabs">
+            <button type="button" onclick="setGoalsFilter('All')" data-filter="All"
+              class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white whitespace-nowrap shrink-0 transition cursor-pointer">
+              All (<span id="filter-count-All">0</span>)
+            </button>
+            <button type="button" onclick="setGoalsFilter('Investment')" data-filter="Investment"
+              class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer">
+              Investment (<span id="filter-count-Investment">0</span>)
+            </button>
+            <button type="button" onclick="setGoalsFilter('Dream')" data-filter="Dream"
+              class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer">
+              Dream (<span id="filter-count-Dream">0</span>)
+            </button>
+            <button type="button" onclick="setGoalsFilter('Wants')" data-filter="Wants"
+              class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer">
+              Wants (<span id="filter-count-Wants">0</span>)
+            </button>
+            <button type="button" id="goal-filter-tab-Achieved" onclick="setGoalsFilter('Achieved')" data-filter="Achieved"
+              class="goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer">
+              Achieved (<span id="filter-count-Achieved">0</span>)
+            </button>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 shrink-0">
+            <span class="text-[11px] font-semibold" style="color: var(--text-muted)">Sort:</span>
+            <select id="goals-sort-select" onchange="renderGoalsPage()"
+              class="px-2.5 py-1.5 rounded-xl app-input text-xs font-semibold">
+              <option value="deadline">Deadline Urgency</option>
+              <option value="progress">Closest to 100%</option>
+              <option value="highest">Highest Target Price</option>
+              <option value="newest">Newest Added</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Responsive 4-Column Collapsible Cards Grid -->
+        <div id="goals-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-start min-w-0"></div>
       </section>
 
       <!-- ==================== PAGE: TO BUY (MINIMALIST NOTION-STYLE WORKSPACE) ==================== -->
@@ -2195,29 +2269,25 @@
       </section>
 
       <!-- ==================== PAGE 6: SETUP (BANKS, QRPH, FIXED, VARIABLE %) ==================== -->
-      <section id="page-setup" class="hidden p-3.5 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-5">
+      <section id="page-setup" class="hidden p-3 sm:p-6 max-w-[1440px] mx-auto space-y-4 min-w-0">
 
-        <div class="app-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 border-l-4 border-l-amber-400 min-w-0">
+        <!-- Clean Top Settings Strip -->
+        <div class="app-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 min-w-0">
           <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
-              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/25 flex items-center justify-center shrink-0">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2 min-w-0">
-                <h3 class="text-sm font-bold break-words">Priority #1: Settle Debts &amp; Daily Survival Needs First</h3>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30 shrink-0">
-                  Primary / Base Master Data
-                </span>
-              </div>
+              <h3 class="text-base font-bold tracking-tight truncate">Setup &amp; QRPh</h3>
               <p class="text-xs mt-0.5 break-words" style="color: var(--text-secondary)">
-                Everything you add or edit here becomes your <strong>primary base data &amp; values</strong> across all weeks. Settles <strong>SPaylater &amp; SLoan</strong> first, then <strong>Fixed Expenses</strong>.
+                Base wallets, QRPh codes, fixed weekly bills, variable percentages, and account history.
               </p>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 app-divider min-w-0 max-w-full">
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2.5 lg:pt-0 border-t lg:border-t-0 app-divider min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold whitespace-nowrap" style="color: var(--text-secondary)">Min Daily Food:</span>
+              <span class="text-xs font-semibold whitespace-nowrap" style="color: var(--text-secondary)">Min Food:</span>
               <div class="relative w-24">
                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
                 <input id="setup-min-daily-food" type="number" inputmode="decimal" min="0" step="5" value="60"
@@ -2225,181 +2295,248 @@
                   class="w-full pl-6 pr-2 py-2 rounded-xl app-input text-right text-xs font-bold text-orange-400 mono-num" />
               </div>
             </div>
-            <div class="flex items-center gap-2 min-w-0 max-w-full">
+            <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-semibold whitespace-nowrap" style="color: var(--text-secondary)">Debt Wallet:</span>
               <select id="setup-debt-bank-select" onchange="updateDebtBank(this.value)"
-                class="px-3 py-2 rounded-xl app-input text-xs font-bold max-w-full min-w-0"></select>
+                class="px-2.5 py-2 rounded-xl app-input text-xs font-bold max-w-[140px] min-w-0"></select>
             </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start min-w-0">
-
-          <!-- LEFT (5/4 cols): BANKS & E-WALLETS + QRPH MANAGER -->
-          <div class="lg:col-span-5 xl:col-span-4 app-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
-            <div class="flex items-center justify-between gap-2 min-w-0">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
-                  <i data-lucide="qr-code" class="w-4 h-4"></i>
-                </div>
-                <div class="min-w-0">
-                  <h3 class="text-sm font-bold truncate">Banks, Wallets &amp; QRPh</h3>
-                  <p class="text-[11px] break-words" style="color: var(--text-secondary)">Upload QRPh codes for instant 1-scan transfers</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Add New Bank Form -->
-            <form onsubmit="handleAddBank(event)" class="grid grid-cols-12 gap-2 min-w-0">
-              <input id="setup-new-bank-name" type="text" required placeholder="New bank (e.g. BPI)"
-                class="col-span-12 sm:col-span-6 lg:col-span-12 xl:col-span-6 min-w-0 px-3 py-2.5 rounded-xl app-input text-xs font-semibold" />
-              <select id="setup-new-bank-style" class="col-span-8 sm:col-span-4 lg:col-span-8 xl:col-span-4 min-w-0 px-2.5 py-2.5 rounded-xl app-input text-xs font-semibold">
-                <option value="pill-maribank">Amber</option>
-                <option value="pill-tonik">Purple</option>
-                <option value="pill-maya">Emerald</option>
-                <option value="pill-gotyme">Cyan</option>
-                <option value="pill-cimb">Red</option>
-                <option value="pill-shopeepay">Orange</option>
-                <option value="pill-gcash">GCash Blue</option>
-                <option value="pill-cash">Cash Green</option>
-                <option value="pill-blue">Blue</option>
-                <option value="pill-pink">Pink</option>
-              </select>
-              <button type="submit" class="col-span-4 sm:col-span-2 lg:col-span-4 xl:col-span-2 px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer">
-                Add
-              </button>
-            </form>
-
-            <!-- Banks List with QRPh Configuration & Assigned Expense Summary -->
-            <div id="setup-banks-list" class="space-y-2.5 min-w-0"></div>
-          </div>
-
-          <!-- RIGHT (7/8 cols): FIXED WEEKLY EXPENSES + VARIABLE PERCENTAGES -->
-          <div class="lg:col-span-7 xl:col-span-8 space-y-4 sm:space-y-5 min-w-0">
-
-            <!-- PRIORITY #2: FIXED WEEKLY EXPENSES SETUP -->
-            <div class="app-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
-              <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
-                <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
-                    <i data-lucide="receipt" class="w-4 h-4"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <h3 class="text-sm font-bold truncate">Priority #2: Fixed Weekly Expenses</h3>
-                    <p class="text-[11px] break-words" style="color: var(--text-secondary)">Primary base bills &amp; amounts across all weeks</p>
-                  </div>
-                </div>
-                <span id="setup-fixed-total-badge" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold mono-num whitespace-nowrap shrink-0">
-                  ₱724.08 / wk
-                </span>
-              </div>
-
-              <form onsubmit="handleAddFixedSetup(event)" class="grid grid-cols-12 gap-2 p-3 rounded-xl app-subcard min-w-0">
-                <input id="setup-fixed-name" type="text" required placeholder="Expense name (e.g. Gym)"
-                  class="col-span-12 sm:col-span-4 min-w-0 px-3 py-2.5 rounded-xl app-input text-xs font-semibold" />
-                <input id="setup-fixed-cycle" type="text" placeholder="Cycle (500/mo)"
-                  class="col-span-6 sm:col-span-3 min-w-0 px-3 py-2.5 rounded-xl app-input text-xs" />
-                <div class="col-span-6 sm:col-span-2 relative min-w-0">
-                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
-                  <input id="setup-fixed-amount" type="text" inputmode="decimal" required placeholder="0"
-                    class="w-full pl-6 pr-2 py-2.5 rounded-xl app-input text-xs font-bold mono-num" />
-                </div>
-                <select id="setup-fixed-bank" class="col-span-9 sm:col-span-2 min-w-0 px-2.5 py-2.5 rounded-xl app-input text-xs font-semibold"></select>
-                <button type="submit" class="col-span-3 sm:col-span-1 py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center cursor-pointer">
-                  <i data-lucide="plus" class="w-4 h-4"></i>
-                </button>
-              </form>
-
-              <div id="setup-fixed-list" class="divide-y app-divider min-w-0"></div>
-            </div>
-
-            <!-- PRIORITY #3: VARIABLE EXPENSES & PERCENTAGES SETUP -->
-            <div class="app-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
-              <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
-                <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-                    <i data-lucide="percent" class="w-4 h-4"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <h3 class="text-sm font-bold truncate">Priority #3: Variable Expenses &amp; Percentages</h3>
-                    <p class="text-[11px] break-words" style="color: var(--text-secondary)">Primary percentages for splitting remaining income</p>
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <button type="button" onclick="autoBalanceVariablePercentages()"
-                    class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-blue-500/40 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">
-                    Auto-Balance 100%
-                  </button>
-                  <span id="setup-var-pct-badge" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold mono-num whitespace-nowrap">
-                    Total: 100%
-                  </span>
-                </div>
-              </div>
-
-              <div class="p-3 rounded-xl app-subcard space-y-2 min-w-0">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted)">
-                  <span>Smart Budgeting Templates</span>
-                  <span>1-Click Apply</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 min-w-0">
-                  <button type="button" onclick="applyCreatorVariablePreset('fintech_reset')"
-                    class="p-2.5 rounded-lg app-card hover:border-blue-500/40 text-left transition cursor-pointer min-w-0">
-                    <div class="text-[11px] font-bold text-blue-400 break-words">Fintech Founder Reset</div>
-                    <div class="text-[10px] break-words" style="color: var(--text-secondary)">50% Food &bull; 15% Buffer &bull; 15% Personal</div>
-                  </button>
-                  <button type="button" onclick="applyCreatorVariablePreset('chinkee_utang')"
-                    class="p-2.5 rounded-lg app-card hover:border-amber-500/40 text-left transition cursor-pointer min-w-0">
-                    <div class="text-[11px] font-bold text-amber-400 break-words">Chinkee Bayad-Utang</div>
-                    <div class="text-[10px] break-words" style="color: var(--text-secondary)">70% Food &bull; 15% Buffer &bull; 0% Wants</div>
-                  </button>
-                  <button type="button" onclick="applyCreatorVariablePreset('chinkee_iponaryo')"
-                    class="p-2.5 rounded-lg app-card hover:border-emerald-500/40 text-left transition cursor-pointer min-w-0">
-                    <div class="text-[11px] font-bold text-emerald-400 break-words">Chinkee Iponaryo 25%</div>
-                    <div class="text-[10px] break-words" style="color: var(--text-secondary)">45% Food &bull; 25% Cash Hold &bull; 15% Personal</div>
-                  </button>
-                </div>
-              </div>
-
-              <form onsubmit="handleAddVariableSetup(event)" class="grid grid-cols-12 gap-2 p-3 rounded-xl app-subcard min-w-0">
-                <input id="setup-var-name" type="text" required placeholder="Category (e.g. Emergency)"
-                  class="col-span-12 sm:col-span-5 min-w-0 px-3 py-2.5 rounded-xl app-input text-xs font-semibold" />
-                <div class="col-span-4 sm:col-span-3 relative min-w-0">
-                  <input id="setup-var-pct" type="number" inputmode="numeric" min="0" max="100" step="1" required placeholder="10"
-                    class="w-full pl-3 pr-7 py-2.5 rounded-xl app-input text-xs font-bold mono-num" />
-                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
-                </div>
-                <select id="setup-var-bank" class="col-span-5 sm:col-span-3 min-w-0 px-2.5 py-2.5 rounded-xl app-input text-xs font-semibold"></select>
-                <button type="submit" class="col-span-3 sm:col-span-1 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center cursor-pointer">
-                  <i data-lucide="plus" class="w-4 h-4"></i>
-                </button>
-              </form>
-
-              <div id="setup-variable-list" class="divide-y app-divider min-w-0"></div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- ACCOUNT ACTIVITY LOG -->
-        <div class="app-card rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
-                <i data-lucide="history" class="w-4 h-4"></i>
-              </div>
-              <div class="min-w-0">
-                <h3 class="text-sm font-bold truncate">Account Activity Log</h3>
-                <p class="text-[11px] break-words" style="color: var(--text-secondary)">Real-time actions synced across all your open devices</p>
-              </div>
-            </div>
-            <button type="button" onclick="manualCloudSync()"
-              class="px-3 py-2 rounded-lg app-subcard hover:border-blue-500/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shrink-0">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-400"></i>
-              <span>Sync Now</span>
+            <button type="button" id="setup-expand-all-btn" onclick="toggleAllSetupSections()"
+              class="px-3 py-2 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+              <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+              <span id="setup-expand-all-label">Expand All</span>
             </button>
           </div>
+        </div>
 
-          <div id="setup-activity-list" class="max-h-60 overflow-y-auto divide-y app-divider rounded-xl app-subcard px-3.5 min-w-0"></div>
+        <!-- 2–4 Column Collapsible Panels Grid (All Collapsed at Base Position) -->
+        <div id="setup-panels-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start min-w-0">
+
+          <!-- PANEL 1: BANKS, WALLETS & QRPH -->
+          <div id="setup-panel-banks" class="app-card rounded-2xl p-4 min-w-0 transition">
+            <div role="button" tabindex="0" onclick="toggleSetupSection('banks')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSetupSection('banks');}"
+              class="flex items-center justify-between gap-2.5 cursor-pointer select-none min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h4 class="text-sm font-bold truncate">Banks &amp; QRPh</h4>
+                  <p id="setup-banks-summary" class="text-[11px] truncate mono-num" style="color: var(--text-secondary)">0 wallets &bull; 0 QR</p>
+                </div>
+              </div>
+              <i id="setup-chevron-banks" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 -rotate-90 shrink-0"></i>
+            </div>
+
+            <div id="setup-body-banks" class="accordion-content">
+              <div class="accordion-inner space-y-3.5 pt-3.5 mt-3.5 border-t app-divider min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <p class="text-xs" style="color: var(--text-secondary)">Upload QRPh images or payloads for instant 1-scan bank transfers.</p>
+                  <button type="button" onclick="toggleSetupAddDrawer('bank')"
+                    class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span id="setup-add-bank-label">Add Wallet</span>
+                  </button>
+                </div>
+
+                <div id="setup-drawer-bank" class="accordion-content">
+                  <div class="accordion-inner">
+                    <form onsubmit="handleAddBank(event)" class="grid grid-cols-12 gap-2 p-3 rounded-xl app-subcard min-w-0">
+                      <input id="setup-new-bank-name" type="text" required placeholder="New bank or wallet (e.g. BPI)"
+                        class="col-span-12 sm:col-span-6 min-w-0 px-3 py-2 rounded-xl app-input text-xs font-semibold" />
+                      <select id="setup-new-bank-style" class="col-span-8 sm:col-span-4 min-w-0 px-2.5 py-2 rounded-xl app-input text-xs font-semibold">
+                        <option value="pill-maribank">Amber</option>
+                        <option value="pill-tonik">Purple</option>
+                        <option value="pill-maya">Emerald</option>
+                        <option value="pill-gotyme">Cyan</option>
+                        <option value="pill-cimb">Red</option>
+                        <option value="pill-shopeepay">Orange</option>
+                        <option value="pill-gcash">GCash Blue</option>
+                        <option value="pill-cash">Cash Green</option>
+                        <option value="pill-blue">Blue</option>
+                        <option value="pill-pink">Pink</option>
+                      </select>
+                      <button type="submit" class="col-span-4 sm:col-span-2 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
+                        Save
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <div id="setup-banks-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 min-w-0"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 2: FIXED WEEKLY EXPENSES -->
+          <div id="setup-panel-fixed" class="app-card rounded-2xl p-4 min-w-0 transition">
+            <div role="button" tabindex="0" onclick="toggleSetupSection('fixed')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSetupSection('fixed');}"
+              class="flex items-center justify-between gap-2.5 cursor-pointer select-none min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="receipt" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h4 class="text-sm font-bold truncate">Fixed Weekly Bills</h4>
+                  <p id="setup-fixed-total-badge" class="text-[11px] font-bold text-rose-400 truncate mono-num">₱0.00 / wk</p>
+                </div>
+              </div>
+              <i id="setup-chevron-fixed" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 -rotate-90 shrink-0"></i>
+            </div>
+
+            <div id="setup-body-fixed" class="accordion-content">
+              <div class="accordion-inner space-y-3.5 pt-3.5 mt-3.5 border-t app-divider min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <p class="text-xs" style="color: var(--text-secondary)">Primary recurring bills deducted every week before variable split.</p>
+                  <button type="button" onclick="toggleSetupAddDrawer('fixed')"
+                    class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span id="setup-add-fixed-label">Add Bill</span>
+                  </button>
+                </div>
+
+                <div id="setup-drawer-fixed" class="accordion-content">
+                  <div class="accordion-inner">
+                    <form onsubmit="handleAddFixedSetup(event)" class="grid grid-cols-12 gap-2 p-3 rounded-xl app-subcard min-w-0">
+                      <input id="setup-fixed-name" type="text" required placeholder="Expense name (e.g. Gym)"
+                        class="col-span-12 sm:col-span-4 min-w-0 px-3 py-2 rounded-xl app-input text-xs font-semibold" />
+                      <input id="setup-fixed-cycle" type="text" placeholder="Cycle (500/mo)"
+                        class="col-span-6 sm:col-span-3 min-w-0 px-3 py-2 rounded-xl app-input text-xs" />
+                      <div class="col-span-6 sm:col-span-2 relative min-w-0">
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
+                        <input id="setup-fixed-amount" type="text" inputmode="decimal" required placeholder="0"
+                          class="w-full pl-6 pr-2 py-2 rounded-xl app-input text-xs font-bold mono-num" />
+                      </div>
+                      <select id="setup-fixed-bank" class="col-span-8 sm:col-span-2 min-w-0 px-2.5 py-2 rounded-xl app-input text-xs font-semibold"></select>
+                      <button type="submit" class="col-span-4 sm:col-span-1 py-2 px-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center cursor-pointer">
+                        Save
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <div id="setup-fixed-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 min-w-0"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 3: VARIABLE SPLIT (%) -->
+          <div id="setup-panel-variable" class="app-card rounded-2xl p-4 min-w-0 transition">
+            <div role="button" tabindex="0" onclick="toggleSetupSection('variable')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSetupSection('variable');}"
+              class="flex items-center justify-between gap-2.5 cursor-pointer select-none min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="percent" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h4 class="text-sm font-bold truncate">Variable Split (%)</h4>
+                  <p id="setup-var-pct-badge" class="text-[11px] font-bold text-emerald-400 truncate mono-num">Total: 100%</p>
+                </div>
+              </div>
+              <i id="setup-chevron-variable" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 -rotate-90 shrink-0"></i>
+            </div>
+
+            <div id="setup-body-variable" class="accordion-content">
+              <div class="accordion-inner space-y-3.5 pt-3.5 mt-3.5 border-t app-divider min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <p class="text-xs" style="color: var(--text-secondary)">Primary percentages for splitting remaining weekly income.</p>
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" onclick="toggleSetupAddDrawer('templates')"
+                      class="px-2.5 py-1.5 rounded-xl app-subcard hover:border-purple-500/40 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                      Templates
+                    </button>
+                    <button type="button" onclick="autoBalanceVariablePercentages()"
+                      class="px-2.5 py-1.5 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                      Auto-Balance 100%
+                    </button>
+                    <button type="button" onclick="toggleSetupAddDrawer('variable')"
+                      class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span id="setup-add-variable-label">Add Category</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="setup-drawer-templates" class="accordion-content">
+                  <div class="accordion-inner">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl app-subcard min-w-0">
+                      <button type="button" onclick="applyCreatorVariablePreset('fintech_reset')"
+                        class="p-2.5 rounded-lg app-card hover:border-blue-500/40 text-left transition cursor-pointer min-w-0">
+                        <div class="text-xs font-bold text-blue-400 truncate">Fintech Founder Reset</div>
+                        <div class="text-[11px] truncate" style="color: var(--text-secondary)">50% Food &bull; 15% Buffer &bull; 15% Personal</div>
+                      </button>
+                      <button type="button" onclick="applyCreatorVariablePreset('chinkee_utang')"
+                        class="p-2.5 rounded-lg app-card hover:border-amber-500/40 text-left transition cursor-pointer min-w-0">
+                        <div class="text-xs font-bold text-amber-400 truncate">Chinkee Bayad-Utang</div>
+                        <div class="text-[11px] truncate" style="color: var(--text-secondary)">70% Food &bull; 15% Buffer &bull; 0% Wants</div>
+                      </button>
+                      <button type="button" onclick="applyCreatorVariablePreset('chinkee_iponaryo')"
+                        class="p-2.5 rounded-lg app-card hover:border-emerald-500/40 text-left transition cursor-pointer min-w-0">
+                        <div class="text-xs font-bold text-emerald-400 truncate">Chinkee Iponaryo 25%</div>
+                        <div class="text-[11px] truncate" style="color: var(--text-secondary)">45% Food &bull; 25% Cash Hold &bull; 15% Personal</div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="setup-drawer-variable" class="accordion-content">
+                  <div class="accordion-inner">
+                    <form onsubmit="handleAddVariableSetup(event)" class="grid grid-cols-12 gap-2 p-3 rounded-xl app-subcard min-w-0">
+                      <input id="setup-var-name" type="text" required placeholder="Category (e.g. Emergency)"
+                        class="col-span-12 sm:col-span-5 min-w-0 px-3 py-2 rounded-xl app-input text-xs font-semibold" />
+                      <div class="col-span-4 sm:col-span-3 relative min-w-0">
+                        <input id="setup-var-pct" type="number" inputmode="numeric" min="0" max="100" step="1" required placeholder="10"
+                          class="w-full pl-3 pr-7 py-2 rounded-xl app-input text-xs font-bold mono-num" />
+                        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+                      </div>
+                      <select id="setup-var-bank" class="col-span-5 sm:col-span-3 min-w-0 px-2.5 py-2 rounded-xl app-input text-xs font-semibold"></select>
+                      <button type="submit" class="col-span-3 sm:col-span-1 py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center cursor-pointer">
+                        Save
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <div id="setup-variable-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 min-w-0"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL 4: ACTIVITY LOG -->
+          <div id="setup-panel-activity" class="app-card rounded-2xl p-4 min-w-0 transition">
+            <div role="button" tabindex="0" onclick="toggleSetupSection('activity')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSetupSection('activity');}"
+              class="flex items-center justify-between gap-2.5 cursor-pointer select-none min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="history" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h4 class="text-sm font-bold truncate">Activity Log</h4>
+                  <p id="setup-activity-summary" class="text-[11px] truncate mono-num" style="color: var(--text-secondary)">0 recorded actions</p>
+                </div>
+              </div>
+              <i id="setup-chevron-activity" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 -rotate-90 shrink-0"></i>
+            </div>
+
+            <div id="setup-body-activity" class="accordion-content">
+              <div class="accordion-inner space-y-3 pt-3.5 mt-3.5 border-t app-divider min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <p class="text-xs" style="color: var(--text-secondary)">Real-time actions synced across all your open devices.</p>
+                  <button type="button" onclick="manualCloudSync()"
+                    class="px-3 py-1.5 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shrink-0">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Sync Now</span>
+                  </button>
+                </div>
+
+                <div id="setup-activity-list" class="max-h-72 overflow-y-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 min-w-0"></div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
 
@@ -2771,19 +2908,20 @@
     </div>
   </div>
 
-  <!-- MISSION COMPLETED POP MODAL -->
-  <div id="mission-completed-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- MISSION / CELEBRATION CONFETTI POP MODAL -->
+  <div id="mission-completed-modal" onclick="if(event.target===this) closeMissionModal(false)"
+    class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
     <div id="mission-confetti-stage" class="relative w-full max-w-md flex items-center justify-center">
-      <div class="mission-pop-card app-card rounded-3xl p-6 sm:p-7 w-full text-center shadow-2xl border border-emerald-500/40 space-y-4 relative overflow-hidden">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 mx-auto flex items-center justify-center">
-          <i data-lucide="trophy" class="w-7 h-7"></i>
+      <div id="mission-modal-card" class="mission-pop-card app-card rounded-3xl p-6 sm:p-7 w-full text-center shadow-2xl border border-emerald-500/40 space-y-4 relative overflow-hidden">
+        <div id="mission-modal-icon-wrap" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 mx-auto flex items-center justify-center">
+          <i id="mission-modal-icon" data-lucide="trophy" class="w-7 h-7"></i>
         </div>
 
         <div class="space-y-1.5">
-          <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-extrabold uppercase tracking-wider">
+          <span id="mission-modal-badge" class="inline-block px-3 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-extrabold uppercase tracking-wider">
             100% Transferred
           </span>
-          <h3 class="text-lg font-extrabold tracking-tight leading-snug">
+          <h3 id="mission-modal-title" class="text-lg font-extrabold tracking-tight leading-snug">
             Mission completed on allocate your budget, Next week naman!
           </h3>
           <p id="mission-completed-subtext" class="text-xs" style="color: var(--text-secondary)">
@@ -2792,11 +2930,11 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-          <button type="button" onclick="closeMissionModal(false)"
+          <button id="mission-modal-primary-btn" type="button" onclick="closeMissionModal(false)"
             class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-600/25 transition cursor-pointer">
             Awesome, Next Week!
           </button>
-          <button type="button" onclick="closeMissionModal(true)"
+          <button id="mission-modal-secondary-btn" type="button" onclick="closeMissionModal(true)"
             class="px-4 py-2.5 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold transition cursor-pointer">
             View Old Weeks
           </button>
@@ -3079,6 +3217,7 @@ npm run dist</div>
     let lastAppliedSyncRevision = -1;
 
     let currentWeekBanksExpanded = false;
+    let expandedCurrentBankNames = new Set();
     let allUpcomingWeeksExpanded = false;
     let allOldWeeksExpanded = false;
     let currentZeroBanksExpanded = false;
@@ -3108,8 +3247,15 @@ npm run dist</div>
     let selectedGoalCategoryDraft = 'Wants';
     let manualGoalCategoryOverride = false;
     let goalsActiveFilter = 'All';
+    let goalsViewMode = 'all'; // 'all' | 'active-vault'
+    let expandedGoalIds = new Set();
+    let isGoalAddPanelOpen = false;
     let editingGoalIds = new Set();
     let deadlinePromptGoalId = null;
+
+    // Setup Page UI State (All Panels Collapsed at Base Position)
+    let expandedSetupSections = new Set();
+    let setupAddDrawerOpen = { bank: false, fixed: false, variable: false, templates: false };
 
     // To Buy Page UI State, Categories, Subcategories & Notion Customization Settings
     const DEFAULT_TOBUY_VIEW_SETTINGS = {
@@ -5283,20 +5429,23 @@ npm run dist</div>
 
     function renderActivityLog() {
       const container = document.getElementById('setup-activity-list');
-      if (!container) return;
+      const summaryEl = document.getElementById('setup-activity-summary');
       const logs = appState.activityLog || [];
+      if (summaryEl) {
+        summaryEl.textContent = `${logs.length} action${logs.length === 1 ? '' : 's'} logged`;
+      }
+      if (!container) return;
       if (logs.length === 0) {
-        container.innerHTML = `<div class="py-4 text-center text-xs" style="color: var(--text-muted)">No recorded activity yet.</div>`;
+        container.innerHTML = `<div class="col-span-full py-6 text-center text-xs rounded-xl app-subcard" style="color: var(--text-muted)">No recorded activity yet.</div>`;
         return;
       }
       container.innerHTML = logs.map(item => `
-        <div class="py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1 text-xs min-w-0">
-          <div class="min-w-0 flex-1 break-anywhere">
+        <div class="p-2.5 rounded-xl app-subcard flex flex-col justify-between gap-1 text-xs min-w-0">
+          <div class="min-w-0 break-anywhere">
             <span class="font-bold text-blue-400">${escapeHtml(item.title)}</span>
-            <span class="mx-1.5 opacity-40">&bull;</span>
-            <span style="color: var(--text-secondary)">${escapeHtml(item.detail)}</span>
+            <p class="text-[11px] mt-0.5 line-clamp-2" style="color: var(--text-secondary)">${escapeHtml(item.detail)}</p>
           </div>
-          <span class="text-[10px] mono-num shrink-0" style="color: var(--text-muted)">${escapeHtml(item.timestamp)}</span>
+          <span class="text-[10px] mono-num" style="color: var(--text-muted)">${escapeHtml(item.timestamp)}</span>
         </div>
       `).join('');
     }
@@ -7615,6 +7764,19 @@ npm run dist</div>
       if (currentPage === 'saved') renderSavedPage();
       if (window.lucide) lucide.createIcons();
       showToast(d.paid ? 'All weeks marked Paid / Settled & synced!' : 'Debt reopened.');
+
+      if (d.paid) {
+        const label = d.label ? `${d.provider} — ${d.label}` : d.provider;
+        triggerPopCelebration({
+          badge: 'Debt Settled',
+          title: `${label} marked All Paid!`,
+          subtitle: `All ${m.totalWeeks} installment week${m.totalWeeks > 1 ? 's' : ''} (${formatPHP(m.totalBill)} total) are settled and synced.`,
+          icon: 'check-circle-2',
+          accent: 'emerald',
+          primaryBtnText: 'Awesome!',
+          showOldWeeksBtn: false
+        });
+      }
     }
 
     function updateDebtField(debtId, field, rawVal) {
@@ -8037,6 +8199,18 @@ npm run dist</div>
       };
     }
 
+    function getGoalTotalWeeks(goal) {
+      if (!goal) return 0;
+      const explicitWeeks = Math.round(Number(goal.dividedWeeks) || 0);
+      if (explicitWeeks >= 1) return explicitWeeks;
+      if (!goal.deadline) return 0;
+      const startIso = goal.divideStartDate || getLocalTodayISO();
+      const start = parseISODateLocal(startIso);
+      const due = parseISODateLocal(goal.deadline);
+      const diffDays = Math.round((due - start) / 86400000);
+      return Math.max(1, Math.ceil(Math.max(1, diffDays) / 7));
+    }
+
     function calculateGoalMetrics(goal) {
       const target = Math.max(0, Number(goal.targetPrice) || 0);
       const saved = Math.max(0, Number(goal.savedAmount) || 0);
@@ -8046,19 +8220,34 @@ npm run dist</div>
 
       let hasDeadline = false;
       let weeksLeft = 0;
+      let totalWeeks = 0;
+      let paidWeeksCount = 0;
+      let unpaidWeeksCount = 0;
       let daysLeft = 0;
       let weeklyNeeded = 0;
       let isOverdue = false;
 
-      if (goal.deadline) {
-        hasDeadline = true;
-        const today = parseISODateLocal(getLocalTodayISO());
-        const due = parseISODateLocal(goal.deadline);
-        const diffDays = Math.round((due - today) / 86400000);
-        daysLeft = diffDays;
-        isOverdue = diffDays < 0 && !isAchieved;
-        weeksLeft = Math.max(1, Math.ceil(Math.max(1, diffDays) / 7));
-        weeklyNeeded = (!isAchieved && remaining > 0) ? Number((remaining / weeksLeft).toFixed(2)) : 0;
+      if (goal.deadline || Number(goal.dividedWeeks) >= 1) {
+        hasDeadline = !!goal.deadline;
+        if (goal.deadline) {
+          const today = parseISODateLocal(getLocalTodayISO());
+          const due = parseISODateLocal(goal.deadline);
+          const diffDays = Math.round((due - today) / 86400000);
+          daysLeft = diffDays;
+          isOverdue = diffDays < 0 && !isAchieved;
+        }
+        totalWeeks = Math.max(1, getGoalTotalWeeks(goal));
+        const paidWeeksMap = (goal.paidWeeks && typeof goal.paidWeeks === 'object') ? goal.paidWeeks : {};
+        for (let i = 0; i < totalWeeks; i++) {
+          if (isAchieved || paidWeeksMap[i]) {
+            paidWeeksCount++;
+          }
+        }
+        unpaidWeeksCount = Math.max(0, totalWeeks - paidWeeksCount);
+        weeksLeft = unpaidWeeksCount > 0 ? unpaidWeeksCount : (isAchieved ? 0 : 1);
+        weeklyNeeded = (!isAchieved && remaining > 0 && unpaidWeeksCount > 0)
+          ? Number((remaining / unpaidWeeksCount).toFixed(2))
+          : 0;
       }
 
       return {
@@ -8069,10 +8258,149 @@ npm run dist</div>
         isAchieved,
         hasDeadline,
         weeksLeft,
+        totalWeeks,
+        paidWeeksCount,
+        unpaidWeeksCount,
         daysLeft,
         weeklyNeeded,
         isOverdue
       };
+    }
+
+    function getGoalInstallmentSchedule(goal) {
+      if (!goal) return [];
+      const hasSchedule = !!(goal.deadline || Number(goal.dividedWeeks) >= 1 || goal.allocateWeekly);
+      if (!hasSchedule) return [];
+
+      const m = calculateGoalMetrics(goal);
+      const totalWeeks = Math.max(1, m.totalWeeks || 1);
+      const baseStartIso = goal.divideStartDate ||
+        (goal.createdAt ? new Date(goal.createdAt).toISOString().slice(0, 10) : getLocalTodayISO());
+      const startMon = getMondayOfWeekISO(baseStartIso);
+      const nextMon = addDaysISO(startMon, 7);
+
+      const savedWeeksAfterStart = (appState.savedAllocations || [])
+        .filter(s => s.targetEndDate >= baseStartIso)
+        .sort((a, b) => String(a.targetStartDate).localeCompare(String(b.targetStartDate)));
+
+      let scheduleAnchorMon = startMon;
+      if (savedWeeksAfterStart.length > 0) {
+        if (savedWeeksAfterStart[0].targetStartDate === nextMon) {
+          scheduleAnchorMon = nextMon;
+        }
+      } else if (appState.targetStartDate === nextMon) {
+        scheduleAnchorMon = nextMon;
+      }
+
+      const paidWeeksMap = (goal.paidWeeks && typeof goal.paidWeeks === 'object') ? goal.paidWeeks : {};
+      const paidAmountsMap = (goal.paidWeekAmounts && typeof goal.paidWeekAmounts === 'object') ? goal.paidWeekAmounts : {};
+      const slots = [];
+
+      for (let i = 0; i < totalWeeks; i++) {
+        const weekStart = addDaysISO(scheduleAnchorMon, i * 7);
+        const weekEnd = addDaysISO(weekStart, 6);
+        const weekId = `wk_${weekStart}_${weekEnd}`;
+        const isPaid = !!(m.isAchieved || paidWeeksMap[i]);
+
+        const matchedSnap = (appState.savedAllocations || []).find(s =>
+          s.id === weekId || (s.targetStartDate <= weekEnd && s.targetEndDate >= weekStart)
+        );
+
+        const slotAmt = (isPaid && Number(paidAmountsMap[i]) > 0)
+          ? Number(Number(paidAmountsMap[i]).toFixed(2))
+          : (m.weeklyNeeded > 0 ? m.weeklyNeeded : Number((m.target / totalWeeks).toFixed(2)));
+
+        slots.push({
+          weekIndex: i,
+          weekNumber: i + 1,
+          weekStart,
+          weekEnd,
+          weekId,
+          weekBadge: matchedSnap ? matchedSnap.weekBadge : getWeekBadgeLabel(weekStart),
+          rangeLabel: formatCompactRangeLabel(weekStart, weekEnd),
+          amount: slotAmt,
+          isPaid,
+          matchedSnapId: matchedSnap ? matchedSnap.id : null
+        });
+      }
+
+      return slots;
+    }
+
+    function toggleGoalWeekPaid(goalId, weekIndex) {
+      const g = (appState.goals || []).find(item => item.id === goalId);
+      if (!g) return;
+
+      if (!g.divideStartDate) {
+        g.divideStartDate = getLocalTodayISO();
+      }
+      if (!g.dividedWeeks) {
+        g.dividedWeeks = Math.max(1, getGoalTotalWeeks(g));
+      }
+      if (!g.paidWeeks || typeof g.paidWeeks !== 'object') g.paidWeeks = {};
+      if (!g.paidWeekAmounts || typeof g.paidWeekAmounts !== 'object') g.paidWeekAmounts = {};
+
+      const slotsBefore = getGoalInstallmentSchedule(g);
+      const slot = slotsBefore[weekIndex];
+      const wasPaid = !!(g.achievedAt || g.paidWeeks[weekIndex]);
+      const wasAchievedBefore = !!g.achievedAt;
+      const nextPaid = !wasPaid;
+
+      if (nextPaid) {
+        const payAmt = Math.max(0, Number(slot ? slot.amount : calculateGoalMetrics(g).weeklyNeeded) || 0);
+        g.paidWeeks[weekIndex] = true;
+        g.paidWeekAmounts[weekIndex] = payAmt;
+        g.savedAmount = Number(((Number(g.savedAmount) || 0) + payAmt).toFixed(2));
+
+        const mAfter = calculateGoalMetrics(g);
+        if ((mAfter.target > 0 && g.savedAmount >= mAfter.target - 0.01) || (mAfter.totalWeeks > 0 && mAfter.unpaidWeeksCount === 0)) {
+          if (mAfter.target > 0 && g.savedAmount >= mAfter.target - 0.01) {
+            g.savedAmount = Math.max(g.savedAmount, mAfter.target);
+          }
+          g.achievedAt = Date.now();
+          g.allocateWeekly = false;
+        }
+      } else {
+        if (g.achievedAt) {
+          g.achievedAt = null;
+          if (g.deadline) g.allocateWeekly = true;
+        }
+        const refundAmt = Number(g.paidWeekAmounts[weekIndex]) || Number(slot ? slot.amount : 0) || 0;
+        g.savedAmount = Math.max(0, Number(((Number(g.savedAmount) || 0) - refundAmt).toFixed(2)));
+        delete g.paidWeeks[weekIndex];
+        delete g.paidWeekAmounts[weekIndex];
+      }
+
+      syncGoalChangesToLinkedToBuy(g);
+      markAllocationDirty();
+      recordAccountActivity(
+        nextPaid ? 'Vault Week Paid' : 'Vault Week Unpaid',
+        `${g.name} — Wk ${weekIndex + 1} (${slot ? slot.rangeLabel : ''})`,
+        false
+      );
+
+      persistUserData(true);
+      renderGoalsPage();
+      if (currentPage === 'allocation') renderAllocationPage();
+      if (window.lucide) lucide.createIcons();
+
+      showToast(
+        nextPaid
+          ? `Wk ${weekIndex + 1} (${slot ? slot.rangeLabel : ''}) marked Paid for "${g.name}"!`
+          : `Wk ${weekIndex + 1} reopened for "${g.name}".`
+      );
+
+      if (!wasAchievedBefore && g.achievedAt) {
+        triggerPopCelebration({
+          badge: 'Vault 100% Funded',
+          title: `Congrats! "${g.name}" is ready!`,
+          subtitle: `You finished saving ${formatPHP(g.targetPrice)} in your ${g.category} Vault (${g.bank}).`,
+          icon: 'party-popper',
+          accent: 'purple',
+          primaryBtnText: 'Awesome!',
+          showOldWeeksBtn: false
+        });
+      }
     }
 
     function getGoalCategoryPillClass(cat) {
@@ -8081,23 +8409,84 @@ npm run dist</div>
       return 'pill-pink';
     }
 
+    function toggleGoalAddPanel(forceState = null) {
+      isGoalAddPanelOpen = (typeof forceState === 'boolean') ? forceState : !isGoalAddPanelOpen;
+      const wrap = document.getElementById('goals-add-panel-wrap');
+      const chev = document.getElementById('goals-add-panel-chevron');
+      const label = document.getElementById('goals-add-toggle-label');
+      if (wrap) wrap.classList.toggle('open', isGoalAddPanelOpen);
+      if (chev) chev.classList.toggle('rotate-180', isGoalAddPanelOpen);
+      if (label) label.textContent = isGoalAddPanelOpen ? 'Hide Form' : 'Add Vault Item';
+    }
+
+    function setGoalsViewMode(mode) {
+      goalsViewMode = (mode === 'active-vault') ? 'active-vault' : 'all';
+      if (goalsViewMode === 'active-vault' && goalsActiveFilter === 'Achieved') {
+        goalsActiveFilter = 'All';
+      }
+      renderGoalsPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleGoalCardCollapse(goalId) {
+      if (editingGoalIds.has(goalId)) return;
+      if (expandedGoalIds.has(goalId)) {
+        expandedGoalIds.delete(goalId);
+      } else {
+        expandedGoalIds.add(goalId);
+      }
+      renderGoalsPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getCurrentlyVisibleGoalsList() {
+      const goals = appState.goals || [];
+      const activeGoals = goals.filter(g => !calculateGoalMetrics(g).isAchieved);
+      const achievedGoals = goals.filter(g => calculateGoalMetrics(g).isAchieved);
+      const activeAllocatingGoals = activeGoals.filter(g => !!g.allocateWeekly && !!g.deadline);
+
+      if (goalsViewMode === 'active-vault') {
+        return goalsActiveFilter === 'All'
+          ? [...activeAllocatingGoals]
+          : activeAllocatingGoals.filter(g => g.category === goalsActiveFilter);
+      }
+      return goalsActiveFilter === 'Achieved'
+        ? [...achievedGoals]
+        : (goalsActiveFilter === 'All'
+            ? [...activeGoals]
+            : activeGoals.filter(g => g.category === goalsActiveFilter));
+    }
+
+    function toggleAllGoalsCards() {
+      const visible = getCurrentlyVisibleGoalsList();
+      if (visible.length === 0) return;
+      const allOpen = visible.every(g => expandedGoalIds.has(g.id));
+      if (allOpen) {
+        visible.forEach(g => expandedGoalIds.delete(g.id));
+      } else {
+        visible.forEach(g => expandedGoalIds.add(g.id));
+      }
+      renderGoalsPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function selectGoalCategoryManual(cat) {
       selectedGoalCategoryDraft = cat;
       manualGoalCategoryOverride = true;
       updateGoalCategoryPillsUI();
       const labelEl = document.getElementById('goal-auto-mode-label');
-      if (labelEl) labelEl.textContent = 'Manual Category Selected';
+      if (labelEl) labelEl.textContent = 'Manual Category';
     }
 
     function updateGoalCategoryPillsUI() {
       ['Wants', 'Dream', 'Investment'].forEach(cat => {
         const btn = document.getElementById(`cat-pill-${cat}`);
         if (!btn) return;
-        const minW = cat === 'Investment' ? 'min-w-[92px]' : 'min-w-[78px]';
+        const minW = cat === 'Investment' ? 'min-w-[88px]' : 'min-w-[74px]';
         if (cat === selectedGoalCategoryDraft) {
-          btn.className = `flex-1 ${minW} py-2 px-2.5 rounded-lg text-xs font-bold border transition cursor-pointer whitespace-nowrap ${getGoalCategoryPillClass(cat)}`;
+          btn.className = `flex-1 ${minW} py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer whitespace-nowrap text-center ${getGoalCategoryPillClass(cat)}`;
         } else {
-          btn.className = `flex-1 ${minW} py-2 px-2.5 rounded-lg text-xs font-bold border transition cursor-pointer whitespace-nowrap app-card opacity-60 hover:opacity-100`;
+          btn.className = `flex-1 ${minW} py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer whitespace-nowrap text-center app-card opacity-65 hover:opacity-100`;
         }
       });
     }
@@ -8113,7 +8502,7 @@ npm run dist</div>
       if (!manualGoalCategoryOverride) {
         selectedGoalCategoryDraft = research.category;
         const labelEl = document.getElementById('goal-auto-mode-label');
-        if (labelEl) labelEl.textContent = 'Research Auto-Category';
+        if (labelEl) labelEl.textContent = 'Category';
       }
       updateGoalCategoryPillsUI();
 
@@ -8121,7 +8510,7 @@ npm run dist</div>
       const reasonEl = document.getElementById('goal-research-reason');
       if (tagEl) {
         tagEl.textContent = research.tag;
-        tagEl.className = `px-2 py-0.5 rounded-md text-[10px] font-bold ${getGoalCategoryPillClass(selectedGoalCategoryDraft)}`;
+        tagEl.className = 'text-[10px] font-semibold truncate';
       }
       if (reasonEl) {
         reasonEl.textContent = research.reason;
@@ -8139,7 +8528,7 @@ npm run dist</div>
 
       if (m.hasDeadline) {
         if (paceLabel) {
-          paceLabel.textContent = `Deadline set • ${m.weeksLeft} wk${m.weeksLeft > 1 ? 's' : ''} left (${formatRangeLabel(deadlineVal, deadlineVal)})`;
+          paceLabel.textContent = `Deadline set • ${m.weeksLeft} wk${m.weeksLeft > 1 ? 's' : ''} (${formatRangeLabel(deadlineVal, deadlineVal)})`;
         }
         if (paceWeekly) {
           paceWeekly.textContent = `${formatPHP(m.weeklyNeeded)}/wk`;
@@ -8147,7 +8536,7 @@ npm run dist</div>
         if (allocRow) allocRow.classList.remove('hidden');
       } else {
         if (paceLabel) {
-          paceLabel.textContent = 'No deadline • Save gradually without budget pressure';
+          paceLabel.textContent = 'No deadline • Save at your own pace';
         }
         if (paceWeekly) {
           paceWeekly.textContent = 'Flexible';
@@ -8173,6 +8562,12 @@ npm run dist</div>
 
       const research = classifyGoalByResearch(name, targetPrice, note);
       const isAlreadyDone = savedAmount >= targetPrice;
+      const todayIso = getLocalTodayISO();
+      let initialDividedWeeks = 0;
+      if (deadline) {
+        const diffDays = Math.max(1, Math.round((parseISODateLocal(deadline) - parseISODateLocal(todayIso)) / 86400000));
+        initialDividedWeeks = Math.max(1, Math.ceil(diffDays / 7));
+      }
 
       const newGoal = {
         id: 'goal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -8184,6 +8579,10 @@ npm run dist</div>
         savedAmount,
         bank,
         deadline,
+        divideStartDate: deadline ? todayIso : '',
+        dividedWeeks: initialDividedWeeks,
+        paidWeeks: {},
+        paidWeekAmounts: {},
         allocateWeekly: isAlreadyDone ? false : allocateWeekly,
         note,
         createdAt: Date.now(),
@@ -8200,16 +8599,21 @@ npm run dist</div>
       manualGoalCategoryOverride = false;
       selectedGoalCategoryDraft = 'Wants';
       handleGoalInputLivePreview();
+      toggleGoalAddPanel(false);
 
       recordAccountActivity('Added Goal', `${name} (${newGoal.category}) — Target ${formatPHP(targetPrice)}`, false);
       persistUserData();
       renderGoalsPage();
+      if (currentPage === 'allocation') renderAllocationPage();
       if (window.lucide) lucide.createIcons();
       showToast(`Added "${name}" to ${newGoal.category} Vault!`);
     }
 
     function setGoalsFilter(filter) {
       goalsActiveFilter = filter;
+      if (filter === 'Achieved' && goalsViewMode === 'active-vault') {
+        goalsViewMode = 'all';
+      }
       renderGoalsPage();
       if (window.lucide) lucide.createIcons();
     }
@@ -8241,21 +8645,28 @@ npm run dist</div>
         clearGoalDeadline(goalId);
         return;
       }
-      const today = parseISODateLocal(getLocalTodayISO());
+      const totalWks = Math.max(1, Math.round(weeks));
+      const todayIso = getLocalTodayISO();
+      const today = parseISODateLocal(todayIso);
       const due = new Date(today.getTime());
-      due.setDate(today.getDate() + (Math.max(1, Math.round(weeks)) * 7));
+      due.setDate(today.getDate() + (totalWks * 7));
       const iso = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}`;
       g.deadline = iso;
+      g.divideStartDate = todayIso;
+      g.dividedWeeks = totalWks;
+      g.paidWeeks = {};
+      g.paidWeekAmounts = {};
       g.allocateWeekly = true;
       deadlinePromptGoalId = null;
+      expandedGoalIds.add(goalId);
       syncGoalChangesToLinkedToBuy(g);
       const m = calculateGoalMetrics(g);
-      recordAccountActivity('Divided Goal Pace', `${g.name} ÷ ${weeks} wks (${formatPHP(m.weeklyNeeded)}/wk)`, false);
+      recordAccountActivity('Divided Goal Pace', `${g.name} ÷ ${totalWks} wks (${formatPHP(m.weeklyNeeded)}/wk)`, false);
       persistUserData(true);
       renderGoalsPage();
       if (currentPage === 'allocation') renderAllocationPage();
       if (window.lucide) lucide.createIcons();
-      showToast(`Divided "${g.name}" over ${weeks} wks (${formatPHP(m.weeklyNeeded)}/wk)!`);
+      showToast(`Divided "${g.name}" over ${totalWks} wks (${formatPHP(m.weeklyNeeded)}/wk)!`);
     }
 
     function quickDepositToGoal(goalId, amountToAdd) {
@@ -8264,6 +8675,7 @@ npm run dist</div>
       const amt = Math.max(0, Number(amountToAdd) || 0);
       if (amt <= 0) return;
 
+      const wasAchievedBefore = !!g.achievedAt;
       g.savedAmount = Number(((Number(g.savedAmount) || 0) + amt).toFixed(2));
       const m = calculateGoalMetrics(g);
       if (m.target > 0 && g.savedAmount >= m.target && !g.achievedAt) {
@@ -8275,11 +8687,24 @@ npm run dist</div>
       }
 
       syncGoalChangesToLinkedToBuy(g);
+      markAllocationDirty();
       recordAccountActivity('Goal Deposit', `+${formatPHP(amt)} saved toward ${g.name}`, false);
       persistUserData();
       renderGoalsPage();
       if (currentPage === 'allocation') renderAllocationPage();
       if (window.lucide) lucide.createIcons();
+
+      if (!wasAchievedBefore && g.achievedAt) {
+        triggerPopCelebration({
+          badge: 'Bought & Funded',
+          title: `Congrats! "${g.name}" 100% funded!`,
+          subtitle: `Saved ${formatPHP(g.targetPrice)} debt-free in ${g.category} Vault (${g.bank}).`,
+          icon: 'party-popper',
+          accent: 'purple',
+          primaryBtnText: 'Awesome!',
+          showOldWeeksBtn: false
+        });
+      }
     }
 
     function handleCustomGoalDeposit(goalId) {
@@ -8300,13 +8725,19 @@ npm run dist</div>
 
       if (!g.deadline) {
         deadlinePromptGoalId = goalId;
+        expandedGoalIds.add(goalId);
         renderGoalsPage();
         if (window.lucide) lucide.createIcons();
         return;
       }
 
       g.allocateWeekly = !g.allocateWeekly;
+      if (g.allocateWeekly) {
+        if (!g.divideStartDate) g.divideStartDate = getLocalTodayISO();
+        if (!g.dividedWeeks) g.dividedWeeks = getGoalTotalWeeks(g);
+      }
       syncGoalChangesToLinkedToBuy(g);
+      markAllocationDirty();
       recordAccountActivity(
         g.allocateWeekly ? 'Enabled Goal Booster' : 'Paused Goal Booster',
         `${g.name} (${formatPHP(calculateGoalMetrics(g).weeklyNeeded)}/wk)`,
@@ -8316,7 +8747,7 @@ npm run dist</div>
       renderGoalsPage();
       if (currentPage === 'allocation') renderAllocationPage();
       if (window.lucide) lucide.createIcons();
-      showToast(g.allocateWeekly ? `Weekly booster enabled for "${g.name}"!` : `Weekly booster paused for "${g.name}".`);
+      showToast(g.allocateWeekly ? `Active Weekly Vault enabled for "${g.name}"!` : `Active Weekly Vault paused for "${g.name}".`);
     }
 
     function savePromptedGoalDeadline(goalId) {
@@ -8326,10 +8757,18 @@ npm run dist</div>
         showToast('Pick a target deadline date first.');
         return;
       }
+      const todayIso = getLocalTodayISO();
       g.deadline = dateInput.value;
+      g.divideStartDate = todayIso;
+      const diffDays = Math.max(1, Math.round((parseISODateLocal(g.deadline) - parseISODateLocal(todayIso)) / 86400000));
+      g.dividedWeeks = Math.max(1, Math.ceil(diffDays / 7));
+      g.paidWeeks = {};
+      g.paidWeekAmounts = {};
       g.allocateWeekly = true;
       deadlinePromptGoalId = null;
+      expandedGoalIds.add(goalId);
       syncGoalChangesToLinkedToBuy(g);
+      markAllocationDirty();
 
       const m = calculateGoalMetrics(g);
       recordAccountActivity('Set Goal Deadline', `${g.name} due ${g.deadline} (${formatPHP(m.weeklyNeeded)}/wk)`, false);
@@ -8344,9 +8783,14 @@ npm run dist</div>
       const g = (appState.goals || []).find(item => item.id === goalId);
       if (!g) return;
       g.deadline = '';
+      g.divideStartDate = '';
+      g.dividedWeeks = 0;
+      g.paidWeeks = {};
+      g.paidWeekAmounts = {};
       g.allocateWeekly = false;
       deadlinePromptGoalId = null;
       syncGoalChangesToLinkedToBuy(g);
+      markAllocationDirty();
       persistUserData();
       renderGoalsPage();
       if (currentPage === 'allocation') renderAllocationPage();
@@ -8357,6 +8801,7 @@ npm run dist</div>
     function toggleGoalAchieved(goalId) {
       const g = (appState.goals || []).find(item => item.id === goalId);
       if (!g) return;
+      const newlyAchieved = !g.achievedAt;
       if (g.achievedAt) {
         g.achievedAt = null;
       } else {
@@ -8365,12 +8810,25 @@ npm run dist</div>
         g.allocateWeekly = false;
       }
       syncGoalChangesToLinkedToBuy(g);
+      markAllocationDirty();
       recordAccountActivity(g.achievedAt ? 'Goal Achieved' : 'Goal Reopened', g.name, false);
       persistUserData();
       renderGoalsPage();
       if (currentPage === 'allocation') renderAllocationPage();
       if (window.lucide) lucide.createIcons();
       showToast(g.achievedAt ? `Marked "${g.name}" as Bought / Achieved!` : `Reopened "${g.name}".`);
+
+      if (newlyAchieved) {
+        triggerPopCelebration({
+          badge: 'Bought & Achieved',
+          title: `Congrats! "${g.name}" marked Bought!`,
+          subtitle: `Goal completed (${formatPHP(g.targetPrice)}) in ${g.category} Vault via ${g.bank}.`,
+          icon: 'party-popper',
+          accent: 'purple',
+          primaryBtnText: 'Awesome!',
+          showOldWeeksBtn: false
+        });
+      }
     }
 
     function toggleGoalEditMode(goalId) {
@@ -8378,6 +8836,7 @@ npm run dist</div>
         editingGoalIds.delete(goalId);
       } else {
         editingGoalIds.add(goalId);
+        expandedGoalIds.add(goalId);
       }
       renderGoalsPage();
       if (window.lucide) lucide.createIcons();
@@ -8395,13 +8854,23 @@ npm run dist</div>
       const deadlineVal = document.getElementById(`goal-edit-deadline-${goalId}`)?.value || '';
       const noteVal = (document.getElementById(`goal-edit-note-${goalId}`)?.value || '').trim();
 
+      const deadlineChanged = (deadlineVal !== (g.deadline || ''));
       if (nameVal) g.name = nameVal;
       g.category = catVal;
       if (targetVal > 0) g.targetPrice = targetVal;
       g.savedAmount = savedVal;
       g.bank = bankVal;
       g.deadline = deadlineVal;
-      if (!deadlineVal) g.allocateWeekly = false;
+      if (!deadlineVal) {
+        g.allocateWeekly = false;
+        g.dividedWeeks = 0;
+        g.divideStartDate = '';
+      } else if (deadlineChanged) {
+        const todayIso = getLocalTodayISO();
+        g.divideStartDate = todayIso;
+        const diffDays = Math.max(1, Math.round((parseISODateLocal(deadlineVal) - parseISODateLocal(todayIso)) / 86400000));
+        g.dividedWeeks = Math.max(1, Math.ceil(diffDays / 7));
+      }
       g.note = noteVal;
 
       if (g.savedAmount >= g.targetPrice && !g.achievedAt) {
@@ -8410,6 +8879,7 @@ npm run dist</div>
       }
 
       syncGoalChangesToLinkedToBuy(g);
+      markAllocationDirty();
       editingGoalIds.delete(goalId);
       recordAccountActivity('Edited Goal', `${g.name} (${g.category})`, false);
       persistUserData();
@@ -8433,12 +8903,68 @@ npm run dist</div>
       }
 
       editingGoalIds.delete(goalId);
+      expandedGoalIds.delete(goalId);
+      markAllocationDirty();
       recordAccountActivity('Deleted Goal', removed.name, false);
       persistUserData();
       renderGoalsPage();
       if (currentPage === 'allocation') renderAllocationPage();
       if (window.lucide) lucide.createIcons();
       showToast(`Removed "${removed.name}".`);
+    }
+
+    function buildGoalDividedWeeksHTML(g, m, slots) {
+      if (!slots || slots.length === 0) return '';
+      const paidCount = slots.filter(s => s.isPaid).length;
+
+      const tilesHtml = slots.map(sl => {
+        const btnClass = sl.isPaid
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-[10px] font-bold flex items-center gap-1 transition cursor-pointer hover:bg-emerald-500/25 whitespace-nowrap shrink-0'
+          : 'px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0';
+
+        return `
+          <div class="p-2.5 rounded-xl border transition min-w-0 flex flex-col justify-between gap-2 ${sl.isPaid ? 'bg-emerald-500/8 border-emerald-500/30' : 'app-card'}">
+            <div class="flex items-center justify-between gap-1.5 min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[11px] font-bold whitespace-nowrap ${sl.isPaid ? 'text-emerald-400' : ''}">Wk ${sl.weekNumber}</span>
+                ${sl.matchedSnapId ? `<span class="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0" title="Matches saved week"></span>` : ''}
+              </div>
+              <span class="text-[11px] font-bold mono-num whitespace-nowrap ${sl.isPaid ? 'line-through text-emerald-400/85' : 'text-purple-400'}">
+                ${formatPHP(sl.amount)}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
+              <span class="text-[10px] truncate min-w-0 mono-num" style="color: var(--text-muted)">${escapeHtml(sl.rangeLabel)}</span>
+              <button type="button" onclick="event.stopPropagation(); toggleGoalWeekPaid('${g.id}', ${sl.weekIndex})"
+                title="${sl.isPaid ? 'Paid — click to undo' : 'Mark this week Paid'}"
+                class="${btnClass}">
+                ${sl.isPaid
+                  ? `<i data-lucide="check" class="w-3 h-3 shrink-0"></i><span>Paid</span>`
+                  : `<span>Mark Paid</span>`}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="pt-2.5 border-t app-divider space-y-2 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] min-w-0">
+            <span class="font-bold flex items-center gap-1.5 min-w-0" style="color: var(--text-secondary)">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+              <span>Divided Weeks &middot; <span class="mono-num">${paidCount}/${slots.length} paid</span></span>
+            </span>
+            <span class="text-[10px] font-semibold mono-num ${m.isOverdue ? 'text-rose-400' : 'text-purple-400'}">
+              ${m.hasDeadline ? `Due ${formatCompactRangeLabel(g.deadline, g.deadline)}` : `${slots.length}w schedule`}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-1.5">
+            ${tilesHtml}
+          </div>
+        </div>
+      `;
     }
 
     function renderGoalsPage() {
@@ -8453,6 +8979,7 @@ npm run dist</div>
       const goals = appState.goals || [];
       const activeGoals = goals.filter(g => !calculateGoalMetrics(g).isAchieved);
       const achievedGoals = goals.filter(g => calculateGoalMetrics(g).isAchieved);
+      const activeAllocatingGoals = activeGoals.filter(g => !!g.allocateWeekly && !!g.deadline);
 
       const totalSaved = goals.reduce((s, g) => s + (Number(g.savedAmount) || 0), 0);
       const totalTarget = goals.reduce((s, g) => s + (Number(g.targetPrice) || 0), 0);
@@ -8482,38 +9009,63 @@ npm run dist</div>
       document.getElementById('goals-pct-wants').textContent = `${wntPct}%`;
 
       const weeklyBoostTotal = getGoalWeeklyBoostTotal();
-      document.getElementById('goals-weekly-boost-total').textContent = `Weekly Deadline Boost: ${formatPHP(weeklyBoostTotal)}/wk`;
+      document.getElementById('goals-weekly-boost-total').textContent = `${formatPHP(weeklyBoostTotal)}/wk`;
+      const activeSummaryEl = document.getElementById('goals-active-vault-summary');
+      if (activeSummaryEl) {
+        activeSummaryEl.textContent = `${activeAllocatingGoals.length} active allocating`;
+      }
 
-      const insightEl = document.getElementById('goals-research-insight');
-      if (insightEl) {
-        if (investSaved >= wantsSaved && investSaved > 0) {
-          insightEl.textContent = 'Wealth-Builder Momentum: Your Investment vault leads your Wants — compounding assets first!';
+      const viewCountAll = document.getElementById('goals-view-count-all');
+      const viewCountActive = document.getElementById('goals-view-count-active');
+      if (viewCountAll) viewCountAll.textContent = String(activeGoals.length);
+      if (viewCountActive) viewCountActive.textContent = String(activeAllocatingGoals.length);
+
+      const viewBtnAll = document.getElementById('goals-view-btn-all');
+      const viewBtnActive = document.getElementById('goals-view-btn-active');
+      if (viewBtnAll && viewBtnActive) {
+        if (goalsViewMode === 'active-vault') {
+          viewBtnAll.className = 'flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer opacity-75 hover:opacity-100';
+          viewBtnActive.className = 'flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer bg-purple-600 text-white shadow-xs flex items-center justify-center gap-1.5';
         } else {
-          insightEl.textContent = 'Save first before buying — divide any price across weeks or fund from excess at your own pace.';
+          viewBtnAll.className = 'flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer bg-purple-600 text-white shadow-xs';
+          viewBtnActive.className = 'flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer opacity-75 hover:opacity-100 flex items-center justify-center gap-1.5';
         }
       }
 
-      document.getElementById('filter-count-All').textContent = String(activeGoals.length);
-      document.getElementById('filter-count-Investment').textContent = String(activeGoals.filter(g => g.category === 'Investment').length);
-      document.getElementById('filter-count-Dream').textContent = String(activeGoals.filter(g => g.category === 'Dream').length);
-      document.getElementById('filter-count-Wants').textContent = String(activeGoals.filter(g => g.category === 'Wants').length);
+      const insightEl = document.getElementById('goals-research-insight');
+      if (insightEl) {
+        if (goalsViewMode === 'active-vault') {
+          insightEl.textContent = `Showing only active allocating vaults (${activeAllocatingGoals.length}) — divided weekly schedules & Mark Paid tracking.`;
+        } else if (investSaved >= wantsSaved && investSaved > 0) {
+          insightEl.textContent = 'Investment vault leads Wants — compounding assets first.';
+        } else {
+          insightEl.textContent = 'Save first before buying — divide any price into weekly schedules or fund at your own pace.';
+        }
+      }
+
+      const filterBase = goalsViewMode === 'active-vault' ? activeAllocatingGoals : activeGoals;
+      document.getElementById('filter-count-All').textContent = String(filterBase.length);
+      document.getElementById('filter-count-Investment').textContent = String(filterBase.filter(g => g.category === 'Investment').length);
+      document.getElementById('filter-count-Dream').textContent = String(filterBase.filter(g => g.category === 'Dream').length);
+      document.getElementById('filter-count-Wants').textContent = String(filterBase.filter(g => g.category === 'Wants').length);
       document.getElementById('filter-count-Achieved').textContent = String(achievedGoals.length);
+
+      const achievedTab = document.getElementById('goal-filter-tab-Achieved');
+      if (achievedTab) {
+        achievedTab.classList.toggle('hidden', goalsViewMode === 'active-vault');
+      }
 
       document.querySelectorAll('.goal-filter-btn').forEach(btn => {
         const f = btn.getAttribute('data-filter');
+        const hiddenCls = (f === 'Achieved' && goalsViewMode === 'active-vault') ? 'hidden ' : '';
         if (f === goalsActiveFilter) {
-          btn.className = 'goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white whitespace-nowrap shrink-0 transition cursor-pointer';
+          btn.className = `${hiddenCls}goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white whitespace-nowrap shrink-0 transition cursor-pointer`;
         } else {
-          btn.className = 'goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer';
+          btn.className = `${hiddenCls}goal-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold app-subcard opacity-75 hover:opacity-100 whitespace-nowrap shrink-0 transition cursor-pointer`;
         }
       });
 
-      let list = goalsActiveFilter === 'Achieved'
-        ? [...achievedGoals]
-        : (goalsActiveFilter === 'All'
-            ? [...activeGoals]
-            : activeGoals.filter(g => g.category === goalsActiveFilter));
-
+      const list = getCurrentlyVisibleGoalsList();
       const sortMode = document.getElementById('goals-sort-select')?.value || 'deadline';
       list.sort((a, b) => {
         const ma = calculateGoalMetrics(a);
@@ -8529,31 +9081,56 @@ npm run dist</div>
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
 
+      const expandAllLabel = document.getElementById('goals-expand-all-label');
+      if (expandAllLabel) {
+        const allOpen = list.length > 0 && list.every(g => expandedGoalIds.has(g.id));
+        expandAllLabel.textContent = allOpen ? 'Collapse All' : 'Expand All';
+      }
+
       const grid = document.getElementById('goals-cards-grid');
       if (!grid) return;
 
       if (list.length === 0) {
+        const isVaultMode = goalsViewMode === 'active-vault';
         grid.innerHTML = `
-          <div class="xl:col-span-2 app-card rounded-2xl p-8 text-center space-y-2">
+          <div class="col-span-full app-card rounded-2xl p-8 text-center space-y-2.5">
             <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 mx-auto flex items-center justify-center">
-              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              <i data-lucide="${isVaultMode ? 'zap' : 'sparkles'}" class="w-5 h-5"></i>
             </div>
-            <h4 class="text-sm font-bold">No items in "${escapeHtml(goalsActiveFilter)}" yet</h4>
-            <p class="text-xs" style="color: var(--text-secondary)">Send items from To Buy or add a dream milestone or investment on the left to start saving.</p>
+            <h4 class="text-sm font-bold">${isVaultMode ? 'No Active Allocating Vaults Right Now' : `No items in "${escapeHtml(goalsActiveFilter)}" yet`}</h4>
+            <p class="text-xs max-w-md mx-auto" style="color: var(--text-secondary)">
+              ${isVaultMode
+                ? 'Switch to All Vaults, expand any item, and click ÷2w / ÷4w / ÷8w or Boost Weekly to start allocating weekly.'
+                : 'Click Add Vault Item above or send items from your To Buy list to start saving.'}
+            </p>
+            ${isVaultMode ? `
+              <button type="button" onclick="setGoalsViewMode('all')"
+                class="mt-1 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition cursor-pointer">
+                View All Vaults
+              </button>
+            ` : ''}
           </div>
         `;
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
       grid.innerHTML = list.map(g => buildGoalCardHTML(g)).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function buildGoalCardHTML(g) {
       const m = calculateGoalMetrics(g);
-      const catPill = getGoalCategoryPillClass(g.category);
-      const bankPill = getBankPillClass(g.bank);
+      const slots = getGoalInstallmentSchedule(g);
+      const isActiveAllocating = !!(g.allocateWeekly && m.hasDeadline && !m.isAchieved);
+      const paidSlotsCount = slots.filter(s => s.isPaid).length;
+      const nextUnpaidSlot = slots.find(s => !s.isPaid) || null;
       const isEditing = editingGoalIds.has(g.id);
       const isPromptingDeadline = deadlinePromptGoalId === g.id;
+      const isExpanded = isEditing || isPromptingDeadline || expandedGoalIds.has(g.id);
+
+      const catPill = getGoalCategoryPillClass(g.category);
+      const bankPill = getBankPillClass(g.bank);
 
       const remainingBase = Math.max(0, getEffectiveBaseIncome() - getTotalFixedAndDebts());
       const flexMeta = getAllocFlexibleBudgetMeta(remainingBase, Number(appState.extraIncomeValue) || 0);
@@ -8571,7 +9148,7 @@ npm run dist</div>
         return `
           <div class="app-card rounded-2xl p-4 space-y-3 border border-purple-500/45 min-w-0">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-purple-400">Editing Goal</span>
+              <span class="text-xs font-bold text-purple-400">Editing Vault Item</span>
               <button type="button" onclick="toggleGoalEditMode('${g.id}')" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">Cancel</button>
             </div>
 
@@ -8623,137 +9200,187 @@ npm run dist</div>
         `;
       }
 
+      const dividedWeeksHtml = (isActiveAllocating || (slots.length > 0 && !m.isAchieved))
+        ? buildGoalDividedWeeksHTML(g, m, slots)
+        : '';
+
       return `
-        <div class="app-card rounded-2xl p-4 space-y-3 min-w-0 ${m.isAchieved ? 'border-emerald-500/40' : ''}">
-          <div class="flex items-start justify-between gap-2 min-w-0">
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${catPill}">${escapeHtml(g.category)}</span>
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold max-w-[110px] truncate ${bankPill}">${escapeHtml(g.bank)}</span>
-                ${g.fromToBuyId ? `<button type="button" onclick="navigateTo('to-buy')" class="text-[10px] font-semibold text-blue-400 hover:underline cursor-pointer whitespace-nowrap">&middot; From To Buy</button>` : ''}
-                ${g.researchTag ? `<span class="text-[10px] font-medium truncate" style="color: var(--text-muted)">&middot; ${escapeHtml(g.researchTag)}</span>` : ''}
-              </div>
-              <h4 class="text-sm font-bold leading-snug break-anywhere ${m.isAchieved ? 'text-emerald-400' : ''}">${escapeHtml(g.name)}</h4>
-              ${g.note ? `<p class="text-[11px] break-anywhere" style="color: var(--text-secondary)">${escapeHtml(g.note)}</p>` : ''}
-            </div>
+        <div class="app-card rounded-2xl p-3.5 sm:p-4 min-w-0 transition ${m.isAchieved ? 'border-emerald-500/40' : (isActiveAllocating ? 'border-purple-500/35' : '')}">
+          <!-- Base Collapsible Card Summary Header -->
+          <div role="button" tabindex="0" onclick="toggleGoalCardCollapse('${g.id}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGoalCardCollapse('${g.id}');}"
+            class="space-y-2.5 cursor-pointer select-none min-w-0">
 
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="toggleGoalEditMode('${g.id}')" title="Edit Goal"
-                class="p-2 rounded-lg app-subcard hover:border-blue-500/40 text-slate-400 hover:text-blue-400 transition cursor-pointer">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              </button>
-              <button type="button" onclick="deleteGoalItem('${g.id}')" title="Delete Goal"
-                class="p-2 rounded-lg app-subcard hover:border-rose-500/40 text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="space-y-1.5 min-w-0">
-            <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-              <div class="min-w-0">
-                <span class="font-extrabold text-emerald-400 mono-num">${formatPHP(m.saved)}</span>
-                <span class="text-[11px]" style="color: var(--text-muted)"> of ${formatPHP(m.target)}</span>
-              </div>
-              <span class="font-extrabold mono-num shrink-0 ${m.isAchieved ? 'text-emerald-400' : ''}">${m.pct}%</span>
-            </div>
-
-            <div class="w-full h-2.5 rounded-full overflow-hidden app-subcard">
-              <div class="${m.isAchieved ? 'bg-emerald-400' : barColor} h-full rounded-full transition-all duration-300" style="width: ${m.pct}%"></div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px]" style="color: var(--text-secondary)">
-              <span>${m.isAchieved ? '100% Funded — Ready to Buy!' : `Remaining: ${formatPHP(m.remaining)}`}</span>
-              ${m.hasDeadline
-                ? `<span class="${m.isOverdue ? 'text-rose-400 font-bold' : 'text-purple-400 font-semibold'} mono-num">Due ${formatCompactRangeLabel(g.deadline, g.deadline)} (${m.weeksLeft} wk${m.weeksLeft > 1 ? 's' : ''})</span>`
-                : `<span>No deadline • Own pace</span>`
-              }
-            </div>
-          </div>
-
-          ${!m.isAchieved ? `
-            <div class="p-2.5 rounded-xl app-subcard space-y-2 min-w-0">
-              <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
-                <div class="text-[11px] min-w-0 flex-1">
-                  ${m.hasDeadline
-                    ? `<span style="color: var(--text-secondary)">Pace:</span> <strong class="text-purple-400 mono-num">${formatPHP(m.weeklyNeeded)}/wk</strong>`
-                    : `<span style="color: var(--text-secondary)">Divide price or save at your own pace</span>`
-                  }
-                </div>
-
-                <div class="flex flex-wrap items-center gap-1 shrink-0">
-                  <button type="button" onclick="divideGoalByWeeks('${g.id}', 2)"
-                    class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷2w</button>
-                  <button type="button" onclick="divideGoalByWeeks('${g.id}', 4)"
-                    class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷4w</button>
-                  <button type="button" onclick="divideGoalByWeeks('${g.id}', 8)"
-                    class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷8w</button>
-                  <button type="button" onclick="toggleGoalAllocateWeekly('${g.id}')"
-                    class="px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
-                      g.allocateWeekly
-                        ? 'bg-purple-600 text-white shadow-xs'
-                        : 'app-card hover:border-purple-500/40 text-purple-400'
-                    }">
-                    <i data-lucide="${g.allocateWeekly ? 'zap' : 'calendar-plus'}" class="w-3 h-3"></i>
-                    <span>${g.allocateWeekly ? 'Boosting Weekly' : (m.hasDeadline ? 'Boost Weekly' : 'Custom Date')}</span>
-                  </button>
+            <div class="flex items-start justify-between gap-2 min-w-0">
+              <div class="flex items-start gap-2 min-w-0 flex-1">
+                <i data-lucide="chevron-down" class="w-4 h-4 mt-0.5 text-slate-400 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'} shrink-0"></i>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <h4 class="text-sm font-bold leading-snug break-anywhere ${m.isAchieved ? 'text-emerald-400' : ''}">${escapeHtml(g.name)}</h4>
+                    ${isActiveAllocating ? `<span class="text-[10px] font-bold text-purple-400 whitespace-nowrap">&bull; Active</span>` : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] mt-1 min-w-0" style="color: var(--text-secondary)">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${catPill}">${escapeHtml(g.category)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold max-w-[96px] truncate ${bankPill}">${escapeHtml(g.bank)}</span>
+                    ${isActiveAllocating
+                      ? `<span class="font-bold text-purple-400 mono-num whitespace-nowrap">${formatPHP(m.weeklyNeeded)}/wk</span>`
+                      : `<span class="mono-num whitespace-nowrap">${m.hasDeadline ? `${m.weeksLeft}w left` : 'Own pace'}</span>`
+                    }
+                  </div>
                 </div>
               </div>
 
-              ${isPromptingDeadline ? `
-                <div class="pt-2 border-t app-divider flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
-                  <input id="goal-prompt-date-${g.id}" type="date" class="min-w-0 flex-1 px-2.5 py-1.5 rounded-lg app-input text-xs font-semibold" />
-                  <button type="button" onclick="savePromptedGoalDeadline('${g.id}')"
-                    class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold shrink-0 cursor-pointer">
-                    Apply
+              <span class="text-xs font-extrabold mono-num shrink-0 ${m.isAchieved ? 'text-emerald-400' : ''}">${m.pct}%</span>
+            </div>
+
+            <div class="space-y-1.5 min-w-0">
+              <div class="w-full h-2 rounded-full overflow-hidden app-subcard">
+                <div class="${m.isAchieved ? 'bg-emerald-400' : barColor} h-full rounded-full transition-all duration-300" style="width: ${m.pct}%"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]" style="color: var(--text-secondary)">
+                <span class="mono-num">
+                  <strong class="text-emerald-400">${formatPHP(m.saved)}</strong> / ${formatPHP(m.target)}
+                </span>
+                ${isActiveAllocating && nextUnpaidSlot ? `
+                  <button type="button"
+                    onclick="event.stopPropagation(); toggleGoalWeekPaid('${g.id}', ${nextUnpaidSlot.weekIndex})"
+                    title="Mark Week ${nextUnpaidSlot.weekNumber} (${formatPHP(nextUnpaidSlot.amount)}) as Paid"
+                    class="px-2 py-0.5 rounded-md bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold transition whitespace-nowrap cursor-pointer">
+                    Mark Paid (Wk ${nextUnpaidSlot.weekNumber})
                   </button>
+                ` : (isActiveAllocating && slots.length > 0 ? `
+                  <button type="button"
+                    onclick="event.stopPropagation(); toggleGoalWeekPaid('${g.id}', ${slots[slots.length - 1].weekIndex})"
+                    class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-[10px] font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer">
+                    <i data-lucide="check" class="w-3 h-3 shrink-0"></i>
+                    <span>Paid (${paidSlotsCount}/${slots.length})</span>
+                  </button>
+                ` : `
+                  <span class="mono-num">
+                    ${m.isAchieved ? '100% Funded' : `Left: ${formatPHP(m.remaining)}`}
+                  </span>
+                `)}
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Vault Details Body (Collapsed at Base Position) -->
+          <div class="accordion-content ${isExpanded ? 'open' : ''}">
+            <div class="accordion-inner space-y-3 pt-3 mt-3 border-t app-divider min-w-0">
+              ${(g.note || g.fromToBuyId) ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] min-w-0" style="color: var(--text-secondary)">
+                  ${g.note ? `<p class="break-anywhere flex-1">${escapeHtml(g.note)}</p>` : '<span></span>'}
+                  ${g.fromToBuyId ? `
+                    <button type="button" onclick="navigateTo('to-buy')" class="font-semibold text-blue-400 hover:underline cursor-pointer whitespace-nowrap shrink-0">
+                      Open in To Buy &rarr;
+                    </button>
+                  ` : ''}
                 </div>
               ` : ''}
-            </div>
-          ` : ''}
 
-          <div class="pt-1 flex flex-wrap items-center justify-between gap-2 min-w-0">
-            ${!m.isAchieved ? `
-              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                <button type="button" onclick="quickDepositToGoal('${g.id}', 100)"
-                  class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-emerald-500/40 text-emerald-400 text-[10px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
-                  +₱100
-                </button>
-                <button type="button" onclick="quickDepositToGoal('${g.id}', 500)"
-                  class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-emerald-500/40 text-emerald-400 text-[10px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
-                  +₱500
-                </button>
-                ${extraCoverAmt > 0 ? `
-                  <button type="button" onclick="quickDepositToGoal('${g.id}', ${extraCoverAmt})"
-                    class="px-2.5 py-1.5 rounded-lg bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/35 text-purple-300 text-[10px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
-                    Use Extra +${formatPHP(extraCoverAmt)}
+              ${!m.isAchieved ? `
+                <div class="p-2.5 rounded-xl app-subcard space-y-2 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <div class="text-[11px] min-w-0 flex-1">
+                      ${m.hasDeadline
+                        ? `<span style="color: var(--text-secondary)">Pace:</span> <strong class="text-purple-400 mono-num">${formatPHP(m.weeklyNeeded)}/wk</strong>`
+                        : `<span style="color: var(--text-secondary)">Divide price into weeks or set a date</span>`
+                      }
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1 shrink-0">
+                      <button type="button" onclick="divideGoalByWeeks('${g.id}', 2)"
+                        class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷2w</button>
+                      <button type="button" onclick="divideGoalByWeeks('${g.id}', 4)"
+                        class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷4w</button>
+                      <button type="button" onclick="divideGoalByWeeks('${g.id}', 8)"
+                        class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷8w</button>
+                      <button type="button" onclick="toggleGoalAllocateWeekly('${g.id}')"
+                        class="px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                          g.allocateWeekly
+                            ? 'bg-purple-600 text-white shadow-xs'
+                            : 'app-card hover:border-purple-500/40 text-purple-400'
+                        }">
+                        <i data-lucide="${g.allocateWeekly ? 'zap' : 'calendar-plus'}" class="w-3 h-3"></i>
+                        <span>${g.allocateWeekly ? 'Active Vault' : (m.hasDeadline ? 'Activate Weekly' : 'Custom Date')}</span>
+                      </button>
+                      ${m.hasDeadline ? `
+                        <button type="button" onclick="clearGoalDeadline('${g.id}')" title="Clear Weekly Schedule"
+                          class="px-2 py-1 rounded-md app-card hover:text-rose-400 text-[10px] font-semibold cursor-pointer">
+                          Reset
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+
+                  ${isPromptingDeadline ? `
+                    <div class="pt-2 border-t app-divider flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
+                      <input id="goal-prompt-date-${g.id}" type="date" class="min-w-0 flex-1 px-2.5 py-1.5 rounded-lg app-input text-xs font-semibold" />
+                      <button type="button" onclick="savePromptedGoalDeadline('${g.id}')"
+                        class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold shrink-0 cursor-pointer">
+                        Apply
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              ${dividedWeeksHtml}
+
+              <div class="pt-1 flex flex-wrap items-center justify-between gap-2 min-w-0">
+                ${!m.isAchieved ? `
+                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <button type="button" onclick="quickDepositToGoal('${g.id}', 100)"
+                      class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-emerald-500/40 text-emerald-400 text-[10px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
+                      +₱100
+                    </button>
+                    <button type="button" onclick="quickDepositToGoal('${g.id}', 500)"
+                      class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-emerald-500/40 text-emerald-400 text-[10px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
+                      +₱500
+                    </button>
+                    ${extraCoverAmt > 0 ? `
+                      <button type="button" onclick="quickDepositToGoal('${g.id}', ${extraCoverAmt})"
+                        class="px-2.5 py-1.5 rounded-lg bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/35 text-purple-300 text-[10px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
+                        Use Extra +${formatPHP(extraCoverAmt)}
+                      </button>
+                    ` : ''}
+                    <div class="flex items-center gap-1">
+                      <input id="goal-deposit-input-${g.id}" type="text" inputmode="decimal" placeholder="₱..."
+                        onkeydown="if(event.key==='Enter'){handleCustomGoalDeposit('${g.id}');}"
+                        class="w-16 px-2 py-1.5 rounded-lg app-input text-[10px] font-bold mono-num" />
+                      <button type="button" onclick="handleCustomGoalDeposit('${g.id}')"
+                        class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition whitespace-nowrap cursor-pointer">
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                ` : `
+                  <span class="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                    <i data-lucide="party-popper" class="w-3.5 h-3.5"></i>
+                    <span>Bought / Achieved!</span>
+                  </span>
+                `}
+
+                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                  <button type="button" onclick="toggleGoalEditMode('${g.id}')" title="Edit Vault Item"
+                    class="p-1.5 rounded-lg app-subcard hover:border-blue-500/40 text-slate-400 hover:text-blue-400 transition cursor-pointer">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                   </button>
-                ` : ''}
-                <div class="flex items-center gap-1">
-                  <input id="goal-deposit-input-${g.id}" type="text" inputmode="decimal" placeholder="₱..."
-                    onkeydown="if(event.key==='Enter'){handleCustomGoalDeposit('${g.id}');}"
-                    class="w-16 px-2 py-1.5 rounded-lg app-input text-[10px] font-bold mono-num" />
-                  <button type="button" onclick="handleCustomGoalDeposit('${g.id}')"
-                    class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition whitespace-nowrap cursor-pointer">
-                    Add
+                  <button type="button" onclick="deleteGoalItem('${g.id}')" title="Delete Vault Item"
+                    class="p-1.5 rounded-lg app-subcard hover:border-rose-500/40 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="toggleGoalAchieved('${g.id}')"
+                    class="px-3 py-1.5 rounded-lg text-[10px] font-bold transition whitespace-nowrap cursor-pointer ${
+                      m.isAchieved
+                        ? 'app-subcard text-blue-400 hover:underline'
+                        : 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400'
+                    }">
+                    ${m.isAchieved ? 'Reopen' : 'Mark Bought ✓'}
                   </button>
                 </div>
               </div>
-            ` : `
-              <span class="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
-                <i data-lucide="party-popper" class="w-3.5 h-3.5"></i>
-                <span>Bought / Achieved!</span>
-              </span>
-            `}
-
-            <button type="button" onclick="toggleGoalAchieved('${g.id}')"
-              class="px-3 py-1.5 rounded-lg text-[10px] font-bold transition whitespace-nowrap shrink-0 ml-auto cursor-pointer ${
-                m.isAchieved
-                  ? 'app-subcard text-blue-400 hover:underline'
-                  : 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400'
-              }">
-              ${m.isAchieved ? 'Reopen Goal' : 'Mark Bought ✓'}
-            </button>
+            </div>
           </div>
         </div>
       `;
@@ -10845,6 +11472,7 @@ npm run dist</div>
         : guess;
 
       if (goal) {
+        const deadlineChanged = nextDeadline !== (goal.deadline || '');
         goal.name = item.title;
         goal.category = resolvedCat;
         goal.targetPrice = targetPrice;
@@ -10855,6 +11483,15 @@ npm run dist</div>
         goal.fromToBuyId = item.id;
         goal.researchTag = updatedResearch.tag || goal.researchTag || '';
         goal.researchReason = updatedResearch.reason || goal.researchReason || '';
+        if (!nextDeadline) {
+          goal.dividedWeeks = 0;
+          goal.divideStartDate = '';
+        } else if (deadlineChanged || !goal.dividedWeeks) {
+          const todayIso = getLocalTodayISO();
+          goal.divideStartDate = goal.divideStartDate || todayIso;
+          const diffDays = Math.max(1, Math.round((parseISODateLocal(nextDeadline) - parseISODateLocal(goal.divideStartDate)) / 86400000));
+          goal.dividedWeeks = Math.max(1, Math.ceil(diffDays / 7));
+        }
         if (isAchieved) {
           goal.savedAmount = Math.max(savedAmount, targetPrice);
           goal.achievedAt = goal.achievedAt || Date.now();
@@ -10864,6 +11501,12 @@ npm run dist</div>
         }
       } else {
         const newGoalId = 'goal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const todayIso = getLocalTodayISO();
+        let initialDividedWeeks = 0;
+        if (nextDeadline) {
+          const diffDays = Math.max(1, Math.round((parseISODateLocal(nextDeadline) - parseISODateLocal(todayIso)) / 86400000));
+          initialDividedWeeks = Math.max(1, Math.ceil(diffDays / 7));
+        }
         goal = {
           id: newGoalId,
           name: item.title,
@@ -10874,6 +11517,10 @@ npm run dist</div>
           savedAmount: item.checked ? targetPrice : 0,
           bank: item.bank || 'Maya',
           deadline: nextDeadline,
+          divideStartDate: nextDeadline ? todayIso : '',
+          dividedWeeks: initialDividedWeeks,
+          paidWeeks: {},
+          paidWeekAmounts: {},
           allocateWeekly,
           note: item.note || '',
           fromToBuyId: item.id,
@@ -13787,6 +14434,10 @@ npm run dist</div>
       if (e.key === 'Escape') {
         if (toBuyMovePopover.open) closeToBuyMoveMenu();
         if (toBuyCustomizePopoverOpen) closeToBuyCustomizeMenu();
+        const missionModal = document.getElementById('mission-completed-modal');
+        if (missionModal && !missionModal.classList.contains('hidden')) {
+          closeMissionModal(false);
+        }
       }
     });
 
@@ -13975,8 +14626,59 @@ npm run dist</div>
 
     function toggleCurrentWeekBankCards() {
       currentWeekBanksExpanded = !currentWeekBanksExpanded;
+      expandedCurrentBankNames.clear();
       renderSavedPage();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleSavedCurrentBankDetails(bankName) {
+      if (!bankName) return;
+      if (expandedCurrentBankNames.has(bankName)) {
+        expandedCurrentBankNames.delete(bankName);
+      } else {
+        expandedCurrentBankNames.add(bankName);
+      }
+      renderSavedPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function buildBankExpenseSummaryHTML(items) {
+      if (!Array.isArray(items) || items.length === 0) return '';
+      const order = [
+        { key: 'Debt', label: 'Debt', cls: 'text-amber-400' },
+        { key: 'Fixed', label: 'Fixed', cls: 'text-sky-400' },
+        { key: 'Goal', label: 'Vault', cls: 'text-purple-400' },
+        { key: 'Variable', label: 'Budget', cls: 'text-emerald-400' },
+        { key: 'Extra', label: 'Extra', cls: 'text-cyan-400' }
+      ];
+
+      const cleanLabel = (raw) => String(raw || '')
+        .replace(/\s*\(Priority #\d+\)/gi, '')
+        .replace(/^Goal:\s*/i, '')
+        .replace(/^Extra:\s*/i, '')
+        .trim();
+
+      const parts = [];
+      order.forEach(meta => {
+        const matched = items.filter(it => it.category === meta.key);
+        if (matched.length === 0) return;
+        const names = matched.map(it => cleanLabel(it.name)).filter(Boolean);
+        const shownNames = names.slice(0, 3).map(n => escapeHtml(n)).join(', ');
+        const extraMore = names.length > 3 ? ` +${names.length - 3}` : '';
+        parts.push(
+          `<span class="inline-flex items-baseline gap-1 min-w-0 max-w-full">` +
+          `<span class="font-bold shrink-0 ${meta.cls}">${meta.label}:</span>` +
+          `<span class="break-words">${shownNames}${extraMore}</span>` +
+          `</span>`
+        );
+      });
+
+      if (parts.length === 0) return '';
+      return `
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] leading-snug min-w-0" style="color: var(--text-secondary)">
+          ${parts.join('<span aria-hidden="true" style="color: var(--text-muted)">&middot;</span>')}
+        </div>
+      `;
     }
 
     function toggleCurrentZeroBanksAccordion() {
@@ -14080,6 +14782,8 @@ npm run dist</div>
           const pillCls = getBankPillClass(b.bank);
           const profile = (appState.bankQrProfiles || {})[b.bank] || null;
           const hasQr = !!(profile && (profile.rawPayload || profile.qrImageDataUrl));
+          const isBankExpanded = currentWeekBanksExpanded || expandedCurrentBankNames.has(b.bank);
+          const summaryHtml = buildBankExpenseSummaryHTML(b.items);
 
           const itemsHtml = b.items.map(it => `
             <div class="flex items-center justify-between gap-2 text-[11px] py-1 ${it.isSettled ? 'opacity-65' : ''}">
@@ -14092,7 +14796,7 @@ npm run dist</div>
           `).join('');
 
           return `
-            <div class="p-3.5 rounded-xl app-subcard border ${isChecked ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-transparent'} space-y-2.5 min-w-0">
+            <div class="p-3.5 rounded-xl app-subcard border ${isChecked ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-transparent'} space-y-2 min-w-0">
               <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
                 <label class="flex items-center gap-2 min-w-0 flex-1 basis-[110px] cursor-pointer">
                   <input type="checkbox" ${isChecked ? 'checked' : ''}
@@ -14108,13 +14812,24 @@ npm run dist</div>
                     <i data-lucide="qr-code" class="w-3 h-3"></i>
                     <span>QRPh</span>
                   </button>
+                  <button type="button" onclick="toggleSavedCurrentBankDetails('${escapeHtml(b.bank)}')"
+                    title="${isBankExpanded ? 'Hide exact amounts' : 'Show exact amounts'}"
+                    class="p-1 rounded-lg app-card text-slate-400 hover:text-blue-400 transition cursor-pointer shrink-0">
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200 ${isBankExpanded ? 'rotate-180' : ''}"></i>
+                  </button>
                   <span class="text-sm font-extrabold mono-num whitespace-nowrap ${isChecked ? 'line-through text-emerald-400' : ''}">
                     ${formatPHP(b.total)}
                   </span>
                 </div>
               </div>
 
-              <div class="${currentWeekBanksExpanded ? '' : 'hidden'} pt-2 border-t app-divider divide-y app-divider min-w-0">
+              ${summaryHtml ? `
+                <div class="pl-6 min-w-0">
+                  ${summaryHtml}
+                </div>
+              ` : ''}
+
+              <div class="${isBankExpanded ? '' : 'hidden'} pt-2 border-t app-divider divide-y app-divider min-w-0">
                 ${itemsHtml}
               </div>
             </div>
@@ -14166,21 +14881,25 @@ npm run dist</div>
 
             const banksHtml = wBreakdown.map(b => {
               const isChecked = !!(w.checkedBanks && w.checkedBanks[b.bank]) || b.allSettled;
+              const summaryHtml = buildBankExpenseSummaryHTML(b.items);
               return `
-                <div class="py-2 flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
-                  <label class="flex items-center gap-2 min-w-0 flex-1 basis-[100px] cursor-pointer">
-                    <input type="checkbox" ${isChecked ? 'checked' : ''}
-                      onchange="toggleSavedBankChecked('${w.id}', '${escapeHtml(b.bank)}')"
-                      class="aesthetic-checkbox shrink-0" />
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold max-w-[110px] truncate ${getBankPillClass(b.bank)}">${escapeHtml(b.bank)}</span>
-                  </label>
-                  <div class="flex items-center gap-2 shrink-0 ml-auto">
-                    <button type="button" onclick="openQrPhTransferQueue('${escapeHtml(b.bank)}', '${w.id}')"
-                      class="px-2 py-0.5 rounded-md app-card hover:border-blue-500/40 text-blue-400 text-[10px] font-bold whitespace-nowrap cursor-pointer">
-                      QRPh
-                    </button>
-                    <span class="font-extrabold mono-num whitespace-nowrap ${isChecked ? 'line-through text-emerald-400' : ''}">${formatPHP(b.total)}</span>
+                <div class="py-2 space-y-1 text-xs min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <label class="flex items-center gap-2 min-w-0 flex-1 basis-[100px] cursor-pointer">
+                      <input type="checkbox" ${isChecked ? 'checked' : ''}
+                        onchange="toggleSavedBankChecked('${w.id}', '${escapeHtml(b.bank)}')"
+                        class="aesthetic-checkbox shrink-0" />
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-bold max-w-[110px] truncate ${getBankPillClass(b.bank)}">${escapeHtml(b.bank)}</span>
+                    </label>
+                    <div class="flex items-center gap-2 shrink-0 ml-auto">
+                      <button type="button" onclick="openQrPhTransferQueue('${escapeHtml(b.bank)}', '${w.id}')"
+                        class="px-2 py-0.5 rounded-md app-card hover:border-blue-500/40 text-blue-400 text-[10px] font-bold whitespace-nowrap cursor-pointer">
+                        QRPh
+                      </button>
+                      <span class="font-extrabold mono-num whitespace-nowrap ${isChecked ? 'line-through text-emerald-400' : ''}">${formatPHP(b.total)}</span>
+                    </div>
                   </div>
+                  ${summaryHtml ? `<div class="pl-6 min-w-0">${summaryHtml}</div>` : ''}
                 </div>
               `;
             }).join('');
@@ -14222,6 +14941,7 @@ npm run dist</div>
           }).join('');
         }
       }
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderOldWeeksPage() {
@@ -14257,6 +14977,7 @@ npm run dist</div>
             </p>
           </div>
         `;
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
@@ -14267,15 +14988,19 @@ npm run dist</div>
 
         const banksHtml = wBreakdown.map(b => {
           const isChecked = !!(w.checkedBanks && w.checkedBanks[b.bank]) || b.allSettled;
+          const summaryHtml = buildBankExpenseSummaryHTML(b.items);
           return `
-            <div class="py-2 flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
-              <label class="flex items-center gap-2 min-w-0 flex-1 basis-[100px] cursor-pointer">
-                <input type="checkbox" ${isChecked ? 'checked' : ''}
-                  onchange="toggleSavedBankChecked('${w.id}', '${escapeHtml(b.bank)}')"
-                  class="aesthetic-checkbox shrink-0" />
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold max-w-[115px] truncate ${getBankPillClass(b.bank)}">${escapeHtml(b.bank)}</span>
-              </label>
-              <span class="font-extrabold mono-num whitespace-nowrap ml-auto ${isChecked ? 'text-emerald-400' : ''}">${formatPHP(b.total)}</span>
+            <div class="py-2 space-y-1 text-xs min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                <label class="flex items-center gap-2 min-w-0 flex-1 basis-[100px] cursor-pointer">
+                  <input type="checkbox" ${isChecked ? 'checked' : ''}
+                    onchange="toggleSavedBankChecked('${w.id}', '${escapeHtml(b.bank)}')"
+                    class="aesthetic-checkbox shrink-0" />
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold max-w-[115px] truncate ${getBankPillClass(b.bank)}">${escapeHtml(b.bank)}</span>
+                </label>
+                <span class="font-extrabold mono-num whitespace-nowrap ml-auto ${isChecked ? 'text-emerald-400' : ''}">${formatPHP(b.total)}</span>
+              </div>
+              ${summaryHtml ? `<div class="pl-6 min-w-0">${summaryHtml}</div>` : ''}
             </div>
           `;
         }).join('');
@@ -14316,39 +15041,98 @@ npm run dist</div>
           </div>
         `;
       }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
-    function triggerMissionCompletedCelebration(snap) {
+    function triggerPopCelebration({
+      badge = 'Completed',
+      title = 'Awesome!',
+      subtitle = '',
+      icon = 'party-popper',
+      accent = 'emerald',
+      primaryBtnText = 'Awesome!',
+      showOldWeeksBtn = false
+    } = {}) {
       const modal = document.getElementById('mission-completed-modal');
+      const card = document.getElementById('mission-modal-card');
+      const iconWrap = document.getElementById('mission-modal-icon-wrap');
+      const badgeEl = document.getElementById('mission-modal-badge');
+      const titleEl = document.getElementById('mission-modal-title');
       const subtext = document.getElementById('mission-completed-subtext');
+      const primaryBtn = document.getElementById('mission-modal-primary-btn');
+      const secondaryBtn = document.getElementById('mission-modal-secondary-btn');
       const stage = document.getElementById('mission-confetti-stage');
       if (!modal) return;
 
-      if (subtext && snap) {
-        subtext.textContent = `${snap.weekBadge} (${snap.rangeLabel}) is 100% transferred and moved to Previous Old Weeks!`;
+      const isPurple = accent === 'purple';
+      if (card) {
+        card.className = `mission-pop-card app-card rounded-3xl p-6 sm:p-7 w-full text-center shadow-2xl border ${isPurple ? 'border-purple-500/40' : 'border-emerald-500/40'} space-y-4 relative overflow-hidden`;
+        // Retrigger bounce cleanly across consecutive pops
+        card.style.animation = 'none';
+        void card.offsetWidth;
+        card.style.animation = '';
+      }
+      if (iconWrap) {
+        iconWrap.className = isPurple
+          ? 'w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-400 to-purple-600 text-white shadow-lg shadow-purple-500/30 mx-auto flex items-center justify-center'
+          : 'w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-500/30 mx-auto flex items-center justify-center';
+        iconWrap.innerHTML = `<i data-lucide="${icon}" class="w-7 h-7"></i>`;
+      }
+      if (badgeEl) {
+        badgeEl.className = isPurple
+          ? 'inline-block px-3 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-400 text-[11px] font-extrabold uppercase tracking-wider'
+          : 'inline-block px-3 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-extrabold uppercase tracking-wider';
+        badgeEl.textContent = badge;
+      }
+      if (titleEl) titleEl.textContent = title;
+      if (subtext) subtext.textContent = subtitle;
+      if (primaryBtn) {
+        primaryBtn.className = isPurple
+          ? 'px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-md shadow-purple-600/25 transition cursor-pointer'
+          : 'px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-600/25 transition cursor-pointer';
+        primaryBtn.textContent = primaryBtnText;
+      }
+      if (secondaryBtn) {
+        secondaryBtn.classList.toggle('hidden', !showOldWeeksBtn);
       }
 
       modal.classList.remove('hidden');
 
       if (stage) {
         stage.querySelectorAll('.confetti-piece').forEach(el => el.remove());
-        const palette = ['#34d399', '#60a5fa', '#fbbf24', '#f472b6', '#a78bfa'];
-        for (let i = 0; i < 26; i++) {
+        const palette = ['#34d399', '#60a5fa', '#fbbf24', '#f472b6', '#a78bfa', '#22d3ee'];
+        const count = 36;
+        for (let i = 0; i < count; i++) {
           const piece = document.createElement('span');
           piece.className = 'confetti-piece';
           piece.style.backgroundColor = palette[i % palette.length];
           piece.style.left = '50%';
           piece.style.top = '50%';
-          const angle = (Math.PI * 2 * i) / 26;
-          const dist = 90 + Math.random() * 95;
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const dist = 95 + Math.random() * 125;
           piece.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
           piece.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist)}px`);
-          piece.style.setProperty('--rot', `${Math.round(140 + Math.random() * 240)}deg`);
+          piece.style.setProperty('--rot', `${Math.round(140 + Math.random() * 320)}deg`);
           stage.appendChild(piece);
         }
       }
 
       if (window.lucide) lucide.createIcons();
+    }
+
+    function triggerMissionCompletedCelebration(snap) {
+      const subtext = snap
+        ? `${snap.weekBadge} (${snap.rangeLabel}) is 100% transferred and moved to Previous Old Weeks!`
+        : 'All bank transfers are checked off! This week has been moved to Previous Old Weeks.';
+      triggerPopCelebration({
+        badge: '100% Transferred',
+        title: 'Mission completed on allocate your budget, Next week naman!',
+        subtitle: subtext,
+        icon: 'trophy',
+        accent: 'emerald',
+        primaryBtnText: 'Awesome, Next Week!',
+        showOldWeeksBtn: true
+      });
     }
 
     function closeMissionModal(goToOldWeeks = false) {
@@ -14623,6 +15407,70 @@ npm run dist</div>
       showToast('Variable percentages balanced to 100%!');
     }
 
+    function toggleSetupSection(key) {
+      if (expandedSetupSections.has(key)) {
+        expandedSetupSections.delete(key);
+      } else {
+        expandedSetupSections.add(key);
+      }
+      applySetupSectionsCollapseState();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleAllSetupSections() {
+      const keys = ['banks', 'fixed', 'variable', 'activity'];
+      const allOpen = keys.every(k => expandedSetupSections.has(k));
+      if (allOpen) {
+        expandedSetupSections.clear();
+      } else {
+        keys.forEach(k => expandedSetupSections.add(k));
+      }
+      applySetupSectionsCollapseState();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleSetupAddDrawer(drawerKey) {
+      setupAddDrawerOpen[drawerKey] = !setupAddDrawerOpen[drawerKey];
+      applySetupAddDrawersState();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applySetupAddDrawersState() {
+      ['bank', 'fixed', 'variable', 'templates'].forEach(k => {
+        const el = document.getElementById(`setup-drawer-${k}`);
+        if (el) el.classList.toggle('open', !!setupAddDrawerOpen[k]);
+      });
+      const bankLbl = document.getElementById('setup-add-bank-label');
+      const fixedLbl = document.getElementById('setup-add-fixed-label');
+      const varLbl = document.getElementById('setup-add-variable-label');
+      if (bankLbl) bankLbl.textContent = setupAddDrawerOpen.bank ? 'Close' : 'Add Wallet';
+      if (fixedLbl) fixedLbl.textContent = setupAddDrawerOpen.fixed ? 'Close' : 'Add Bill';
+      if (varLbl) varLbl.textContent = setupAddDrawerOpen.variable ? 'Close' : 'Add Category';
+    }
+
+    function applySetupSectionsCollapseState() {
+      const keys = ['banks', 'fixed', 'variable', 'activity'];
+      keys.forEach(k => {
+        const isOpen = expandedSetupSections.has(k);
+        const panel = document.getElementById(`setup-panel-${k}`);
+        const body = document.getElementById(`setup-body-${k}`);
+        const chev = document.getElementById(`setup-chevron-${k}`);
+        if (body) body.classList.toggle('open', isOpen);
+        if (chev) chev.classList.toggle('-rotate-90', !isOpen);
+        if (panel) {
+          panel.classList.toggle('sm:col-span-2', isOpen);
+          panel.classList.toggle('xl:col-span-4', isOpen);
+        }
+      });
+
+      const expandAllLabel = document.getElementById('setup-expand-all-label');
+      if (expandAllLabel) {
+        const allOpen = keys.every(k => expandedSetupSections.has(k));
+        expandAllLabel.textContent = allOpen ? 'Collapse All' : 'Expand All';
+      }
+      applySetupAddDrawersState();
+    }
+
     function renderSetupPage() {
       const minFoodInput = document.getElementById('setup-min-daily-food');
       if (minFoodInput) minFoodInput.value = Number(appState.minDailyFood) || 60;
@@ -14643,19 +15491,28 @@ npm run dist</div>
       const varBankSel = document.getElementById('setup-var-bank');
       if (varBankSel) varBankSel.innerHTML = bankOptionsHtml;
 
+      const banks = appState.banks || [];
+      const qrCount = banks.filter(b => {
+        const p = (appState.bankQrProfiles || {})[b.name];
+        return !!(p && (p.rawPayload || p.qrImageDataUrl));
+      }).length;
+      const banksSummary = document.getElementById('setup-banks-summary');
+      if (banksSummary) {
+        banksSummary.textContent = `${banks.length} wallet${banks.length === 1 ? '' : 's'} • ${qrCount} QR saved`;
+      }
+
       const banksList = document.getElementById('setup-banks-list');
       if (banksList) {
-        banksList.innerHTML = (appState.banks || []).map(b => {
+        banksList.innerHTML = banks.map(b => {
           const profile = (appState.bankQrProfiles || {})[b.name] || null;
           const hasDynamic = !!(profile && profile.rawPayload);
           const hasImg = !!(profile && profile.qrImageDataUrl);
-          const qrStatusBadge = hasDynamic
-            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[9px] font-bold">Dynamic QRPh</span>`
+          const qrStatusText = hasDynamic
+            ? `<span class="text-[10px] font-bold text-emerald-400 whitespace-nowrap">Dynamic QRPh</span>`
             : (hasImg
-              ? `<span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[9px] font-bold">QR Saved</span>`
-              : `<span class="px-1.5 py-0.5 rounded app-card text-[9px]" style="color: var(--text-muted)">No QR</span>`);
+              ? `<span class="text-[10px] font-bold text-blue-400 whitespace-nowrap">QR Saved</span>`
+              : `<span class="text-[10px]" style="color: var(--text-muted)">No QR</span>`);
 
-          // Build summary of items assigned to this bank
           const assignedLabels = [];
           if ((appState.debtBank || 'ShopeePay') === b.name) {
             assignedLabels.push('SPaylater', 'SLoan');
@@ -14668,116 +15525,130 @@ npm run dist</div>
           });
 
           const assignedHtml = assignedLabels.length > 0
-            ? `<div class="text-[10px] truncate mt-1" style="color: var(--text-secondary)">${escapeHtml(assignedLabels.join(' • '))}</div>`
-            : `<div class="text-[10px] truncate mt-1" style="color: var(--text-muted)">Unassigned</div>`;
+            ? `<div class="text-[11px] truncate" style="color: var(--text-secondary)">${escapeHtml(assignedLabels.join(' • '))}</div>`
+            : `<div class="text-[11px] truncate" style="color: var(--text-muted)">Unassigned</div>`;
 
           return `
-            <div class="p-3 rounded-xl app-subcard space-y-1.5 min-w-0">
-              <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
-                <div class="flex items-center gap-1.5 min-w-0 flex-1 basis-[120px]">
-                  <span class="px-2.5 py-0.5 rounded-md text-xs font-bold max-w-[115px] truncate ${b.pillClass}">${escapeHtml(b.name)}</span>
-                  ${qrStatusBadge}
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-                  <button type="button" onclick="openQrPhSetupForBank('${escapeHtml(b.name)}')"
-                    class="px-2.5 py-1.5 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 text-[10px] font-bold flex items-center gap-1 transition whitespace-nowrap cursor-pointer">
-                    <i data-lucide="qr-code" class="w-3 h-3"></i>
-                    <span>${hasDynamic || hasImg ? 'Edit QR' : 'Add QR'}</span>
-                  </button>
-                  <button type="button" onclick="deleteBank('${escapeHtml(b.name)}')"
+            <div class="p-3 rounded-xl app-subcard space-y-2 min-w-0 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold max-w-[130px] truncate ${b.pillClass}">${escapeHtml(b.name)}</span>
+                ${qrStatusText}
+              </div>
+              ${assignedHtml}
+              <div class="flex items-center justify-between gap-1.5 pt-1 border-t app-divider min-w-0">
+                <button type="button" onclick="openQrPhSetupForBank('${escapeHtml(b.name)}')"
+                  class="flex-1 px-2.5 py-1.5 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 text-[11px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap cursor-pointer">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>${hasDynamic || hasImg ? 'Edit QR' : 'Add QR'}</span>
+                </button>
+                <button type="button" onclick="deleteBank('${escapeHtml(b.name)}')" title="Remove Wallet"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0 cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const fixedItems = appState.fixedItems || [];
+      const fixedTotal = fixedItems.reduce((acc, f) => acc + (f.enabled ? (Number(f.weeklyAmount) || 0) : 0), 0);
+      const fixedBadge = document.getElementById('setup-fixed-total-badge');
+      if (fixedBadge) {
+        fixedBadge.textContent = `${formatPHP(fixedTotal)} / wk • ${fixedItems.length} item${fixedItems.length === 1 ? '' : 's'}`;
+      }
+
+      const fixedList = document.getElementById('setup-fixed-list');
+      if (fixedList) {
+        if (fixedItems.length === 0) {
+          fixedList.innerHTML = `<div class="col-span-full py-6 text-center text-xs rounded-xl app-subcard" style="color: var(--text-muted)">No fixed weekly bills added yet.</div>`;
+        } else {
+          fixedList.innerHTML = fixedItems.map(item => {
+            const bankOpts = banks.map(b =>
+              `<option value="${escapeHtml(b.name)}" ${b.name === item.bank ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
+            ).join('');
+
+            return `
+              <div class="p-3 rounded-xl app-subcard space-y-2 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                  <input type="text" value="${escapeHtml(item.name)}"
+                    onchange="updateFixedSetupField('${item.id}', 'name', this.value)"
+                    class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg app-input text-xs font-bold" />
+                  <button type="button" onclick="deleteFixedSetupItem('${item.id}')" title="Remove Fixed Bill"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0 cursor-pointer">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
+                <div class="grid grid-cols-12 gap-1.5 items-center min-w-0">
+                  <input type="text" value="${escapeHtml(item.cycleLabel || '')}" placeholder="Cycle"
+                    onchange="updateFixedSetupField('${item.id}', 'cycleLabel', this.value)"
+                    class="col-span-4 min-w-0 px-2 py-1.5 rounded-lg app-input text-[11px]" />
+                  <div class="col-span-4 relative min-w-0">
+                    <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-500">₱</span>
+                    <input type="text" inputmode="decimal" value="${item.weeklyAmount}"
+                      onchange="updateFixedSetupField('${item.id}', 'weeklyAmount', this.value)"
+                      class="w-full pl-5 pr-1.5 py-1.5 rounded-lg app-input text-right text-xs font-bold mono-num" />
+                  </div>
+                  <select onchange="updateFixedSetupField('${item.id}', 'bank', this.value)"
+                    class="col-span-4 min-w-0 px-2 py-1.5 rounded-lg app-input text-xs font-semibold">
+                    ${bankOpts}
+                  </select>
+                </div>
               </div>
-              ${assignedHtml}
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
       }
 
-      const fixedTotal = (appState.fixedItems || []).reduce((acc, f) => acc + (f.enabled ? (Number(f.weeklyAmount) || 0) : 0), 0);
-      document.getElementById('setup-fixed-total-badge').textContent = `${formatPHP(fixedTotal)} / wk`;
-
-      const fixedList = document.getElementById('setup-fixed-list');
-      if (fixedList) {
-        fixedList.innerHTML = (appState.fixedItems || []).map(item => {
-          const bankOpts = (appState.banks || []).map(b =>
-            `<option value="${escapeHtml(b.name)}" ${b.name === item.bank ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
-          ).join('');
-
-          return `
-            <div class="py-3 grid grid-cols-12 gap-2 items-center min-w-0">
-              <input type="text" value="${escapeHtml(item.name)}"
-                onchange="updateFixedSetupField('${item.id}', 'name', this.value)"
-                class="col-span-12 sm:col-span-4 min-w-0 px-2.5 py-1.5 rounded-lg app-input text-xs font-bold" />
-              <input type="text" value="${escapeHtml(item.cycleLabel || '')}"
-                onchange="updateFixedSetupField('${item.id}', 'cycleLabel', this.value)"
-                class="col-span-6 sm:col-span-3 min-w-0 px-2 py-1.5 rounded-lg app-input text-[11px]" />
-              <div class="col-span-6 sm:col-span-2 relative min-w-0">
-                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
-                <input type="text" inputmode="decimal" value="${item.weeklyAmount}"
-                  onchange="updateFixedSetupField('${item.id}', 'weeklyAmount', this.value)"
-                  class="w-full pl-6 pr-2 py-1.5 rounded-lg app-input text-right text-xs font-bold mono-num" />
-              </div>
-              <select onchange="updateFixedSetupField('${item.id}', 'bank', this.value)"
-                class="col-span-9 sm:col-span-2 min-w-0 px-2 py-1.5 rounded-lg app-input text-xs font-semibold">
-                ${bankOpts}
-              </select>
-              <button type="button" onclick="deleteFixedSetupItem('${item.id}')"
-                class="col-span-3 sm:col-span-1 p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition flex items-center justify-center cursor-pointer">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const pctSum = (appState.variableCategories || []).reduce((acc, c) => acc + (Number(c.pct) || 0), 0);
+      const varCats = appState.variableCategories || [];
+      const pctSum = varCats.reduce((acc, c) => acc + (Number(c.pct) || 0), 0);
       const pctBadge = document.getElementById('setup-var-pct-badge');
-      pctBadge.textContent = `Total: ${pctSum}%`;
-      pctBadge.className = pctSum === 100
-        ? 'px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold mono-num whitespace-nowrap'
-        : 'px-3 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold mono-num whitespace-nowrap';
+      if (pctBadge) {
+        pctBadge.textContent = `Total: ${pctSum}% • ${varCats.length} categories`;
+        pctBadge.className = pctSum === 100
+          ? 'text-[11px] font-bold text-emerald-400 truncate mono-num'
+          : 'text-[11px] font-bold text-amber-400 truncate mono-num';
+      }
 
       const varList = document.getElementById('setup-variable-list');
       if (varList) {
-        varList.innerHTML = (appState.variableCategories || []).map(cat => {
-          const bankOpts = (appState.banks || []).map(b =>
+        varList.innerHTML = varCats.map(cat => {
+          const bankOpts = banks.map(b =>
             `<option value="${escapeHtml(b.name)}" ${b.name === cat.bank ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
           ).join('');
 
           return `
-            <div class="py-3 grid grid-cols-12 gap-2 items-center min-w-0">
-              <div class="col-span-12 sm:col-span-5 flex items-center gap-2 min-w-0">
+            <div class="p-3 rounded-xl app-subcard space-y-2 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2.5 h-2.5 rounded-full ${cat.dotColor || 'bg-blue-400'} shrink-0"></span>
                 <input type="text" value="${escapeHtml(cat.name)}"
                   onchange="updateVariableSetupField('${cat.id}', 'name', this.value)"
                   class="px-2.5 py-1.5 rounded-lg app-input text-xs font-bold min-w-0 flex-1" />
+                <button type="button" onclick="deleteVariableSetupItem('${cat.id}')" title="Remove Category"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0 cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
               </div>
-
-              <div class="col-span-4 sm:col-span-3 relative min-w-0">
-                <input type="number" inputmode="numeric" min="0" max="100" step="1" value="${cat.pct}"
-                  onchange="updateVariableSetupField('${cat.id}', 'pct', this.value)"
-                  class="w-full pl-2.5 pr-6 py-1.5 rounded-lg app-input text-right text-xs font-bold mono-num" />
-                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+              <div class="grid grid-cols-12 gap-1.5 items-center min-w-0">
+                <div class="col-span-5 relative min-w-0">
+                  <input type="number" inputmode="numeric" min="0" max="100" step="1" value="${cat.pct}"
+                    onchange="updateVariableSetupField('${cat.id}', 'pct', this.value)"
+                    class="w-full pl-2.5 pr-6 py-1.5 rounded-lg app-input text-right text-xs font-bold mono-num" />
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+                </div>
+                <select onchange="updateVariableSetupField('${cat.id}', 'bank', this.value)"
+                  class="col-span-7 min-w-0 px-2 py-1.5 rounded-lg app-input text-xs font-semibold">
+                  ${bankOpts}
+                </select>
               </div>
-
-              <select onchange="updateVariableSetupField('${cat.id}', 'bank', this.value)"
-                class="col-span-5 sm:col-span-3 min-w-0 px-2 py-1.5 rounded-lg app-input text-xs font-semibold">
-                ${bankOpts}
-              </select>
-
-              <button type="button" onclick="deleteVariableSetupItem('${cat.id}')"
-                class="col-span-3 sm:col-span-1 p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition flex items-center justify-center cursor-pointer">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
             </div>
           `;
         }).join('');
       }
 
       renderActivityLog();
+      applySetupSectionsCollapseState();
+      if (window.lucide) lucide.createIcons();
     }
 
     // ==================== TOAST & FULL RENDER ====================
