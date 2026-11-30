@@ -524,6 +524,40 @@
       box-shadow: 0 4px 0 0 #a855f7, 0 6px 18px -4px rgba(168, 85, 247, 0.35);
     }
 
+    /* External Image Drag-Drop & Banner Crop Panning States */
+    .panel-image-drop-active {
+      outline: 2.5px dashed #3b82f6 !important;
+      outline-offset: -3px;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22), 0 12px 26px -6px rgba(59, 130, 246, 0.35) !important;
+      transform: translateY(-2px) scale(1.01);
+    }
+    .panel-image-drop-active::after {
+      content: "Drop image(s) to add";
+      position: absolute;
+      inset: 8px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.85rem;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      backdrop-filter: blur(3px);
+    }
+    .gallery-pan-surface {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .gallery-pan-surface:active {
+      cursor: grabbing;
+    }
+
     /* Accordion smooth transition */
     .accordion-content {
       display: grid;
@@ -1755,30 +1789,41 @@
                   </div>
                 </div>
 
-                <!-- Optional Photo / Image URL Strip -->
-                <div class="p-2.5 rounded-xl app-subcard flex flex-wrap sm:flex-nowrap items-center gap-2.5 min-w-0">
-                  <div id="goal-input-image-preview"
-                    class="w-10 h-10 rounded-lg app-card flex items-center justify-center overflow-hidden shrink-0">
-                    <i data-lucide="image-plus" class="w-4 h-4 text-purple-400"></i>
+                <!-- Multi-Photo Gallery Strip (Up to 5 Images: Drop, Paste, Upload, or URL) -->
+                <div id="goal-draft-dropzone"
+                  ondragover="handleDraftZoneDragOver(event, 'goal')"
+                  ondragleave="handleDraftZoneDragLeave(event)"
+                  ondrop="handleDraftZoneDrop(event, 'goal')"
+                  class="p-2.5 rounded-xl app-subcard space-y-2 min-w-0 transition">
+                  <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <span class="text-[11px] font-semibold flex items-center gap-1.5" style="color: var(--text-secondary)">
+                      <i data-lucide="images" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+                      <span>Photos (<span id="goal-draft-count" class="mono-num">0</span>/5) &mdash; Drop, Paste (Ctrl+V), Upload, or URL</span>
+                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="pasteImageFromClipboardToTarget('draft-goal', 'draft')"
+                        class="px-2.5 py-1 rounded-lg app-card hover:border-purple-500/40 text-purple-400 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition whitespace-nowrap">
+                        <i data-lucide="clipboard-paste" class="w-3 h-3 shrink-0"></i>
+                        <span>Paste</span>
+                      </button>
+                      <label class="px-2.5 py-1 rounded-lg app-card hover:border-purple-500/40 text-purple-400 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition whitespace-nowrap">
+                        <i data-lucide="upload" class="w-3 h-3 shrink-0"></i>
+                        <span>Upload</span>
+                        <input type="file" accept="image/*" multiple class="hidden"
+                          onchange="handleDraftImagesFileUpload(event, 'goal')" />
+                      </label>
+                    </div>
                   </div>
-                  <div class="flex-1 min-w-[160px]">
-                    <input id="goal-input-image" type="text" placeholder="Image URL (optional) or upload photo..."
-                      oninput="updatePanelImagePreview('goal-input-image', 'goal-input-image-preview', 'image-plus', 'text-purple-400')"
-                      class="w-full px-3 py-1.5 rounded-lg app-input text-xs" />
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <label class="px-2.5 py-1.5 rounded-lg app-card hover:border-purple-500/40 text-purple-400 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap">
-                      <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
-                      <span>Upload</span>
-                      <input type="file" accept="image/*" class="hidden"
-                        onchange="handleFormImageFileUpload(event, 'goal-input-image', 'goal-input-image-preview', 'image-plus', 'text-purple-400')" />
-                    </label>
-                    <button type="button" onclick="clearFormImageInput('goal-input-image', 'goal-input-image-preview', 'image-plus', 'text-purple-400')"
-                      title="Clear photo"
-                      class="p-1.5 rounded-lg app-card text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input id="goal-input-image" type="text" placeholder="Paste image URL & press Enter or click Add..."
+                      onkeydown="if(event.key==='Enter'){event.preventDefault(); addDraftImageFromUrl('goal');}"
+                      class="flex-1 min-w-0 px-3 py-1.5 rounded-lg app-input text-xs" />
+                    <button type="button" onclick="addDraftImageFromUrl('goal')"
+                      class="px-3 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/35 text-purple-300 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0">
+                      Add URL
                     </button>
                   </div>
+                  <div id="goal-draft-images-strip" class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar min-w-0"></div>
                 </div>
 
                 <div class="px-3 py-2 rounded-xl app-subcard flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
@@ -2068,30 +2113,41 @@
                   </div>
                 </div>
 
-                <!-- Optional Photo / Image URL Strip -->
-                <div class="p-2.5 rounded-xl app-subcard flex flex-wrap sm:flex-nowrap items-center gap-2.5 min-w-0">
-                  <div id="tobuy-input-image-preview"
-                    class="w-10 h-10 rounded-lg app-card flex items-center justify-center overflow-hidden shrink-0">
-                    <i data-lucide="image-plus" class="w-4 h-4 text-blue-400"></i>
+                <!-- Multi-Photo Gallery Strip (Up to 5 Images: Drop, Paste, Upload, or URL) -->
+                <div id="tobuy-draft-dropzone"
+                  ondragover="handleDraftZoneDragOver(event, 'tobuy')"
+                  ondragleave="handleDraftZoneDragLeave(event)"
+                  ondrop="handleDraftZoneDrop(event, 'tobuy')"
+                  class="p-2.5 rounded-xl app-subcard space-y-2 min-w-0 transition">
+                  <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <span class="text-xs font-semibold flex items-center gap-1.5" style="color: var(--text-secondary)">
+                      <i data-lucide="images" class="w-3.5 h-3.5 text-blue-400 shrink-0"></i>
+                      <span>Photos (<span id="tobuy-draft-count" class="mono-num">0</span>/5) &mdash; Drop, Paste (Ctrl+V), Upload, or URL</span>
+                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="pasteImageFromClipboardToTarget('draft-tobuy', 'draft')"
+                        class="px-2.5 py-1 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-xs font-semibold flex items-center gap-1 cursor-pointer transition whitespace-nowrap">
+                        <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Paste</span>
+                      </button>
+                      <label class="px-2.5 py-1 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-xs font-semibold flex items-center gap-1 cursor-pointer transition whitespace-nowrap">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Upload</span>
+                        <input type="file" accept="image/*" multiple class="hidden"
+                          onchange="handleDraftImagesFileUpload(event, 'tobuy')" />
+                      </label>
+                    </div>
                   </div>
-                  <div class="flex-1 min-w-[160px]">
-                    <input id="tobuy-input-image" type="text" placeholder="Product image URL (optional) or upload photo..."
-                      oninput="updatePanelImagePreview('tobuy-input-image', 'tobuy-input-image-preview', 'image-plus', 'text-blue-400')"
-                      class="w-full px-3 py-1.5 rounded-lg app-input text-sm" />
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <label class="px-3 py-1.5 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap">
-                      <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
-                      <span>Upload</span>
-                      <input type="file" accept="image/*" class="hidden"
-                        onchange="handleFormImageFileUpload(event, 'tobuy-input-image', 'tobuy-input-image-preview', 'image-plus', 'text-blue-400')" />
-                    </label>
-                    <button type="button" onclick="clearFormImageInput('tobuy-input-image', 'tobuy-input-image-preview', 'image-plus', 'text-blue-400')"
-                      title="Clear photo"
-                      class="p-1.5 rounded-lg app-card text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input id="tobuy-input-image" type="text" placeholder="Paste product image URL & press Enter or click Add..."
+                      onkeydown="if(event.key==='Enter'){event.preventDefault(); addDraftImageFromUrl('tobuy');}"
+                      class="flex-1 min-w-0 px-3 py-1.5 rounded-lg app-input text-sm" />
+                    <button type="button" onclick="addDraftImageFromUrl('tobuy')"
+                      class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/35 text-blue-400 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0">
+                      Add URL
                     </button>
                   </div>
+                  <div id="tobuy-draft-images-strip" class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar min-w-0"></div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t app-divider min-w-0">
@@ -3334,21 +3390,21 @@ npm run dist</div>
 
   <!-- ==================== CENTERED TO BUY ITEM DETAILS POPUP MODAL ==================== -->
   <div id="tobuy-item-detail-modal" onclick="if(event.target===this) closeToBuyItemModal()"
-    class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-    <div id="tobuy-item-detail-modal-card" class="app-card rounded-2xl sm:rounded-3xl max-w-lg w-full shadow-2xl border border-slate-500/30 overflow-hidden max-h-[90dvh] flex flex-col">
-      <div id="tobuy-item-detail-modal-body" class="overflow-y-auto flex-1 min-h-0"></div>
+    class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div id="tobuy-item-detail-modal-card" class="app-card rounded-2xl sm:rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-500/30 overflow-hidden max-h-[92dvh] flex flex-col">
+      <div id="tobuy-item-detail-modal-body" class="flex-1 min-h-0 flex flex-col overflow-y-auto md:overflow-hidden"></div>
     </div>
   </div>
 
   <!-- ==================== CENTERED GOAL / VAULT ITEM DETAILS POPUP MODAL ==================== -->
   <div id="goal-detail-modal" onclick="if(event.target===this) closeGoalDetailModal()"
-    class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-    <div id="goal-detail-modal-card" class="app-card rounded-2xl sm:rounded-3xl max-w-lg w-full shadow-2xl border border-slate-500/30 overflow-hidden max-h-[90dvh] flex flex-col">
-      <div id="goal-detail-modal-body" class="overflow-y-auto flex-1 min-h-0"></div>
+    class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div id="goal-detail-modal-card" class="app-card rounded-2xl sm:rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-500/30 overflow-hidden max-h-[92dvh] flex flex-col">
+      <div id="goal-detail-modal-body" class="flex-1 min-h-0 flex flex-col overflow-y-auto md:overflow-hidden"></div>
     </div>
   </div>
 
-  <input type="file" id="shared-panel-image-picker" accept="image/*" class="hidden" onchange="handleSharedPanelImageFileSelected(event)" />
+  <input type="file" id="shared-panel-image-picker" accept="image/*" multiple class="hidden" onchange="handleSharedPanelImageFileSelected(event)" />
 
   <!-- ==================== CENTERED TO BUY PANEL COLORS POPUP MODAL ==================== -->
   <div id="tobuy-colors-modal" onclick="if(event.target===this) closeToBuyColorsModal()"
@@ -3429,6 +3485,18 @@ npm run dist</div>
     let openGoalModalId = null;
     let goalModalEditing = false;
     let pendingSharedPanelImageTarget = null;
+    const MAX_PANEL_IMAGES = 5;
+    let draftGoalImages = [];
+    let draftGoalBannerIndex = 0;
+    let draftToBuyImages = [];
+    let draftToBuyBannerIndex = 0;
+    let editPanelImagesDraft = [];
+    let editPanelBannerIndexDraft = 0;
+    let modalActiveImageIndex = 0;
+    let modalBannerAdjustMode = false;
+    let modalShowUrlInput = false;
+    let hoveredPanelTarget = null;
+    let panelCropDragState = null;
 
     // Setup Page UI State (All Panels Collapsed at Base Position)
     let expandedSetupSections = new Set();
@@ -3955,6 +4023,95 @@ npm run dist</div>
       return '';
     }
 
+    function normalizeBannerPosVal(val, fallback = 50) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.max(0, Math.min(100, Math.round(n * 10) / 10));
+    }
+
+    function normalizeBannerZoomVal(val, fallback = 1) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.max(1, Math.min(2.4, Math.round(n * 100) / 100));
+    }
+
+    function createPanelImageEntry(url, opts = {}) {
+      const safeUrl = sanitizePanelImageSrc(url);
+      if (!safeUrl) return null;
+      return {
+        id: String(opts.id || ('img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        url: safeUrl,
+        posX: normalizeBannerPosVal(opts.posX, 50),
+        posY: normalizeBannerPosVal(opts.posY, 50),
+        zoom: normalizeBannerZoomVal(opts.zoom, 1)
+      };
+    }
+
+    function normalizePanelImages(entity) {
+      const out = [];
+      const seen = new Set();
+      const rawArr = entity && Array.isArray(entity.images) ? entity.images : [];
+
+      for (const entry of rawArr) {
+        if (out.length >= MAX_PANEL_IMAGES) break;
+        const obj = typeof entry === 'string'
+          ? createPanelImageEntry(entry)
+          : createPanelImageEntry(entry && entry.url, entry || {});
+        if (obj && !seen.has(obj.url)) {
+          seen.add(obj.url);
+          out.push(obj);
+        }
+      }
+
+      const legacyUrl = sanitizePanelImageSrc(entity && entity.imageUrl);
+      if (legacyUrl && !seen.has(legacyUrl) && out.length < MAX_PANEL_IMAGES) {
+        out.unshift(createPanelImageEntry(legacyUrl));
+        seen.add(legacyUrl);
+      }
+
+      let bannerIdx = parseInt(entity && entity.bannerImageIndex, 10);
+      if (!Number.isFinite(bannerIdx) || bannerIdx < 0 || bannerIdx >= out.length) {
+        bannerIdx = 0;
+      }
+
+      return {
+        images: out,
+        bannerImageIndex: out.length > 0 ? bannerIdx : 0,
+        imageUrl: out.length > 0 ? out[bannerIdx].url : ''
+      };
+    }
+
+    function syncEntityImagesState(entity) {
+      if (!entity) return { images: [], bannerImageIndex: 0, imageUrl: '' };
+      const norm = normalizePanelImages(entity);
+      entity.images = norm.images;
+      entity.bannerImageIndex = norm.bannerImageIndex;
+      entity.imageUrl = norm.imageUrl;
+      return norm;
+    }
+
+    function copyNormalizedImagesToEntity(sourceEntity, targetEntity) {
+      if (!sourceEntity || !targetEntity) return;
+      const norm = normalizePanelImages(sourceEntity);
+      targetEntity.images = norm.images.map(img => ({ ...img }));
+      targetEntity.bannerImageIndex = norm.bannerImageIndex;
+      targetEntity.imageUrl = norm.imageUrl;
+    }
+
+    function getBannerImageObj(entity) {
+      const norm = normalizePanelImages(entity);
+      if (norm.images.length === 0) return null;
+      return norm.images[norm.bannerImageIndex] || norm.images[0];
+    }
+
+    function getBannerCropImgStyle(imgObj) {
+      if (!imgObj) return '';
+      const x = normalizeBannerPosVal(imgObj.posX, 50);
+      const y = normalizeBannerPosVal(imgObj.posY, 50);
+      const z = normalizeBannerZoomVal(imgObj.zoom, 1);
+      return `object-position: ${x}% ${y}%; transform: scale(${z}); transform-origin: ${x}% ${y}%;`;
+    }
+
     async function compressPanelImageFile(file) {
       if (!file || !(file instanceof Blob)) return '';
       return new Promise((resolve) => {
@@ -3964,7 +4121,7 @@ npm run dist</div>
           img.onload = function () {
             try {
               const canvas = document.createElement('canvas');
-              const maxEdge = 480;
+              const maxEdge = 400;
               const scale = Math.min(1, maxEdge / Math.max(1, img.width, img.height));
               canvas.width = Math.max(1, Math.round(img.width * scale));
               canvas.height = Math.max(1, Math.round(img.height * scale));
@@ -3973,7 +4130,7 @@ npm run dist</div>
 
               let out = '';
               try {
-                out = canvas.toDataURL('image/webp', 0.74);
+                out = canvas.toDataURL('image/webp', 0.68);
               } catch (_webpErr) {
                 out = '';
               }
@@ -3985,7 +4142,7 @@ npm run dist</div>
                 jctx.fillStyle = '#ffffff';
                 jctx.fillRect(0, 0, jpgCanvas.width, jpgCanvas.height);
                 jctx.drawImage(img, 0, 0, jpgCanvas.width, jpgCanvas.height);
-                out = jpgCanvas.toDataURL('image/jpeg', 0.74);
+                out = jpgCanvas.toDataURL('image/jpeg', 0.7);
               }
               resolve(sanitizePanelImageSrc(out));
             } catch (_err) {
@@ -4000,43 +4157,617 @@ npm run dist</div>
       });
     }
 
-    function updatePanelImagePreview(inputId, previewId, iconName = 'image-plus', iconCls = 'text-blue-400') {
-      const inputEl = document.getElementById(inputId);
-      const previewEl = document.getElementById(previewId);
-      if (!previewEl) return;
-      const safeImg = sanitizePanelImageSrc(inputEl ? inputEl.value : '');
-      if (safeImg) {
-        previewEl.innerHTML = `
-          <img src="${escapeHtml(safeImg)}" alt="Preview" referrerpolicy="no-referrer"
-            onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
-            class="w-full h-full object-cover" />
-          <i data-lucide="${escapeHtml(iconName)}" class="w-4 h-4 ${escapeHtml(iconCls)} hidden"></i>
-        `;
-      } else {
-        previewEl.innerHTML = `<i data-lucide="${escapeHtml(iconName)}" class="w-4 h-4 ${escapeHtml(iconCls)}"></i>`;
+    function extractImageUrlsFromTransferStrings(uriList, htmlStr, plainStr) {
+      const urls = [];
+      const pushUrl = (raw) => {
+        const cleaned = sanitizePanelImageSrc(raw);
+        if (cleaned && !urls.includes(cleaned)) urls.push(cleaned);
+      };
+
+      if (uriList) {
+        String(uriList).split(/\r?\n/).forEach(line => {
+          const trimmed = line.trim();
+          if (trimmed && !trimmed.startsWith('#')) pushUrl(trimmed);
+        });
       }
+      if (htmlStr) {
+        const srcMatches = String(htmlStr).matchAll(/<img[^>]+src=["']([^"']+)["']/gi);
+        for (const m of srcMatches) {
+          pushUrl(m[1].replace(/&amp;/g, '&'));
+        }
+      }
+      if (plainStr) {
+        const text = String(plainStr).trim();
+        if (/^(https?:\/\/|www\.|data:image\/)/i.test(text)) {
+          text.split(/\s+/).forEach(token => pushUrl(token));
+        }
+      }
+      return urls;
+    }
+
+    async function extractImagesFromDataTransfer(dt) {
+      if (!dt) return [];
+      const results = [];
+      const seen = new Set();
+      const pushSrc = (src) => {
+        const s = sanitizePanelImageSrc(src);
+        if (s && !seen.has(s)) {
+          seen.add(s);
+          results.push(s);
+        }
+      };
+
+      const fileList = [];
+      if (dt.files && dt.files.length > 0) {
+        Array.from(dt.files).forEach(f => {
+          if (f && (!f.type || f.type.startsWith('image/'))) fileList.push(f);
+        });
+      } else if (dt.items && dt.items.length > 0) {
+        Array.from(dt.items).forEach(item => {
+          if (item.kind === 'file' && (!item.type || item.type.startsWith('image/'))) {
+            const f = item.getAsFile();
+            if (f) fileList.push(f);
+          }
+        });
+      }
+
+      for (const file of fileList.slice(0, MAX_PANEL_IMAGES)) {
+        const compressed = await compressPanelImageFile(file);
+        if (compressed) pushSrc(compressed);
+      }
+
+      if (results.length === 0) {
+        let uriList = '';
+        let htmlStr = '';
+        let plainStr = '';
+        try { uriList = dt.getData('text/uri-list') || ''; } catch (_e) {}
+        try { htmlStr = dt.getData('text/html') || ''; } catch (_e) {}
+        try { plainStr = dt.getData('text/plain') || ''; } catch (_e) {}
+        extractImageUrlsFromTransferStrings(uriList, htmlStr, plainStr).forEach(pushSrc);
+      }
+
+      return results.slice(0, MAX_PANEL_IMAGES);
+    }
+
+    function isExternalImageDragEvent(e) {
+      if (draggedGoalId || toBuyDragState.type) return false;
+      const dt = e && e.dataTransfer;
+      if (!dt || !dt.types) return false;
+      const types = Array.from(dt.types);
+      return types.includes('Files') || types.includes('text/uri-list') || types.includes('text/html');
+    }
+
+    function setHoveredPanelTarget(targetType, targetId) {
+      hoveredPanelTarget = { targetType, targetId };
+    }
+
+    function clearHoveredPanelTarget(targetType, targetId) {
+      if (hoveredPanelTarget && hoveredPanelTarget.targetType === targetType && hoveredPanelTarget.targetId === targetId) {
+        hoveredPanelTarget = null;
+      }
+    }
+
+    function getDraftListMeta(kind) {
+      if (kind === 'goal') {
+        return {
+          images: draftGoalImages,
+          setImages: (arr) => { draftGoalImages = arr; },
+          bannerIndex: draftGoalBannerIndex,
+          setBannerIndex: (idx) => { draftGoalBannerIndex = idx; },
+          inputId: 'goal-input-image',
+          stripId: 'goal-draft-images-strip',
+          countId: 'goal-draft-count',
+          accentHex: '#a855f7'
+        };
+      }
+      if (kind === 'tobuy') {
+        return {
+          images: draftToBuyImages,
+          setImages: (arr) => { draftToBuyImages = arr; },
+          bannerIndex: draftToBuyBannerIndex,
+          setBannerIndex: (idx) => { draftToBuyBannerIndex = idx; },
+          inputId: 'tobuy-input-image',
+          stripId: 'tobuy-draft-images-strip',
+          countId: 'tobuy-draft-count',
+          accentHex: '#3b82f6'
+        };
+      }
+      return {
+        images: editPanelImagesDraft,
+        setImages: (arr) => { editPanelImagesDraft = arr; },
+        bannerIndex: editPanelBannerIndexDraft,
+        setBannerIndex: (idx) => { editPanelBannerIndexDraft = idx; },
+        inputId: 'modal-edit-image-url-input',
+        stripId: 'modal-edit-images-strip',
+        countId: 'modal-edit-images-count',
+        accentHex: kind === 'edit-goal' ? '#a855f7' : '#3b82f6'
+      };
+    }
+
+    function renderDraftImagesStrip(kind) {
+      const meta = getDraftListMeta(kind);
+      const countEl = document.getElementById(meta.countId);
+      if (countEl) countEl.textContent = String(meta.images.length);
+      const strip = document.getElementById(meta.stripId);
+      if (!strip) return;
+
+      if (meta.images.length === 0) {
+        strip.innerHTML = `<span class="text-[11px] py-1" style="color: var(--text-muted)">No photos added yet (optional &bull; up to 5 photos)</span>`;
+        return;
+      }
+
+      const bannerIdx = Math.max(0, Math.min(meta.bannerIndex, meta.images.length - 1));
+      strip.innerHTML = meta.images.map((imgObj, idx) => {
+        const isBanner = idx === bannerIdx;
+        return `
+          <div class="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 app-card group"
+            style="border: 2px solid ${isBanner ? meta.accentHex : 'var(--border-subtle)'}">
+            <img src="${escapeHtml(imgObj.url)}" alt="Photo ${idx + 1}" referrerpolicy="no-referrer"
+              style="${getBannerCropImgStyle(imgObj)}"
+              onerror="this.style.opacity='0.25'"
+              class="w-full h-full object-cover" />
+            <button type="button" onclick="setDraftBannerImageIndex('${kind}', ${idx})"
+              title="${isBanner ? 'Active Card Banner' : 'Use as Card Banner'}"
+              class="absolute bottom-0.5 left-0.5 px-1 py-0.5 rounded text-[9px] font-bold leading-none transition cursor-pointer ${
+                isBanner ? 'bg-blue-600 text-white' : 'bg-black/65 text-white/90 hover:bg-blue-600'
+              }">
+              ${isBanner ? 'Banner' : `${idx + 1}`}
+            </button>
+            <button type="button" onclick="removeDraftImageAt('${kind}', ${idx})"
+              title="Remove photo"
+              class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/70 hover:bg-rose-500 text-white flex items-center justify-center transition cursor-pointer">
+              <i data-lucide="x" class="w-2.5 h-2.5"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
       if (window.lucide) lucide.createIcons();
     }
 
-    async function handleFormImageFileUpload(event, inputId, previewId, iconName = 'image-plus', iconCls = 'text-blue-400') {
-      const file = event && event.target && event.target.files ? event.target.files[0] : null;
-      if (event && event.target) event.target.value = '';
-      if (!file) return;
-      const compressed = await compressPanelImageFile(file);
-      if (!compressed) {
-        showToast('Could not read that image file.');
-        return;
+    function addSrcListToDraft(kind, srcList) {
+      const meta = getDraftListMeta(kind);
+      const list = [...meta.images];
+      const existing = new Set(list.map(i => i.url));
+      let added = 0;
+
+      for (const raw of (srcList || [])) {
+        if (list.length >= MAX_PANEL_IMAGES) break;
+        const entry = createPanelImageEntry(raw);
+        if (entry && !existing.has(entry.url)) {
+          existing.add(entry.url);
+          list.push(entry);
+          added++;
+        }
       }
-      const inputEl = document.getElementById(inputId);
-      if (inputEl) inputEl.value = compressed;
-      updatePanelImagePreview(inputId, previewId, iconName, iconCls);
-      showToast('Photo loaded & compressed!');
+      meta.setImages(list);
+      if (list.length > 0 && (meta.bannerIndex < 0 || meta.bannerIndex >= list.length)) {
+        meta.setBannerIndex(0);
+      }
+      renderDraftImagesStrip(kind);
+      if (added > 0) {
+        showToast(list.length >= MAX_PANEL_IMAGES
+          ? `Added ${added} photo${added > 1 ? 's' : ''} (5/5 max).`
+          : `Added ${added} photo${added > 1 ? 's' : ''} (${list.length}/5)!`);
+      } else if (list.length >= MAX_PANEL_IMAGES) {
+        showToast('Maximum 5 images reached for this item.');
+      }
     }
 
-    function clearFormImageInput(inputId, previewId, iconName = 'image-plus', iconCls = 'text-blue-400') {
-      const inputEl = document.getElementById(inputId);
-      if (inputEl) inputEl.value = '';
-      updatePanelImagePreview(inputId, previewId, iconName, iconCls);
+    function addDraftImageFromUrl(kind) {
+      const meta = getDraftListMeta(kind);
+      const inp = document.getElementById(meta.inputId);
+      if (!inp) return;
+      const safe = sanitizePanelImageSrc(inp.value);
+      if (!safe) {
+        showToast('Enter a valid image URL (https://...) first.');
+        return;
+      }
+      if (meta.images.length >= MAX_PANEL_IMAGES) {
+        showToast('Maximum 5 images per panel.');
+        return;
+      }
+      inp.value = '';
+      addSrcListToDraft(kind, [safe]);
+    }
+
+    async function handleDraftImagesFileUpload(event, kind) {
+      const files = event && event.target && event.target.files ? Array.from(event.target.files) : [];
+      if (event && event.target) event.target.value = '';
+      if (files.length === 0) return;
+
+      const meta = getDraftListMeta(kind);
+      const room = MAX_PANEL_IMAGES - meta.images.length;
+      if (room <= 0) {
+        showToast('Maximum 5 images per panel.');
+        return;
+      }
+      const compressedList = [];
+      for (const file of files.slice(0, room)) {
+        const comp = await compressPanelImageFile(file);
+        if (comp) compressedList.push(comp);
+      }
+      if (compressedList.length === 0) {
+        showToast('Could not read selected image file(s).');
+        return;
+      }
+      addSrcListToDraft(kind, compressedList);
+    }
+
+    function setDraftBannerImageIndex(kind, idx) {
+      const meta = getDraftListMeta(kind);
+      if (idx >= 0 && idx < meta.images.length) {
+        meta.setBannerIndex(idx);
+        renderDraftImagesStrip(kind);
+      }
+    }
+
+    function removeDraftImageAt(kind, idx) {
+      const meta = getDraftListMeta(kind);
+      const next = [...meta.images];
+      if (idx < 0 || idx >= next.length) return;
+      next.splice(idx, 1);
+      meta.setImages(next);
+      if (meta.bannerIndex >= next.length) {
+        meta.setBannerIndex(Math.max(0, next.length - 1));
+      }
+      renderDraftImagesStrip(kind);
+    }
+
+    function resetDraftImages(kind) {
+      const meta = getDraftListMeta(kind);
+      meta.setImages([]);
+      meta.setBannerIndex(0);
+      const inp = document.getElementById(meta.inputId);
+      if (inp) inp.value = '';
+      renderDraftImagesStrip(kind);
+    }
+
+    function handleDraftZoneDragOver(e, _kind) {
+      if (!isExternalImageDragEvent(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.currentTarget) e.currentTarget.classList.add('ring-2', 'ring-blue-500');
+    }
+
+    function handleDraftZoneDragLeave(e) {
+      if (e.currentTarget && !e.currentTarget.contains(e.relatedTarget)) {
+        e.currentTarget.classList.remove('ring-2', 'ring-blue-500');
+      }
+    }
+
+    async function handleDraftZoneDrop(e, kind) {
+      if (!isExternalImageDragEvent(e) && !(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.currentTarget) e.currentTarget.classList.remove('ring-2', 'ring-blue-500');
+      const imgs = await extractImagesFromDataTransfer(e.dataTransfer);
+      if (imgs.length > 0) {
+        addSrcListToDraft(kind, imgs);
+      } else {
+        showToast('Drop an image file or image link.');
+      }
+    }
+
+    function findEntityByTargetType(targetType, targetId) {
+      if (targetType === 'tobuy') {
+        return (appState.toBuyItems || []).find(t => t.id === targetId) || null;
+      }
+      if (targetType === 'goal') {
+        return (appState.goals || []).find(g => g.id === targetId) || null;
+      }
+      return null;
+    }
+
+    function syncEntityImagesCrossPage(targetType, entity) {
+      if (!entity) return;
+      syncEntityImagesState(entity);
+      if (targetType === 'tobuy') {
+        const linkedGoal = findLinkedGoalForToBuyItem(entity);
+        if (linkedGoal) copyNormalizedImagesToEntity(entity, linkedGoal);
+      } else if (targetType === 'goal') {
+        syncGoalChangesToLinkedToBuy(entity);
+      }
+    }
+
+    function addImagesToPanel(targetType, targetId, rawSources, options = {}) {
+      if (!Array.isArray(rawSources) || rawSources.length === 0) return 0;
+      const entity = findEntityByTargetType(targetType, targetId);
+      if (!entity) return 0;
+      const norm = syncEntityImagesState(entity);
+      const existingUrls = new Set(norm.images.map(i => i.url));
+      let addedCount = 0;
+
+      for (const raw of rawSources) {
+        if (entity.images.length >= MAX_PANEL_IMAGES) break;
+        const entry = createPanelImageEntry(raw);
+        if (entry && !existingUrls.has(entry.url)) {
+          existingUrls.add(entry.url);
+          entity.images.push(entry);
+          addedCount++;
+        }
+      }
+
+      if (addedCount === 0) {
+        showToast(entity.images.length >= MAX_PANEL_IMAGES
+          ? 'This panel already has 5/5 photos (remove one first).'
+          : 'That image is already on this panel or invalid.');
+        return 0;
+      }
+
+      if (options.focusLastAdded !== false) {
+        modalActiveImageIndex = Math.max(0, entity.images.length - 1);
+      }
+      syncEntityImagesCrossPage(targetType, entity);
+      persistUserData(true);
+
+      if (targetType === 'tobuy') {
+        renderToBuyPage();
+        if (openToBuyItemModalId === targetId) renderToBuyItemModal();
+        if (currentPage === 'goals') renderGoalsPage();
+      } else {
+        renderGoalsPage();
+        if (openGoalModalId === targetId) renderGoalDetailModal();
+        if (currentPage === 'to-buy') renderToBuyPage();
+      }
+      if (window.lucide) lucide.createIcons();
+      showToast(`Added ${addedCount} photo${addedCount > 1 ? 's' : ''} (${entity.images.length}/5)!`);
+      return addedCount;
+    }
+
+    function selectModalGalleryImage(targetType, targetId, idx) {
+      const entity = findEntityByTargetType(targetType, targetId);
+      if (!entity) return;
+      const norm = syncEntityImagesState(entity);
+      if (idx < 0 || idx >= norm.images.length) return;
+      modalActiveImageIndex = idx;
+      if (targetType === 'tobuy' && openToBuyItemModalId === targetId) renderToBuyItemModal();
+      if (targetType === 'goal' && openGoalModalId === targetId) renderGoalDetailModal();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stepModalGalleryImage(targetType, targetId, delta) {
+      const entity = findEntityByTargetType(targetType, targetId);
+      if (!entity) return;
+      const norm = syncEntityImagesState(entity);
+      if (norm.images.length <= 1) return;
+      modalActiveImageIndex = (modalActiveImageIndex + delta + norm.images.length) % norm.images.length;
+      if (targetType === 'tobuy' && openToBuyItemModalId === targetId) renderToBuyItemModal();
+      if (targetType === 'goal' && openGoalModalId === targetId) renderGoalDetailModal();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setPanelBannerImageIndex(targetType, targetId, idx) {
+      const entity = findEntityByTargetType(targetType, targetId);
+      if (!entity) return;
+      const norm = syncEntityImagesState(entity);
+      if (idx < 0 || idx >= norm.images.length) return;
+      entity.bannerImageIndex = idx;
+      syncEntityImagesCrossPage(targetType, entity);
+      persistUserData(true);
+      renderToBuyPage();
+      renderGoalsPage();
+      if (targetType === 'tobuy' && openToBuyItemModalId === targetId) renderToBuyItemModal();
+      if (targetType === 'goal' && openGoalModalId === targetId) renderGoalDetailModal();
+      if (window.lucide) lucide.createIcons();
+      showToast('Updated panel banner photo!');
+    }
+
+    function removePanelImageAt(targetType, targetId, idx) {
+      const entity = findEntityByTargetType(targetType, targetId);
+      if (!entity) return;
+      syncEntityImagesState(entity);
+      if (idx < 0 || idx >= entity.images.length) return;
+      entity.images.splice(idx, 1);
+      if (entity.bannerImageIndex >= entity.images.length) {
+        entity.bannerImageIndex = Math.max(0, entity.images.length - 1);
+      }
+      if (modalActiveImageIndex >= entity.images.length) {
+        modalActiveImageIndex = Math.max(0, entity.images.length - 1);
+      }
+      if (entity.images.length === 0) modalBannerAdjustMode = false;
+      syncEntityImagesCrossPage(targetType, entity);
+      persistUserData(true);
+      renderToBuyPage();
+      renderGoalsPage();
+      if (targetType === 'tobuy' && openToBuyItemModalId === targetId) renderToBuyItemModal();
+      if (targetType === 'goal' && openGoalModalId === targetId) renderGoalDetailModal();
+      if (window.lucide) lucide.createIcons();
+      showToast('Removed photo from panel.');
+    }
+
+    function toggleModalBannerAdjustMode(targetType, targetId, forceState = null) {
+      const entity = findEntityByTargetType(targetType, targetId);
+      if (!entity) return;
+      const norm = syncEntityImagesState(entity);
+      if (norm.images.length === 0) {
+        showToast('Add a photo first before adjusting banner framing.');
+        return;
+      }
+      const next = forceState !== null ? !!forceState : !modalBannerAdjustMode;
+      modalBannerAdjustMode = next;
+      if (next) {
+        modalActiveImageIndex = norm.bannerImageIndex;
+      }
+      if (targetType === 'tobuy' && openToBuyItemModalId === targetId) renderToBuyItemModal();
+      if (targetType === 'goal' && openGoalModalId === targetId) renderGoalDetailModal();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleModalUrlInputRow(targetType, targetId) {
+      modalShowUrlInput = !modalShowUrlInput;
+      if (targetType === 'tobuy' && openToBuyItemModalId === targetId) renderToBuyItemModal();
+      if (targetType === 'goal' && openGoalModalId === targetId) renderGoalDetailModal();
+      if (window.lucide) lucide.createIcons();
+      if (modalShowUrlInput) {
+        setTimeout(() => document.getElementById('modal-gallery-url-input')?.focus(), 20);
+      }
+    }
+
+    function addUrlFromModalGallery(targetType, targetId) {
+      const inp = document.getElementById('modal-gallery-url-input');
+      if (!inp) return;
+      const safe = sanitizePanelImageSrc(inp.value);
+      if (!safe) {
+        showToast('Paste a valid image URL (https://...) first.');
+        return;
+      }
+      inp.value = '';
+      modalShowUrlInput = false;
+      addImagesToPanel(targetType, targetId, [safe]);
+    }
+
+    function applyBannerCropLiveToDom(targetType, targetId, imgObj) {
+      if (!imgObj) return;
+      const cropCss = getBannerCropImgStyle(imgObj);
+      const viewerImg = document.getElementById('modal-gallery-main-img');
+      if (viewerImg && modalBannerAdjustMode) {
+        viewerImg.style.objectPosition = `${imgObj.posX}% ${imgObj.posY}%`;
+        viewerImg.style.transform = `scale(${imgObj.zoom})`;
+        viewerImg.style.transformOrigin = `${imgObj.posX}% ${imgObj.posY}%`;
+      }
+      const popupBannerImg = document.getElementById(`popup-banner-img-${targetType}-${targetId}`);
+      if (popupBannerImg) {
+        popupBannerImg.style.objectPosition = `${imgObj.posX}% ${imgObj.posY}%`;
+        popupBannerImg.style.transform = `scale(${imgObj.zoom})`;
+        popupBannerImg.style.transformOrigin = `${imgObj.posX}% ${imgObj.posY}%`;
+      }
+      const selector = targetType === 'tobuy'
+        ? `#tobuy-cards-list [data-tobuy-id="${targetId}"] img[data-panel-banner-img]`
+        : `#goals-cards-grid [data-goal-id="${targetId}"] img[data-panel-banner-img]`;
+      document.querySelectorAll(selector).forEach(el => {
+        el.setAttribute('style', cropCss);
+      });
+      const zoomLabel = document.getElementById('banner-crop-zoom-label');
+      if (zoomLabel) zoomLabel.textContent = `${Number(imgObj.zoom).toFixed(2)}x`;
+      const xInput = document.getElementById('banner-crop-x-slider');
+      const yInput = document.getElementById('banner-crop-y-slider');
+      const zInput = document.getElementById('banner-crop-zoom-slider');
+      if (xInput && Number(xInput.value) !== Math.round(imgObj.posX)) xInput.value = String(Math.round(imgObj.posX));
+      if (yInput && Number(yInput.value) !== Math.round(imgObj.posY)) yInput.value = String(Math.round(imgObj.posY));
+      if (zInput && Math.abs(Number(zInput.value) - imgObj.zoom) > 0.01) zInput.value = String(imgObj.zoom);
+    }
+
+    function updatePanelBannerCrop(targetType, targetId, imgIdx, patch = {}, shouldPersist = true) {
+      const entity = findEntityByTargetType(targetType, targetId);
+      if (!entity) return;
+      const norm = syncEntityImagesState(entity);
+      const targetImg = norm.images[imgIdx];
+      if (!targetImg) return;
+
+      if (patch.posX !== undefined) targetImg.posX = normalizeBannerPosVal(patch.posX, targetImg.posX);
+      if (patch.posY !== undefined) targetImg.posY = normalizeBannerPosVal(patch.posY, targetImg.posY);
+      if (patch.zoom !== undefined) targetImg.zoom = normalizeBannerZoomVal(patch.zoom, targetImg.zoom);
+
+      // Selecting crop immediately promotes this image to banner if not already
+      if (entity.bannerImageIndex !== imgIdx) {
+        entity.bannerImageIndex = imgIdx;
+      }
+
+      applyBannerCropLiveToDom(targetType, targetId, targetImg);
+
+      if (shouldPersist) {
+        syncEntityImagesCrossPage(targetType, entity);
+        persistUserData(true);
+      }
+    }
+
+    function resetPanelBannerCrop(targetType, targetId, imgIdx) {
+      updatePanelBannerCrop(targetType, targetId, imgIdx, { posX: 50, posY: 50, zoom: 1 }, true);
+      showToast('Banner framing reset to center.');
+    }
+
+    function startPanelBannerPan(e, targetType, targetId, imgIdx) {
+      if (!modalBannerAdjustMode) return;
+      if (e.target && e.target.closest('button, input')) return;
+      e.preventDefault();
+      const entity = findEntityByTargetType(targetType, targetId);
+      if (!entity) return;
+      const norm = syncEntityImagesState(entity);
+      const imgObj = norm.images[imgIdx];
+      if (!imgObj) return;
+
+      panelCropDragState = {
+        targetType,
+        targetId,
+        imgIdx,
+        startX: e.clientX,
+        startY: e.clientY,
+        origPosX: normalizeBannerPosVal(imgObj.posX, 50),
+        origPosY: normalizeBannerPosVal(imgObj.posY, 50),
+        rectW: Math.max(120, e.currentTarget ? e.currentTarget.clientWidth : 280),
+        rectH: Math.max(120, e.currentTarget ? e.currentTarget.clientHeight : 220)
+      };
+      try {
+        if (e.currentTarget && e.currentTarget.setPointerCapture && e.pointerId !== undefined) {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+      } catch (_err) {}
+    }
+
+    function movePanelBannerPan(e) {
+      if (!panelCropDragState) return;
+      const st = panelCropDragState;
+      const dx = e.clientX - st.startX;
+      const dy = e.clientY - st.startY;
+      // Moving pointer right/down pans photo opposite direction in object-position space
+      const nextX = st.origPosX - (dx / st.rectW) * 100;
+      const nextY = st.origPosY - (dy / st.rectH) * 100;
+      updatePanelBannerCrop(st.targetType, st.targetId, st.imgIdx, { posX: nextX, posY: nextY }, false);
+    }
+
+    function endPanelBannerPan() {
+      if (!panelCropDragState) return;
+      const st = panelCropDragState;
+      panelCropDragState = null;
+      const entity = findEntityByTargetType(st.targetType, st.targetId);
+      if (entity) {
+        syncEntityImagesCrossPage(st.targetType, entity);
+        persistUserData(true);
+      }
+    }
+
+    async function pasteImageFromClipboardToTarget(targetType, targetId) {
+      let extracted = [];
+      if (navigator.clipboard && navigator.clipboard.read) {
+        try {
+          const clipItems = await navigator.clipboard.read();
+          for (const clipItem of clipItems) {
+            const imgType = clipItem.types.find(t => t.startsWith('image/'));
+            if (imgType) {
+              const blob = await clipItem.getType(imgType);
+              const compressed = await compressPanelImageFile(blob);
+              if (compressed) extracted.push(compressed);
+            } else if (clipItem.types.includes('text/plain')) {
+              const txtBlob = await clipItem.getType('text/plain');
+              const txt = await txtBlob.text();
+              extractImageUrlsFromTransferStrings('', '', txt).forEach(u => extracted.push(u));
+            }
+          }
+        } catch (_err) {
+          extracted = [];
+        }
+      }
+      if (extracted.length === 0 && navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const txt = await navigator.clipboard.readText();
+          extractImageUrlsFromTransferStrings('', '', txt).forEach(u => extracted.push(u));
+        } catch (_err) {}
+      }
+
+      if (extracted.length === 0) {
+        showToast('Press Ctrl+V (or Cmd+V) directly to paste your copied image or URL!');
+        return;
+      }
+
+      if (targetType === 'draft-goal') {
+        addSrcListToDraft('goal', extracted);
+      } else if (targetType === 'draft-tobuy') {
+        addSrcListToDraft('tobuy', extracted);
+      } else if (targetType === 'edit-goal' || targetType === 'edit-tobuy') {
+        addSrcListToDraft(targetType, extracted);
+      } else {
+        addImagesToPanel(targetType, targetId, extracted);
+      }
     }
 
     function triggerQuickPanelImageUpload(targetType, targetId) {
@@ -4049,89 +4780,327 @@ npm run dist</div>
     }
 
     async function handleSharedPanelImageFileSelected(event) {
-      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      const files = event && event.target && event.target.files ? Array.from(event.target.files) : [];
       if (event && event.target) event.target.value = '';
       const target = pendingSharedPanelImageTarget;
       pendingSharedPanelImageTarget = null;
-      if (!file || !target) return;
+      if (files.length === 0 || !target) return;
 
-      const compressed = await compressPanelImageFile(file);
-      if (!compressed) {
-        showToast('Could not load that image file.');
+      const compressedList = [];
+      for (const file of files.slice(0, MAX_PANEL_IMAGES)) {
+        const comp = await compressPanelImageFile(file);
+        if (comp) compressedList.push(comp);
+      }
+      if (compressedList.length === 0) {
+        showToast('Could not load selected image file(s).');
         return;
       }
 
-      if (target.targetType === 'tobuy') {
-        const item = (appState.toBuyItems || []).find(t => t.id === target.targetId);
-        if (!item) return;
-        item.imageUrl = compressed;
-        const linkedGoal = findLinkedGoalForToBuyItem(item);
-        if (linkedGoal) {
-          linkedGoal.imageUrl = compressed;
-        }
-        persistUserData(true);
-        renderToBuyPage();
-        if (openToBuyItemModalId === item.id) renderToBuyItemModal();
-        if (currentPage === 'goals') renderGoalsPage();
-      } else if (target.targetType === 'goal') {
-        const g = (appState.goals || []).find(item => item.id === target.targetId);
-        if (!g) return;
-        g.imageUrl = compressed;
-        syncGoalChangesToLinkedToBuy(g);
-        persistUserData(true);
-        renderGoalsPage();
-        if (openGoalModalId === g.id) renderGoalDetailModal();
-        if (currentPage === 'to-buy') renderToBuyPage();
-      }
-      if (window.lucide) lucide.createIcons();
-      showToast('Panel photo updated!');
+      addImagesToPanel(target.targetType, target.targetId, compressedList);
     }
 
-    function buildPopupBannerHTML({ imageUrl, title, panelHex, badgeLabel, subBadgeText = '', fallbackIcon = 'shopping-bag', targetType, targetId, closeFnCall }) {
-      const safeImg = sanitizePanelImageSrc(imageUrl);
+    function handleModalGalleryDragOver(e) {
+      if (!isExternalImageDragEvent(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.currentTarget) e.currentTarget.classList.add('ring-2', 'ring-blue-500');
+    }
+
+    function handleModalGalleryDragLeave(e) {
+      if (e.currentTarget && !e.currentTarget.contains(e.relatedTarget)) {
+        e.currentTarget.classList.remove('ring-2', 'ring-blue-500');
+      }
+    }
+
+    async function handleModalGalleryDrop(e, targetType, targetId) {
+      if (!isExternalImageDragEvent(e) && !(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.currentTarget) e.currentTarget.classList.remove('ring-2', 'ring-blue-500');
+      const imgs = await extractImagesFromDataTransfer(e.dataTransfer);
+      if (imgs.length > 0) {
+        addImagesToPanel(targetType, targetId, imgs);
+      } else {
+        showToast('Drop an image file or image link to add.');
+      }
+    }
+
+    function buildPopupBannerHTML({ bannerImgObj, imageUrl, title, panelHex, badgeLabel, subBadgeText = '', fallbackIcon = 'shopping-bag', targetType, targetId, closeFnCall }) {
+      const resolvedBanner = bannerImgObj || (sanitizePanelImageSrc(imageUrl) ? createPanelImageEntry(imageUrl) : null);
+      const safeImg = resolvedBanner ? resolvedBanner.url : '';
+      const cropStyle = resolvedBanner ? getBannerCropImgStyle(resolvedBanner) : '';
       const safeHex = panelHex || '#3b82f6';
       const fallbackBg = `background: linear-gradient(135deg, ${hexToRgba(safeHex, 0.36)} 0%, ${hexToRgba(safeHex, 0.14)} 100%);`;
-      const blendGradient = `background: linear-gradient(to bottom, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.0) 32%, ${hexToRgba(safeHex, 0.56)} 74%, var(--bg-surface) 100%);`;
+      const blendGradient = `background: linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.0) 32%, ${hexToRgba(safeHex, 0.56)} 74%, var(--bg-surface) 100%);`;
 
       return `
-        <div class="relative w-full h-44 sm:h-52 overflow-hidden shrink-0" style="${fallbackBg}">
+        <div class="relative w-full h-36 sm:h-44 overflow-hidden shrink-0" style="${fallbackBg}">
           ${safeImg ? `
-            <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(title || 'Item banner')}" loading="eager" referrerpolicy="no-referrer"
+            <img id="popup-banner-img-${escapeHtml(targetType)}-${escapeHtml(targetId)}"
+              src="${escapeHtml(safeImg)}" alt="${escapeHtml(title || 'Item banner')}" loading="eager" referrerpolicy="no-referrer"
+              style="${cropStyle}"
               onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
               class="w-full h-full object-cover" />
           ` : ''}
-          <div class="${safeImg ? 'hidden ' : ''}w-full h-full flex flex-col items-center justify-center gap-2 pb-4 cursor-pointer"
+          <div class="${safeImg ? 'hidden ' : ''}w-full h-full flex flex-col items-center justify-center gap-1.5 pb-3 cursor-pointer"
             onclick="triggerQuickPanelImageUpload('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
-            title="Click to upload an item image">
-            <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
+            title="Click to upload an item photo">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm"
               style="background: ${hexToRgba(safeHex, 0.24)}; color: ${safeHex}; border: 1.5px solid ${hexToRgba(safeHex, 0.45)};">
-              <i data-lucide="${escapeHtml(fallbackIcon)}" class="w-7 h-7"></i>
+              <i data-lucide="${escapeHtml(fallbackIcon)}" class="w-6 h-6"></i>
             </div>
-            <span class="text-[11px] font-semibold opacity-75" style="color: var(--text-secondary)">Click to add photo</span>
+            <span class="text-[11px] font-semibold opacity-75" style="color: var(--text-secondary)">Add product photo</span>
           </div>
 
           <!-- Panel-Color Gradient Blend into Modal Surface -->
           <div class="absolute inset-0 pointer-events-none" style="${blendGradient}"></div>
 
-          <!-- Top Overlay Bar: Category Color Tag + Quick Photo Upload + Close -->
+          <!-- Top Overlay Bar: Category Color Tag + Adjust Banner + Close -->
           <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-xs text-white text-[11px] font-semibold max-w-[64%] min-w-0">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-xs text-white text-[11px] font-semibold max-w-[65%] min-w-0">
               <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${safeHex}"></span>
               <span class="truncate">${escapeHtml(badgeLabel)}</span>
               ${subBadgeText ? `<span class="opacity-80 shrink-0">&bull; ${escapeHtml(subBadgeText)}</span>` : ''}
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="triggerQuickPanelImageUpload('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
-                title="${safeImg ? 'Change panel photo' : 'Upload panel photo'}"
-                class="px-2.5 py-1.5 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-xs text-white text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer">
-                <i data-lucide="camera" class="w-3.5 h-3.5 shrink-0"></i>
-                <span class="hidden sm:inline">${safeImg ? 'Change' : 'Photo'}</span>
-              </button>
+              ${safeImg ? `
+                <button type="button" onclick="toggleModalBannerAdjustMode('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
+                  title="Adjust banner crop & framing"
+                  class="px-2.5 py-1.5 rounded-full backdrop-blur-xs text-white text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer ${
+                    modalBannerAdjustMode ? 'bg-blue-600' : 'bg-black/50 hover:bg-black/70'
+                  }">
+                  <i data-lucide="crop" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span class="hidden sm:inline">${modalBannerAdjustMode ? 'Adjusting' : 'Adjust'}</span>
+                </button>
+              ` : ''}
               <button type="button" onclick="${closeFnCall}" title="Close"
                 class="p-1.5 rounded-full bg-black/50 hover:bg-rose-500/85 backdrop-blur-xs text-white transition cursor-pointer shrink-0">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPopupProductGalleryPaneHTML({ entity, title, panelHex, fallbackIcon = 'shopping-bag', targetType, targetId }) {
+      const norm = syncEntityImagesState(entity);
+      const images = norm.images;
+      const count = images.length;
+      if (modalActiveImageIndex < 0 || modalActiveImageIndex >= count) {
+        modalActiveImageIndex = count > 0 ? norm.bannerImageIndex : 0;
+      }
+      const activeIdx = count > 0 ? modalActiveImageIndex : 0;
+      const activeImg = count > 0 ? images[activeIdx] : null;
+      const isActiveBanner = count > 0 && activeIdx === norm.bannerImageIndex;
+      const safeHex = panelHex || '#3b82f6';
+      const isAdjusting = !!modalBannerAdjustMode && !!activeImg;
+
+      const thumbsHtml = images.map((imgObj, idx) => {
+        const isCurrent = idx === activeIdx;
+        const isBanner = idx === norm.bannerImageIndex;
+        return `
+          <div class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-xl overflow-hidden shrink-0 cursor-pointer transition group"
+            onclick="selectModalGalleryImage('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${idx})"
+            style="border: 2px solid ${isCurrent ? safeHex : 'var(--border-subtle)'}">
+            <img src="${escapeHtml(imgObj.url)}" alt="Product ${idx + 1}" referrerpolicy="no-referrer"
+              style="${getBannerCropImgStyle(imgObj)}"
+              onerror="this.style.opacity='0.25'"
+              class="w-full h-full object-cover" />
+            ${isBanner ? `
+              <span class="absolute bottom-0.5 left-0.5 px-1 py-0.5 rounded bg-black/75 text-white text-[8px] font-bold leading-none">
+                Banner
+              </span>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div ondragover="handleModalGalleryDragOver(event)"
+          ondragleave="handleModalGalleryDragLeave(event)"
+          ondrop="handleModalGalleryDrop(event, '${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
+          class="md:w-[46%] shrink-0 flex flex-col border-b md:border-b-0 md:border-r app-divider min-w-0 bg-slate-950/20 dark:bg-black/25">
+
+          <!-- Left Pane Header: Actual Product Label + Image Counter -->
+          <div class="px-3.5 py-2.5 border-b app-divider flex items-center justify-between gap-2 min-w-0 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${safeHex}"></span>
+              <span class="text-xs font-bold truncate">${isAdjusting ? 'Banner Frame Crop' : 'Actual Product'}</span>
+              ${count > 0 ? `<span class="text-[11px] font-semibold mono-num shrink-0" style="color: var(--text-muted)">${activeIdx + 1}/${count}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${activeImg ? `
+                <button type="button"
+                  onclick="setPanelBannerImageIndex('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx})"
+                  class="px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer whitespace-nowrap ${
+                    isActiveBanner
+                      ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-400'
+                      : 'app-card hover:border-blue-500/40 text-blue-400'
+                  }">
+                  ${isActiveBanner ? 'Banner ✓' : 'Set Banner'}
+                </button>
+                <button type="button"
+                  onclick="toggleModalBannerAdjustMode('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
+                  class="px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer whitespace-nowrap flex items-center gap-1 ${
+                    isAdjusting
+                      ? 'bg-blue-600 text-white'
+                      : 'app-card hover:border-blue-500/40'
+                  }">
+                  <i data-lucide="move" class="w-3 h-3 shrink-0"></i>
+                  <span>${isAdjusting ? 'Done' : 'Crop'}</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Separated Actual Product Viewer (Full Uncut Product OR Interactive Crop Pan) -->
+          <div class="relative flex-1 min-h-[210px] sm:min-h-[250px] md:min-h-[300px] flex items-center justify-center overflow-hidden p-2.5">
+            ${activeImg ? (isAdjusting ? `
+              <div class="relative w-full max-w-[320px] aspect-[16/9] rounded-xl overflow-hidden shadow-lg gallery-pan-surface"
+                style="border: 2px solid ${safeHex}"
+                onpointerdown="startPanelBannerPan(event, '${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx})"
+                onpointermove="movePanelBannerPan(event)"
+                onpointerup="endPanelBannerPan()"
+                onpointercancel="endPanelBannerPan()">
+                <img id="modal-gallery-main-img"
+                  src="${escapeHtml(activeImg.url)}" alt="${escapeHtml(title)}" referrerpolicy="no-referrer"
+                  draggable="false"
+                  style="${getBannerCropImgStyle(activeImg)}"
+                  class="w-full h-full object-cover pointer-events-none select-none" />
+                <div class="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-semibold pointer-events-none whitespace-nowrap">
+                  Drag photo to position banner
+                </div>
+              </div>
+            ` : `
+              <img id="modal-gallery-main-img"
+                src="${escapeHtml(activeImg.url)}" alt="${escapeHtml(title)}" referrerpolicy="no-referrer"
+                onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
+                class="w-full h-full max-h-[260px] md:max-h-[360px] object-contain rounded-xl select-none" />
+              <div class="hidden flex-col items-center justify-center gap-2 text-center p-4">
+                <i data-lucide="image-off" class="w-7 h-7 opacity-40"></i>
+                <span class="text-xs opacity-65">Could not load this image</span>
+              </div>
+            `) : `
+              <div onclick="triggerQuickPanelImageUpload('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
+                class="w-full h-full min-h-[180px] rounded-2xl border border-dashed border-slate-500/35 hover:border-blue-500/60 flex flex-col items-center justify-center gap-2.5 p-4 text-center cursor-pointer transition">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center"
+                  style="background: ${hexToRgba(safeHex, 0.2)}; color: ${safeHex};">
+                  <i data-lucide="${escapeHtml(fallbackIcon)}" class="w-6 h-6"></i>
+                </div>
+                <div class="space-y-0.5">
+                  <div class="text-xs font-bold">Drop, Paste (Ctrl+V), or Upload</div>
+                  <div class="text-[11px]" style="color: var(--text-muted)">Add 2&ndash;5 product photos here</div>
+                </div>
+              </div>
+            `}
+
+            ${count > 1 && !isAdjusting ? `
+              <button type="button" onclick="stepModalGalleryImage('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', -1)"
+                title="Previous photo"
+                class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="stepModalGalleryImage('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', 1)"
+                title="Next photo"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+
+          ${isAdjusting ? `
+            <!-- Banner Framing Controls (Zoom & X/Y Sliders) -->
+            <div class="px-3.5 py-2.5 border-t app-divider app-subcard space-y-2 shrink-0 text-[11px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold">Banner Framing</span>
+                <div class="flex items-center gap-2">
+                  <span id="banner-crop-zoom-label" class="font-bold mono-num text-blue-400">${Number(activeImg.zoom || 1).toFixed(2)}x</span>
+                  <button type="button" onclick="resetPanelBannerCrop('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx})"
+                    class="text-[10px] font-semibold text-blue-400 hover:underline cursor-pointer">Reset</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 items-center">
+                <label class="space-y-0.5">
+                  <span class="block text-[10px]" style="color: var(--text-muted)">Left / Right</span>
+                  <input id="banner-crop-x-slider" type="range" min="0" max="100" step="1" value="${Math.round(activeImg.posX ?? 50)}"
+                    oninput="updatePanelBannerCrop('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx}, { posX: this.value }, false)"
+                    onchange="updatePanelBannerCrop('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx}, { posX: this.value }, true)"
+                    class="w-full accent-blue-500 cursor-pointer" />
+                </label>
+                <label class="space-y-0.5">
+                  <span class="block text-[10px]" style="color: var(--text-muted)">Up / Down</span>
+                  <input id="banner-crop-y-slider" type="range" min="0" max="100" step="1" value="${Math.round(activeImg.posY ?? 50)}"
+                    oninput="updatePanelBannerCrop('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx}, { posY: this.value }, false)"
+                    onchange="updatePanelBannerCrop('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx}, { posY: this.value }, true)"
+                    class="w-full accent-blue-500 cursor-pointer" />
+                </label>
+                <label class="space-y-0.5">
+                  <span class="block text-[10px]" style="color: var(--text-muted)">Zoom</span>
+                  <input id="banner-crop-zoom-slider" type="range" min="1" max="2.4" step="0.05" value="${Number(activeImg.zoom || 1)}"
+                    oninput="updatePanelBannerCrop('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx}, { zoom: this.value }, false)"
+                    onchange="updatePanelBannerCrop('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx}, { zoom: this.value }, true)"
+                    class="w-full accent-blue-500 cursor-pointer" />
+                </label>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Thumbnail Strip (1-5 Photos) + Add/Paste/URL/Remove Controls -->
+          <div class="px-3.5 py-2.5 border-t app-divider space-y-2 shrink-0">
+            <div class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar min-w-0">
+              ${thumbsHtml}
+              ${count < MAX_PANEL_IMAGES ? `
+                <button type="button" onclick="triggerQuickPanelImageUpload('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
+                  title="Upload photo (${count}/5)"
+                  class="w-12 h-12 sm:w-13 sm:h-13 rounded-xl border border-dashed border-slate-500/45 hover:border-blue-500/70 flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold shrink-0 cursor-pointer transition"
+                  style="color: var(--text-secondary)">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Add</span>
+                </button>
+              ` : ''}
+            </div>
+
+            ${modalShowUrlInput && count < MAX_PANEL_IMAGES ? `
+              <div class="flex items-center gap-1.5 min-w-0">
+                <input id="modal-gallery-url-input" type="text" placeholder="Paste image URL (https://...)..."
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); addUrlFromModalGallery('${escapeHtml(targetType)}', '${escapeHtml(targetId)}');}"
+                  class="flex-1 min-w-0 px-2.5 py-1 rounded-lg app-input text-xs" />
+                <button type="button" onclick="addUrlFromModalGallery('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
+                  class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer shrink-0">Add</button>
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${count < MAX_PANEL_IMAGES ? `
+                  <button type="button" onclick="pasteImageFromClipboardToTarget('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
+                    class="px-2 py-1 rounded-lg app-card hover:border-blue-500/40 font-semibold flex items-center gap-1 cursor-pointer transition">
+                    <i data-lucide="clipboard-paste" class="w-3 h-3 text-blue-400"></i>
+                    <span>Paste</span>
+                  </button>
+                  <button type="button" onclick="triggerQuickPanelImageUpload('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
+                    class="px-2 py-1 rounded-lg app-card hover:border-blue-500/40 font-semibold flex items-center gap-1 cursor-pointer transition">
+                    <i data-lucide="upload" class="w-3 h-3 text-blue-400"></i>
+                    <span>Upload</span>
+                  </button>
+                  <button type="button" onclick="toggleModalUrlInputRow('${escapeHtml(targetType)}', '${escapeHtml(targetId)}')"
+                    class="px-2 py-1 rounded-lg app-card hover:border-blue-500/40 font-semibold flex items-center gap-1 cursor-pointer transition">
+                    <i data-lucide="link" class="w-3 h-3 text-blue-400"></i>
+                    <span>URL</span>
+                  </button>
+                ` : `<span class="text-[10px] font-semibold" style="color: var(--text-muted)">5/5 photos max</span>`}
+              </div>
+
+              ${activeImg ? `
+                <button type="button" onclick="removePanelImageAt('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${activeIdx})"
+                  title="Remove active photo"
+                  class="px-2 py-1 rounded-lg app-card hover:border-rose-500/40 text-slate-400 hover:text-rose-400 font-semibold flex items-center gap-1 cursor-pointer transition">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  <span>Remove</span>
+                </button>
+              ` : ''}
             </div>
           </div>
         </div>
@@ -5493,10 +6462,11 @@ npm run dist</div>
       }));
 
       if (!Array.isArray(merged.goals)) merged.goals = JSON.parse(JSON.stringify(DEFAULT_GOALS));
-      merged.goals = merged.goals.map(g => ({
-        ...g,
-        imageUrl: sanitizePanelImageSrc(g && g.imageUrl)
-      }));
+      merged.goals = merged.goals.map(g => {
+        const copy = { ...g };
+        syncEntityImagesState(copy);
+        return copy;
+      });
       if (!Array.isArray(merged.toBuyCategories)) {
         merged.toBuyCategories = [];
       } else {
@@ -5533,15 +6503,21 @@ npm run dist</div>
         const validSubIds = catSubMap.get(resolvedCatId);
         const resolvedSubId = (item.subcategoryId && validSubIds && validSubIds.has(item.subcategoryId)) ? item.subcategoryId : '';
         const linkedGoal = (item.linkedGoalId && goalById.get(item.linkedGoalId)) || goalByToBuyId.get(item.id) || null;
-        return {
+        const nextItem = {
           ...item,
           categoryId: resolvedCatId,
           subcategoryId: resolvedSubId,
-          imageUrl: sanitizePanelImageSrc((item && item.imageUrl) || (linkedGoal && linkedGoal.imageUrl) || ''),
           linkedGoalId: linkedGoal ? linkedGoal.id : (item.linkedGoalId || ''),
           syncedToGoal: linkedGoal ? true : !!item.syncedToGoal,
           goalCategory: linkedGoal ? linkedGoal.category : (item.goalCategory || '')
         };
+        const itemImgNorm = normalizePanelImages(nextItem);
+        if (itemImgNorm.images.length === 0 && linkedGoal) {
+          copyNormalizedImagesToEntity(linkedGoal, nextItem);
+        } else {
+          syncEntityImagesState(nextItem);
+        }
+        return nextItem;
       });
       if (!Array.isArray(merged.savedAllocations)) merged.savedAllocations = [];
       merged.savedAllocations = merged.savedAllocations.map(s => ({
@@ -8809,6 +9785,7 @@ npm run dist</div>
       if (wrap) wrap.classList.toggle('open', isGoalAddPanelOpen);
       if (chev) chev.classList.toggle('rotate-180', isGoalAddPanelOpen);
       if (label) label.textContent = isGoalAddPanelOpen ? 'Hide Form' : 'Add Vault Item';
+      if (isGoalAddPanelOpen) renderDraftImagesStrip('goal');
     }
 
     function setGoalsViewMode(mode) {
@@ -8945,7 +9922,10 @@ npm run dist</div>
       const bank = document.getElementById('goal-input-bank').value || 'Maya';
       const deadline = document.getElementById('goal-input-deadline').value || '';
       const note = (document.getElementById('goal-input-note').value || '').trim();
-      const imageUrl = sanitizePanelImageSrc(document.getElementById('goal-input-image')?.value || '');
+      const pendingUrl = sanitizePanelImageSrc(document.getElementById('goal-input-image')?.value || '');
+      if (pendingUrl && draftGoalImages.length < MAX_PANEL_IMAGES) {
+        addSrcListToDraft('goal', [pendingUrl]);
+      }
       const allocateWeekly = deadline ? !!document.getElementById('goal-input-allocate-weekly').checked : false;
 
       if (!name || targetPrice <= 0) {
@@ -8978,10 +9958,13 @@ npm run dist</div>
         paidWeekAmounts: {},
         allocateWeekly: isAlreadyDone ? false : allocateWeekly,
         note,
-        imageUrl,
+        images: draftGoalImages.map(img => ({ ...img })),
+        bannerImageIndex: draftGoalBannerIndex,
+        imageUrl: '',
         createdAt: Date.now(),
         achievedAt: isAlreadyDone ? Date.now() : null
       };
+      syncEntityImagesState(newGoal);
 
       appState.goals.unshift(newGoal);
 
@@ -8990,7 +9973,7 @@ npm run dist</div>
       document.getElementById('goal-input-saved').value = '';
       document.getElementById('goal-input-deadline').value = '';
       document.getElementById('goal-input-note').value = '';
-      clearFormImageInput('goal-input-image', 'goal-input-image-preview', 'image-plus', 'text-purple-400');
+      resetDraftImages('goal');
       manualGoalCategoryOverride = false;
       selectedGoalCategoryDraft = 'Wants';
       handleGoalInputLivePreview();
@@ -9025,7 +10008,7 @@ npm run dist</div>
       if (Number(g.targetPrice) > 0) tbItem.price = Number(g.targetPrice);
       if (g.bank) tbItem.bank = g.bank;
       tbItem.deadline = g.deadline || '';
-      tbItem.imageUrl = sanitizePanelImageSrc(g.imageUrl || '');
+      copyNormalizedImagesToEntity(g, tbItem);
 
       const gm = calculateGoalMetrics(g);
       tbItem.checked = !!gm.isAchieved;
@@ -9246,10 +10229,14 @@ npm run dist</div>
       const bankVal = document.getElementById(`goal-edit-bank-${goalId}`)?.value || g.bank;
       const deadlineVal = document.getElementById(`goal-edit-deadline-${goalId}`)?.value || '';
       const noteVal = (document.getElementById(`goal-edit-note-${goalId}`)?.value || '').trim();
-      const imgInputEl = document.getElementById(`goal-edit-image-${goalId}`);
-      if (imgInputEl) {
-        g.imageUrl = sanitizePanelImageSrc(imgInputEl.value);
+      const pendingUrl = sanitizePanelImageSrc(document.getElementById('modal-edit-image-url-input')?.value || '');
+      if (pendingUrl && editPanelImagesDraft.length < MAX_PANEL_IMAGES) {
+        addSrcListToDraft('edit-goal', [pendingUrl]);
       }
+      g.images = editPanelImagesDraft.map(img => ({ ...img }));
+      g.bannerImageIndex = editPanelBannerIndexDraft;
+      g.imageUrl = '';
+      syncEntityImagesState(g);
 
       const deadlineChanged = (deadlineVal !== (g.deadline || ''));
       if (nameVal) g.name = nameVal;
@@ -9525,7 +10512,8 @@ npm run dist</div>
           'goal-drag-over-left',
           'goal-drag-over-right',
           'goal-drag-over-top',
-          'goal-drag-over-bottom'
+          'goal-drag-over-bottom',
+          'panel-image-drop-active'
         );
       });
     }
@@ -9557,6 +10545,15 @@ npm run dist</div>
     }
 
     function handleGoalPanelDragOver(e, targetGoalId) {
+      if (isExternalImageDragEvent(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll('#goals-cards-grid .goal-panel-card').forEach(el => {
+          if (el !== e.currentTarget) el.classList.remove('panel-image-drop-active');
+        });
+        if (e.currentTarget) e.currentTarget.classList.add('panel-image-drop-active');
+        return;
+      }
       if (!draggedGoalId || draggedGoalId === targetGoalId) return;
       e.preventDefault();
       e.stopPropagation();
@@ -9567,7 +10564,7 @@ npm run dist</div>
       const isMultiCol = window.innerWidth >= 640;
 
       document.querySelectorAll('#goals-cards-grid .goal-panel-card').forEach(el => {
-        el.classList.remove('goal-drag-over-left', 'goal-drag-over-right', 'goal-drag-over-top', 'goal-drag-over-bottom');
+        el.classList.remove('goal-drag-over-left', 'goal-drag-over-right', 'goal-drag-over-top', 'goal-drag-over-bottom', 'panel-image-drop-active');
       });
 
       if (isMultiCol) {
@@ -9580,17 +10577,29 @@ npm run dist</div>
     function handleGoalPanelDragLeave(e) {
       const card = e.currentTarget;
       if (card && !card.contains(e.relatedTarget)) {
-        card.classList.remove('goal-drag-over-left', 'goal-drag-over-right', 'goal-drag-over-top', 'goal-drag-over-bottom');
+        card.classList.remove('goal-drag-over-left', 'goal-drag-over-right', 'goal-drag-over-top', 'goal-drag-over-bottom', 'panel-image-drop-active');
       }
     }
 
-    function handleGoalPanelDrop(e, targetGoalId) {
+    async function handleGoalPanelDrop(e, targetGoalId) {
       e.preventDefault();
       e.stopPropagation();
 
-      const rawTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
-      const sourceId = draggedGoalId || (rawTransfer.startsWith('goal:') ? rawTransfer.slice(5) : null);
       const card = e.currentTarget;
+      if (card) card.classList.remove('panel-image-drop-active');
+
+      const rawTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+      const isInternal = !!(draggedGoalId || rawTransfer.startsWith('goal:'));
+      if (!isInternal) {
+        clearAllGoalDragHighlights();
+        const imgs = await extractImagesFromDataTransfer(e.dataTransfer);
+        if (imgs.length > 0) {
+          addImagesToPanel('goal', targetGoalId, imgs);
+        }
+        return;
+      }
+
+      const sourceId = draggedGoalId || (rawTransfer.startsWith('goal:') ? rawTransfer.slice(5) : null);
       let insertAfter = false;
       if (card) {
         const rect = card.getBoundingClientRect();
@@ -9725,8 +10734,16 @@ npm run dist</div>
     function openGoalDetailModal(goalId, startInEditMode = false) {
       const g = (appState.goals || []).find(item => item.id === goalId);
       if (!g) return;
+      const norm = syncEntityImagesState(g);
       openGoalModalId = goalId;
       goalModalEditing = !!startInEditMode;
+      modalBannerAdjustMode = false;
+      modalShowUrlInput = false;
+      modalActiveImageIndex = norm.bannerImageIndex || 0;
+      if (goalModalEditing) {
+        editPanelImagesDraft = norm.images.map(img => ({ ...img }));
+        editPanelBannerIndexDraft = norm.bannerImageIndex || 0;
+      }
       renderGoalDetailModal();
       const modal = document.getElementById('goal-detail-modal');
       if (modal) modal.classList.remove('hidden');
@@ -9736,6 +10753,8 @@ npm run dist</div>
     function closeGoalDetailModal() {
       openGoalModalId = null;
       goalModalEditing = false;
+      modalBannerAdjustMode = false;
+      modalShowUrlInput = false;
       deadlinePromptGoalId = null;
       const modal = document.getElementById('goal-detail-modal');
       if (modal) modal.classList.add('hidden');
@@ -9743,6 +10762,15 @@ npm run dist</div>
 
     function setGoalDetailModalEdit(isEdit) {
       goalModalEditing = !!isEdit;
+      modalBannerAdjustMode = false;
+      if (goalModalEditing && openGoalModalId) {
+        const g = (appState.goals || []).find(item => item.id === openGoalModalId);
+        if (g) {
+          const norm = syncEntityImagesState(g);
+          editPanelImagesDraft = norm.images.map(img => ({ ...img }));
+          editPanelBannerIndexDraft = norm.bannerImageIndex || 0;
+        }
+      }
       renderGoalDetailModal();
       if (window.lucide) lucide.createIcons();
     }
@@ -9758,6 +10786,7 @@ npm run dist</div>
         return;
       }
 
+      const norm = syncEntityImagesState(g);
       const m = calculateGoalMetrics(g);
       const slots = getGoalInstallmentSchedule(g);
       const isActiveAllocating = !!(g.allocateWeekly && m.hasDeadline && !m.isAchieved);
@@ -9777,9 +10806,8 @@ npm run dist</div>
       ).join('');
 
       if (goalModalEditing) {
-        const safeEditImg = sanitizePanelImageSrc(g.imageUrl);
         body.innerHTML = `
-          <div class="p-4 sm:p-5 space-y-3.5 min-w-0">
+          <div class="p-4 sm:p-5 space-y-3.5 min-w-0 overflow-y-auto flex-1">
             <div class="flex items-center justify-between gap-2 pb-3 border-b app-divider min-w-0">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${catHex}"></span>
@@ -9832,36 +10860,39 @@ npm run dist</div>
               </div>
             </div>
 
-            <!-- Panel Image URL & File Upload -->
-            <div class="p-2.5 rounded-xl app-subcard space-y-2 min-w-0">
-              <span class="block text-[11px] font-semibold" style="color: var(--text-secondary)">Panel Image (URL or Upload)</span>
-              <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
-                <div id="goal-edit-image-preview-${g.id}"
-                  class="w-11 h-11 rounded-lg app-card flex items-center justify-center overflow-hidden shrink-0">
-                  ${safeEditImg
-                    ? `<img src="${escapeHtml(safeEditImg)}" alt="Preview" referrerpolicy="no-referrer"
-                        onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
-                        class="w-full h-full object-cover" />
-                       <i data-lucide="image-plus" class="w-4 h-4 text-purple-400 hidden"></i>`
-                    : `<i data-lucide="image-plus" class="w-4 h-4 text-purple-400"></i>`}
-                </div>
-                <input id="goal-edit-image-${g.id}" type="text" value="${escapeHtml(safeEditImg)}" placeholder="Paste image URL or upload..."
-                  oninput="updatePanelImagePreview('goal-edit-image-${g.id}', 'goal-edit-image-preview-${g.id}', 'image-plus', 'text-purple-400')"
-                  class="flex-1 min-w-[140px] px-3 py-1.5 rounded-lg app-input text-xs" />
+            <!-- Multi-Image Editor (Up to 5 Photos: Drop, Paste, Upload, or URL) -->
+            <div ondragover="handleDraftZoneDragOver(event, 'edit-goal')"
+              ondragleave="handleDraftZoneDragLeave(event)"
+              ondrop="handleDraftZoneDrop(event, 'edit-goal')"
+              class="p-2.5 rounded-xl app-subcard space-y-2 min-w-0 transition">
+              <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                <span class="text-[11px] font-semibold" style="color: var(--text-secondary)">
+                  Panel Photos (<span id="modal-edit-images-count" class="mono-num">0</span>/5) &mdash; Drop, Paste, Upload, or URL
+                </span>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <label class="px-2.5 py-1.5 rounded-lg app-card hover:border-purple-500/40 text-purple-400 text-xs font-semibold flex items-center gap-1 cursor-pointer transition">
-                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                    <span>Upload</span>
-                    <input type="file" accept="image/*" class="hidden"
-                      onchange="handleFormImageFileUpload(event, 'goal-edit-image-${g.id}', 'goal-edit-image-preview-${g.id}', 'image-plus', 'text-purple-400')" />
-                  </label>
-                  <button type="button" onclick="clearFormImageInput('goal-edit-image-${g.id}', 'goal-edit-image-preview-${g.id}', 'image-plus', 'text-purple-400')"
-                    title="Remove photo"
-                    class="p-1.5 rounded-lg app-card text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  <button type="button" onclick="pasteImageFromClipboardToTarget('edit-goal', 'edit')"
+                    class="px-2.5 py-1 rounded-lg app-card hover:border-purple-500/40 text-purple-400 text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="clipboard-paste" class="w-3 h-3"></i>
+                    <span>Paste</span>
                   </button>
+                  <label class="px-2.5 py-1 rounded-lg app-card hover:border-purple-500/40 text-purple-400 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition">
+                    <i data-lucide="upload" class="w-3 h-3"></i>
+                    <span>Upload</span>
+                    <input type="file" accept="image/*" multiple class="hidden"
+                      onchange="handleDraftImagesFileUpload(event, 'edit-goal')" />
+                  </label>
                 </div>
               </div>
+              <div class="flex items-center gap-2 min-w-0">
+                <input id="modal-edit-image-url-input" type="text" placeholder="Paste image URL & press Enter or click Add..."
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); addDraftImageFromUrl('edit-goal');}"
+                  class="flex-1 min-w-0 px-3 py-1.5 rounded-lg app-input text-xs" />
+                <button type="button" onclick="addDraftImageFromUrl('edit-goal')"
+                  class="px-3 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/35 text-purple-300 text-xs font-semibold cursor-pointer shrink-0">
+                  Add URL
+                </button>
+              </div>
+              <div id="modal-edit-images-strip" class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar min-w-0"></div>
             </div>
 
             <div>
@@ -9878,6 +10909,7 @@ npm run dist</div>
             </div>
           </div>
         `;
+        renderDraftImagesStrip('edit-goal');
         return;
       }
 
@@ -9889,8 +10921,18 @@ npm run dist</div>
         : '';
       const rankIdx = getCurrentlyVisibleGoalsList().findIndex(item => item.id === g.id);
 
+      const leftGalleryHtml = buildPopupProductGalleryPaneHTML({
+        entity: g,
+        title: g.name,
+        panelHex: catHex,
+        fallbackIcon: catIcon,
+        targetType: 'goal',
+        targetId: g.id
+      });
+
       const upperBannerHtml = buildPopupBannerHTML({
-        imageUrl: g.imageUrl,
+        bannerImgObj: getBannerImageObj(g),
+        imageUrl: norm.imageUrl,
         title: g.name,
         panelHex: catHex,
         badgeLabel: g.category || 'Wants',
@@ -9902,145 +10944,150 @@ npm run dist</div>
       });
 
       body.innerHTML = `
-        ${upperBannerHtml}
-        <div class="px-4 sm:px-5 pb-4 sm:pb-5 -mt-6 relative z-10 space-y-3.5 min-w-0">
-          <div class="flex items-start justify-between gap-3 pb-3 border-b app-divider min-w-0">
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold min-w-0" style="color: var(--text-secondary)">
-                <span>${escapeHtml(g.bank || 'Maya')}</span>
-                ${isActiveAllocating ? `<span class="text-purple-400 font-bold">&bull; Active Vault</span>` : ''}
-                ${m.isAchieved ? `<span class="text-emerald-400 font-bold">&bull; Bought</span>` : ''}
-              </div>
-              <h3 class="text-lg font-bold leading-snug break-anywhere ${m.isAchieved ? 'text-emerald-400' : ''}">${escapeHtml(g.name)}</h3>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-base sm:text-lg font-extrabold mono-num ${m.isAchieved ? 'text-emerald-400' : ''}" style="color: ${m.isAchieved ? '' : catHex}">${formatPHP(m.target)}</div>
-              <div class="text-[11px] font-bold mono-num ${m.isAchieved ? 'text-emerald-400' : ''}" style="color: var(--text-secondary)">${m.pct}% funded</div>
-            </div>
-          </div>
-
-          <div class="space-y-1.5 min-w-0">
-            <div class="w-full h-2.5 rounded-full overflow-hidden app-subcard">
-              <div class="${m.isAchieved ? 'bg-emerald-400' : barColor} h-full rounded-full transition-all duration-300" style="width: ${m.pct}%"></div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mono-num" style="color: var(--text-secondary)">
-              <span>Saved: <strong class="text-emerald-400">${formatPHP(m.saved)}</strong></span>
-              <span>${m.isAchieved ? '100% Funded' : `Remaining: ${formatPHP(m.remaining)}`}</span>
-            </div>
-          </div>
-
-          ${(g.note || g.fromToBuyId) ? `
-            <div class="p-2.5 rounded-xl app-subcard flex flex-wrap items-center justify-between gap-2 text-xs min-w-0" style="color: var(--text-secondary)">
-              ${g.note ? `<p class="break-anywhere flex-1">${escapeHtml(g.note)}</p>` : '<span></span>'}
-              ${g.fromToBuyId ? `
-                <button type="button" onclick="closeGoalDetailModal(); navigateTo('to-buy')" class="font-semibold text-blue-400 hover:underline cursor-pointer whitespace-nowrap shrink-0">
-                  Open in To Buy &rarr;
-                </button>
-              ` : ''}
-            </div>
-          ` : ''}
-
-          ${!m.isAchieved ? `
-            <div class="p-3 rounded-xl app-subcard space-y-2.5 min-w-0">
-              <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
-                <div class="text-xs min-w-0 flex-1">
-                  ${m.hasDeadline
-                    ? `<span style="color: var(--text-secondary)">Pace:</span> <strong class="text-purple-400 mono-num">${formatPHP(m.weeklyNeeded)}/wk</strong>`
-                    : `<span style="color: var(--text-secondary)">Divide price into weeks or set a date</span>`
-                  }
+        <div class="flex flex-col md:flex-row flex-1 min-h-0">
+          ${leftGalleryHtml}
+          <div class="flex-1 min-w-0 md:overflow-y-auto flex flex-col">
+            ${upperBannerHtml}
+            <div class="px-4 sm:px-5 pb-4 sm:pb-5 -mt-6 relative z-10 space-y-3.5 min-w-0">
+              <div class="flex items-start justify-between gap-3 pb-3 border-b app-divider min-w-0">
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold min-w-0" style="color: var(--text-secondary)">
+                    <span>${escapeHtml(g.bank || 'Maya')}</span>
+                    ${isActiveAllocating ? `<span class="text-purple-400 font-bold">&bull; Active Vault</span>` : ''}
+                    ${m.isAchieved ? `<span class="text-emerald-400 font-bold">&bull; Bought</span>` : ''}
+                  </div>
+                  <h3 class="text-lg font-bold leading-snug break-anywhere ${m.isAchieved ? 'text-emerald-400' : ''}">${escapeHtml(g.name)}</h3>
                 </div>
+                <div class="text-right shrink-0">
+                  <div class="text-base sm:text-lg font-extrabold mono-num ${m.isAchieved ? 'text-emerald-400' : ''}" style="color: ${m.isAchieved ? '' : catHex}">${formatPHP(m.target)}</div>
+                  <div class="text-[11px] font-bold mono-num ${m.isAchieved ? 'text-emerald-400' : ''}" style="color: var(--text-secondary)">${m.pct}% funded</div>
+                </div>
+              </div>
 
-                <div class="flex flex-wrap items-center gap-1 shrink-0">
-                  <button type="button" onclick="divideGoalByWeeks('${g.id}', 2)"
-                    class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷2w</button>
-                  <button type="button" onclick="divideGoalByWeeks('${g.id}', 4)"
-                    class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷4w</button>
-                  <button type="button" onclick="divideGoalByWeeks('${g.id}', 8)"
-                    class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷8w</button>
-                  <button type="button" onclick="toggleGoalAllocateWeekly('${g.id}')"
-                    class="px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
-                      g.allocateWeekly
-                        ? 'bg-purple-600 text-white shadow-xs'
-                        : 'app-card hover:border-purple-500/40 text-purple-400'
-                    }">
-                    <i data-lucide="${g.allocateWeekly ? 'zap' : 'calendar-plus'}" class="w-3 h-3"></i>
-                    <span>${g.allocateWeekly ? 'Active Vault' : (m.hasDeadline ? 'Activate Weekly' : 'Custom Date')}</span>
-                  </button>
-                  ${m.hasDeadline ? `
-                    <button type="button" onclick="clearGoalDeadline('${g.id}')" title="Clear Weekly Schedule"
-                      class="px-2 py-1 rounded-md app-card hover:text-rose-400 text-[10px] font-semibold cursor-pointer">
-                      Reset
+              <div class="space-y-1.5 min-w-0">
+                <div class="w-full h-2.5 rounded-full overflow-hidden app-subcard">
+                  <div class="${m.isAchieved ? 'bg-emerald-400' : barColor} h-full rounded-full transition-all duration-300" style="width: ${m.pct}%"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mono-num" style="color: var(--text-secondary)">
+                  <span>Saved: <strong class="text-emerald-400">${formatPHP(m.saved)}</strong></span>
+                  <span>${m.isAchieved ? '100% Funded' : `Remaining: ${formatPHP(m.remaining)}`}</span>
+                </div>
+              </div>
+
+              ${(g.note || g.fromToBuyId) ? `
+                <div class="p-2.5 rounded-xl app-subcard flex flex-wrap items-center justify-between gap-2 text-xs min-w-0" style="color: var(--text-secondary)">
+                  ${g.note ? `<p class="break-anywhere flex-1">${escapeHtml(g.note)}</p>` : '<span></span>'}
+                  ${g.fromToBuyId ? `
+                    <button type="button" onclick="closeGoalDetailModal(); navigateTo('to-buy')" class="font-semibold text-blue-400 hover:underline cursor-pointer whitespace-nowrap shrink-0">
+                      Open in To Buy &rarr;
                     </button>
                   ` : ''}
                 </div>
-              </div>
+              ` : ''}
 
-              ${isPromptingDeadline ? `
-                <div class="pt-2 border-t app-divider flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
-                  <input id="goal-prompt-date-${g.id}" type="date" class="min-w-0 flex-1 px-2.5 py-1.5 rounded-lg app-input text-xs font-semibold" />
-                  <button type="button" onclick="savePromptedGoalDeadline('${g.id}')"
-                    class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold shrink-0 cursor-pointer">
-                    Apply
-                  </button>
+              ${!m.isAchieved ? `
+                <div class="p-3 rounded-xl app-subcard space-y-2.5 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <div class="text-xs min-w-0 flex-1">
+                      ${m.hasDeadline
+                        ? `<span style="color: var(--text-secondary)">Pace:</span> <strong class="text-purple-400 mono-num">${formatPHP(m.weeklyNeeded)}/wk</strong>`
+                        : `<span style="color: var(--text-secondary)">Divide price into weeks or set a date</span>`
+                      }
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1 shrink-0">
+                      <button type="button" onclick="divideGoalByWeeks('${g.id}', 2)"
+                        class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷2w</button>
+                      <button type="button" onclick="divideGoalByWeeks('${g.id}', 4)"
+                        class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷4w</button>
+                      <button type="button" onclick="divideGoalByWeeks('${g.id}', 8)"
+                        class="px-2 py-1 rounded-md app-card hover:border-purple-500/40 text-purple-300 text-[10px] font-bold mono-num cursor-pointer">÷8w</button>
+                      <button type="button" onclick="toggleGoalAllocateWeekly('${g.id}')"
+                        class="px-2.5 py-1 rounded-md text-[10px] font-bold transition flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                          g.allocateWeekly
+                            ? 'bg-purple-600 text-white shadow-xs'
+                            : 'app-card hover:border-purple-500/40 text-purple-400'
+                        }">
+                        <i data-lucide="${g.allocateWeekly ? 'zap' : 'calendar-plus'}" class="w-3 h-3"></i>
+                        <span>${g.allocateWeekly ? 'Active Vault' : (m.hasDeadline ? 'Activate Weekly' : 'Custom Date')}</span>
+                      </button>
+                      ${m.hasDeadline ? `
+                        <button type="button" onclick="clearGoalDeadline('${g.id}')" title="Clear Weekly Schedule"
+                          class="px-2 py-1 rounded-md app-card hover:text-rose-400 text-[10px] font-semibold cursor-pointer">
+                          Reset
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+
+                  ${isPromptingDeadline ? `
+                    <div class="pt-2 border-t app-divider flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
+                      <input id="goal-prompt-date-${g.id}" type="date" class="min-w-0 flex-1 px-2.5 py-1.5 rounded-lg app-input text-xs font-semibold" />
+                      <button type="button" onclick="savePromptedGoalDeadline('${g.id}')"
+                        class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold shrink-0 cursor-pointer">
+                        Apply
+                      </button>
+                    </div>
+                  ` : ''}
                 </div>
               ` : ''}
-            </div>
-          ` : ''}
 
-          ${dividedWeeksHtml}
+              ${dividedWeeksHtml}
 
-          <div class="pt-1 flex flex-wrap items-center justify-between gap-2 min-w-0">
-            ${!m.isAchieved ? `
-              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                <button type="button" onclick="quickDepositToGoal('${g.id}', 100)"
-                  class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-emerald-500/40 text-emerald-400 text-[11px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
-                  +₱100
-                </button>
-                <button type="button" onclick="quickDepositToGoal('${g.id}', 500)"
-                  class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-emerald-500/40 text-emerald-400 text-[11px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
-                  +₱500
-                </button>
-                ${extraCoverAmt > 0 ? `
-                  <button type="button" onclick="quickDepositToGoal('${g.id}', ${extraCoverAmt})"
-                    class="px-2.5 py-1.5 rounded-lg bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/35 text-purple-300 text-[11px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
-                    Use Extra +${formatPHP(extraCoverAmt)}
+              <div class="pt-1 flex flex-wrap items-center justify-between gap-2 min-w-0">
+                ${!m.isAchieved ? `
+                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <button type="button" onclick="quickDepositToGoal('${g.id}', 100)"
+                      class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-emerald-500/40 text-emerald-400 text-[11px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
+                      +₱100
+                    </button>
+                    <button type="button" onclick="quickDepositToGoal('${g.id}', 500)"
+                      class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-emerald-500/40 text-emerald-400 text-[11px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
+                      +₱500
+                    </button>
+                    ${extraCoverAmt > 0 ? `
+                      <button type="button" onclick="quickDepositToGoal('${g.id}', ${extraCoverAmt})"
+                        class="px-2.5 py-1.5 rounded-lg bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/35 text-purple-300 text-[11px] font-bold mono-num transition whitespace-nowrap cursor-pointer">
+                        Use Extra +${formatPHP(extraCoverAmt)}
+                      </button>
+                    ` : ''}
+                    <div class="flex items-center gap-1">
+                      <input id="goal-deposit-input-${g.id}" type="text" inputmode="decimal" placeholder="₱..."
+                        onkeydown="if(event.key==='Enter'){handleCustomGoalDeposit('${g.id}');}"
+                        class="w-16 px-2 py-1.5 rounded-lg app-input text-[11px] font-bold mono-num" />
+                      <button type="button" onclick="handleCustomGoalDeposit('${g.id}')"
+                        class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition whitespace-nowrap cursor-pointer">
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                ` : `
+                  <span class="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                    <i data-lucide="party-popper" class="w-4 h-4"></i>
+                    <span>Bought / Achieved!</span>
+                  </span>
+                `}
+
+                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                  <button type="button" onclick="setGoalDetailModalEdit(true)" title="Edit Vault Item"
+                    class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>Edit</span>
                   </button>
-                ` : ''}
-                <div class="flex items-center gap-1">
-                  <input id="goal-deposit-input-${g.id}" type="text" inputmode="decimal" placeholder="₱..."
-                    onkeydown="if(event.key==='Enter'){handleCustomGoalDeposit('${g.id}');}"
-                    class="w-16 px-2 py-1.5 rounded-lg app-input text-[11px] font-bold mono-num" />
-                  <button type="button" onclick="handleCustomGoalDeposit('${g.id}')"
-                    class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition whitespace-nowrap cursor-pointer">
-                    Add
+                  <button type="button" onclick="deleteGoalItem('${g.id}')" title="Delete Vault Item"
+                    class="p-2 rounded-xl app-subcard hover:border-rose-500/40 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="toggleGoalAchieved('${g.id}')"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+                      m.isAchieved
+                        ? 'app-subcard text-blue-400 hover:underline'
+                        : 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400'
+                    }">
+                    ${m.isAchieved ? 'Reopen' : 'Mark Bought ✓'}
                   </button>
                 </div>
               </div>
-            ` : `
-              <span class="text-xs font-bold text-emerald-400 flex items-center gap-1">
-                <i data-lucide="party-popper" class="w-4 h-4"></i>
-                <span>Bought / Achieved!</span>
-              </span>
-            `}
-
-            <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-              <button type="button" onclick="setGoalDetailModalEdit(true)" title="Edit Vault Item"
-                class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                <span>Edit</span>
-              </button>
-              <button type="button" onclick="deleteGoalItem('${g.id}')" title="Delete Vault Item"
-                class="p-2 rounded-xl app-subcard hover:border-rose-500/40 text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-              <button type="button" onclick="toggleGoalAchieved('${g.id}')"
-                class="px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                  m.isAchieved
-                    ? 'app-subcard text-blue-400 hover:underline'
-                    : 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400'
-                }">
-                ${m.isAchieved ? 'Reopen' : 'Mark Bought ✓'}
-              </button>
             </div>
           </div>
         </div>
@@ -10055,7 +11102,11 @@ npm run dist</div>
       const nextUnpaidSlot = slots.find(s => !s.isPaid) || null;
       const catHex = getGoalCategoryHex(g.category);
       const catIcon = m.isAchieved ? 'check-circle-2' : getGoalCategoryIcon(g.category);
-      const safeImg = sanitizePanelImageSrc(g.imageUrl);
+      const norm = syncEntityImagesState(g);
+      const bannerObj = getBannerImageObj(g);
+      const safeImg = bannerObj ? bannerObj.url : '';
+      const imgCount = norm.images.length;
+      const cropStyle = bannerObj ? getBannerCropImgStyle(bannerObj) : '';
 
       const barColor = g.category === 'Investment'
         ? 'bg-cyan-400'
@@ -10068,6 +11119,8 @@ npm run dist</div>
       return `
         <div data-goal-id="${g.id}"
           draggable="true"
+          onmouseenter="setHoveredPanelTarget('goal', '${g.id}')"
+          onmouseleave="clearHoveredPanelTarget('goal', '${g.id}')"
           ondragstart="handleGoalPanelDragStart(event, '${g.id}')"
           ondragover="handleGoalPanelDragOver(event, '${g.id}')"
           ondragleave="handleGoalPanelDragLeave(event)"
@@ -10075,16 +11128,19 @@ npm run dist</div>
           ondragend="handleGoalPanelDragEnd()"
           onclick="handleGoalCardClick('${g.id}', event)"
           style="border: 2px solid ${m.isAchieved ? '#10b981' : catHex};"
-          title="Drag panel to organize buy-next order • Click to open details"
-          class="goal-panel-card group app-card rounded-2xl overflow-hidden flex flex-col min-w-0 ${m.isAchieved ? 'opacity-85' : ''}">
+          title="Drag panel to organize • Drop or Ctrl+V to add photos • Click for details"
+          class="goal-panel-card relative group app-card rounded-2xl overflow-hidden flex flex-col min-w-0 ${m.isAchieved ? 'opacity-85' : ''}">
 
           <!-- Shopee-Style Upper Image Banner -->
           <div style="${bannerBgStyle}"
             class="h-28 sm:h-32 relative overflow-hidden border-b app-divider shrink-0">
             ${safeImg ? `
-              <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(g.name)}" loading="lazy" referrerpolicy="no-referrer"
-                onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
-                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+              <div class="w-full h-full transition-transform duration-300 group-hover:scale-105">
+                <img data-panel-banner-img src="${escapeHtml(safeImg)}" alt="${escapeHtml(g.name)}" loading="lazy" referrerpolicy="no-referrer"
+                  style="${cropStyle}"
+                  onerror="this.parentElement.style.display='none'; if(this.parentElement.nextElementSibling) this.parentElement.nextElementSibling.classList.remove('hidden');"
+                  class="w-full h-full object-cover" />
+              </div>
             ` : ''}
             <div class="${safeImg ? 'hidden ' : ''}w-full h-full flex items-center justify-center">
               <div style="${iconBgStyle}"
@@ -10120,6 +11176,13 @@ npm run dist</div>
                 #${index + 1} &bull; ${m.pct}%
               </span>
             </div>
+
+            ${imgCount > 1 ? `
+              <div class="absolute bottom-2 right-2 pointer-events-none z-10 px-1.5 py-0.5 rounded-md bg-black/55 backdrop-blur-xs text-white text-[10px] font-bold mono-num flex items-center gap-1">
+                <i data-lucide="images" class="w-2.5 h-2.5"></i>
+                <span>${imgCount}</span>
+              </div>
+            ` : ''}
           </div>
 
           <!-- Shopee-Style Card Body -->
@@ -10303,6 +11366,7 @@ npm run dist</div>
       if (wrap) wrap.classList.toggle('open', isToBuyAddPanelOpen);
       if (label) label.textContent = isToBuyAddPanelOpen ? 'Close Form' : 'Add Item';
       if (isToBuyAddPanelOpen) {
+        renderDraftImagesStrip('tobuy');
         setTimeout(() => {
           const inp = document.getElementById('tobuy-input-title');
           if (inp) inp.focus();
@@ -12548,9 +13612,7 @@ npm run dist</div>
         goal.deadline = nextDeadline;
         goal.allocateWeekly = allocateWeekly;
         goal.note = item.note || goal.note || '';
-        if (item.imageUrl !== undefined) {
-          goal.imageUrl = sanitizePanelImageSrc(item.imageUrl);
-        }
+        copyNormalizedImagesToEntity(item, goal);
         goal.fromToBuyId = item.id;
         goal.researchTag = updatedResearch.tag || goal.researchTag || '';
         goal.researchReason = updatedResearch.reason || goal.researchReason || '';
@@ -12594,11 +13656,14 @@ npm run dist</div>
           paidWeekAmounts: {},
           allocateWeekly,
           note: item.note || '',
-          imageUrl: sanitizePanelImageSrc(item.imageUrl || ''),
+          images: [],
+          bannerImageIndex: 0,
+          imageUrl: '',
           fromToBuyId: item.id,
           createdAt: Date.now(),
           achievedAt: item.checked ? Date.now() : null
         };
+        copyNormalizedImagesToEntity(item, goal);
         appState.goals.unshift(goal);
       }
 
@@ -12774,8 +13839,16 @@ npm run dist</div>
     function openToBuyItemModal(itemId, startInEditMode = false) {
       const item = (appState.toBuyItems || []).find(t => t.id === itemId);
       if (!item) return;
+      const norm = syncEntityImagesState(item);
       openToBuyItemModalId = itemId;
       toBuyItemModalEditing = !!startInEditMode;
+      modalBannerAdjustMode = false;
+      modalShowUrlInput = false;
+      modalActiveImageIndex = norm.bannerImageIndex || 0;
+      if (toBuyItemModalEditing) {
+        editPanelImagesDraft = norm.images.map(img => ({ ...img }));
+        editPanelBannerIndexDraft = norm.bannerImageIndex || 0;
+      }
       renderToBuyItemModal();
       const modal = document.getElementById('tobuy-item-detail-modal');
       if (modal) modal.classList.remove('hidden');
@@ -12785,6 +13858,8 @@ npm run dist</div>
     function closeToBuyItemModal() {
       openToBuyItemModalId = null;
       toBuyItemModalEditing = false;
+      modalBannerAdjustMode = false;
+      modalShowUrlInput = false;
       closeToBuyMoveMenu();
       const modal = document.getElementById('tobuy-item-detail-modal');
       if (modal) modal.classList.add('hidden');
@@ -12792,6 +13867,15 @@ npm run dist</div>
 
     function setToBuyItemModalEdit(isEdit) {
       toBuyItemModalEditing = !!isEdit;
+      modalBannerAdjustMode = false;
+      if (toBuyItemModalEditing && openToBuyItemModalId) {
+        const item = (appState.toBuyItems || []).find(t => t.id === openToBuyItemModalId);
+        if (item) {
+          const norm = syncEntityImagesState(item);
+          editPanelImagesDraft = norm.images.map(img => ({ ...img }));
+          editPanelBannerIndexDraft = norm.bannerImageIndex || 0;
+        }
+      }
       renderToBuyItemModal();
       if (window.lucide) lucide.createIcons();
     }
@@ -12806,6 +13890,7 @@ npm run dist</div>
         return;
       }
 
+      const norm = syncEntityImagesState(item);
       const m = calculateToBuyMetrics(item);
       const loc = getToBuyLocationDisplay(item.categoryId, item.subcategoryId || '');
       if (modalCard) {
@@ -12819,9 +13904,8 @@ npm run dist</div>
 
       if (toBuyItemModalEditing) {
         const currentVaultVal = linkedGoal ? linkedGoal.category : (item.goalCategory || 'none');
-        const safeEditImg = sanitizePanelImageSrc(item.imageUrl);
         body.innerHTML = `
-          <div class="p-4 sm:p-5 space-y-4 min-w-0">
+          <div class="p-4 sm:p-5 space-y-4 min-w-0 overflow-y-auto flex-1">
             <div class="flex items-center justify-between gap-2 pb-3 border-b app-divider min-w-0">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${loc.hex}"></span>
@@ -12896,36 +13980,39 @@ npm run dist</div>
                 </div>
               </div>
 
-              <!-- Panel Image URL & File Upload -->
-              <div class="p-2.5 rounded-xl app-subcard space-y-2 min-w-0">
-                <label class="block text-[11px] font-semibold" style="color: var(--text-secondary)">Panel Image (URL or Upload)</label>
-                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
-                  <div id="tobuy-edit-image-preview-${item.id}"
-                    class="w-11 h-11 rounded-lg app-card flex items-center justify-center overflow-hidden shrink-0">
-                    ${safeEditImg
-                      ? `<img src="${escapeHtml(safeEditImg)}" alt="Preview" referrerpolicy="no-referrer"
-                          onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
-                          class="w-full h-full object-cover" />
-                         <i data-lucide="image-plus" class="w-4 h-4 text-blue-400 hidden"></i>`
-                      : `<i data-lucide="image-plus" class="w-4 h-4 text-blue-400"></i>`}
-                  </div>
-                  <input id="tobuy-edit-image-${item.id}" type="text" value="${escapeHtml(safeEditImg)}" placeholder="Paste image URL or upload..."
-                    oninput="updatePanelImagePreview('tobuy-edit-image-${item.id}', 'tobuy-edit-image-preview-${item.id}', 'image-plus', 'text-blue-400')"
-                    class="flex-1 min-w-[140px] px-3 py-1.5 rounded-lg app-input text-xs" />
+              <!-- Multi-Image Editor (Up to 5 Photos: Drop, Paste, Upload, or URL) -->
+              <div ondragover="handleDraftZoneDragOver(event, 'edit-tobuy')"
+                ondragleave="handleDraftZoneDragLeave(event)"
+                ondrop="handleDraftZoneDrop(event, 'edit-tobuy')"
+                class="p-2.5 rounded-xl app-subcard space-y-2 min-w-0 transition">
+                <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <span class="text-[11px] font-semibold" style="color: var(--text-secondary)">
+                    Panel Photos (<span id="modal-edit-images-count" class="mono-num">0</span>/5) &mdash; Drop, Paste, Upload, or URL
+                  </span>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <label class="px-2.5 py-1.5 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-xs font-semibold flex items-center gap-1 cursor-pointer transition">
-                      <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                      <span>Upload</span>
-                      <input type="file" accept="image/*" class="hidden"
-                        onchange="handleFormImageFileUpload(event, 'tobuy-edit-image-${item.id}', 'tobuy-edit-image-preview-${item.id}', 'image-plus', 'text-blue-400')" />
-                    </label>
-                    <button type="button" onclick="clearFormImageInput('tobuy-edit-image-${item.id}', 'tobuy-edit-image-preview-${item.id}', 'image-plus', 'text-blue-400')"
-                      title="Remove photo"
-                      class="p-1.5 rounded-lg app-card text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    <button type="button" onclick="pasteImageFromClipboardToTarget('edit-tobuy', 'edit')"
+                      class="px-2.5 py-1 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
+                      <i data-lucide="clipboard-paste" class="w-3 h-3"></i>
+                      <span>Paste</span>
                     </button>
+                    <label class="px-2.5 py-1 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition">
+                      <i data-lucide="upload" class="w-3 h-3"></i>
+                      <span>Upload</span>
+                      <input type="file" accept="image/*" multiple class="hidden"
+                        onchange="handleDraftImagesFileUpload(event, 'edit-tobuy')" />
+                    </label>
                   </div>
                 </div>
+                <div class="flex items-center gap-2 min-w-0">
+                  <input id="modal-edit-image-url-input" type="text" placeholder="Paste image URL & press Enter or click Add..."
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); addDraftImageFromUrl('edit-tobuy');}"
+                    class="flex-1 min-w-0 px-3 py-1.5 rounded-lg app-input text-xs" />
+                  <button type="button" onclick="addDraftImageFromUrl('edit-tobuy')"
+                    class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/35 text-blue-300 text-xs font-semibold cursor-pointer shrink-0">
+                    Add URL
+                  </button>
+                </div>
+                <div id="modal-edit-images-strip" class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar min-w-0"></div>
               </div>
 
               <div>
@@ -12943,6 +14030,7 @@ npm run dist</div>
             </div>
           </div>
         `;
+        renderDraftImagesStrip('edit-tobuy');
         return;
       }
 
@@ -12959,8 +14047,18 @@ npm run dist</div>
         }
       }
 
+      const leftGalleryHtml = buildPopupProductGalleryPaneHTML({
+        entity: item,
+        title: item.title,
+        panelHex: loc.hex,
+        fallbackIcon: item.checked ? 'check-circle-2' : 'shopping-bag',
+        targetType: 'tobuy',
+        targetId: item.id
+      });
+
       const upperBannerHtml = buildPopupBannerHTML({
-        imageUrl: item.imageUrl,
+        bannerImgObj: getBannerImageObj(item),
+        imageUrl: norm.imageUrl,
         title: item.title,
         panelHex: loc.hex,
         badgeLabel: loc.label,
@@ -12972,85 +14070,90 @@ npm run dist</div>
       });
 
       body.innerHTML = `
-        ${upperBannerHtml}
-        <div class="px-4 sm:px-5 pb-4 sm:pb-5 -mt-6 relative z-10 space-y-4 min-w-0">
-          <div class="flex items-start justify-between gap-3 pb-3 border-b app-divider min-w-0">
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex items-center gap-1.5 text-xs font-semibold min-w-0" style="color: var(--text-secondary)">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${loc.hex}"></span>
-                <span class="truncate">${escapeHtml(loc.catName)}${loc.subName ? ` &middot; ${escapeHtml(loc.subName)}` : ''}</span>
-                ${item.checked ? `<span class="text-emerald-400 font-bold shrink-0">&bull; Bought</span>` : ''}
+        <div class="flex flex-col md:flex-row flex-1 min-h-0">
+          ${leftGalleryHtml}
+          <div class="flex-1 min-w-0 md:overflow-y-auto flex flex-col">
+            ${upperBannerHtml}
+            <div class="px-4 sm:px-5 pb-4 sm:pb-5 -mt-6 relative z-10 space-y-4 min-w-0">
+              <div class="flex items-start justify-between gap-3 pb-3 border-b app-divider min-w-0">
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-center gap-1.5 text-xs font-semibold min-w-0" style="color: var(--text-secondary)">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${loc.hex}"></span>
+                    <span class="truncate">${escapeHtml(loc.catName)}${loc.subName ? ` &middot; ${escapeHtml(loc.subName)}` : ''}</span>
+                    ${item.checked ? `<span class="text-emerald-400 font-bold shrink-0">&bull; Bought</span>` : ''}
+                  </div>
+                  <h3 class="text-lg font-bold leading-snug break-anywhere ${item.checked ? 'line-through text-emerald-400' : ''}">${escapeHtml(item.title)}</h3>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="text-base sm:text-lg font-extrabold mono-num ${item.checked ? 'line-through text-emerald-400' : 'text-blue-400'}">${formatPHP(m.price)}</span>
+                </div>
               </div>
-              <h3 class="text-lg font-bold leading-snug break-anywhere ${item.checked ? 'line-through text-emerald-400' : ''}">${escapeHtml(item.title)}</h3>
-            </div>
-            <div class="text-right shrink-0">
-              <span class="text-base sm:text-lg font-extrabold mono-num ${item.checked ? 'line-through text-emerald-400' : 'text-blue-400'}">${formatPHP(m.price)}</span>
-            </div>
-          </div>
 
-          <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl app-subcard text-xs min-w-0">
-            <div class="min-w-0">
-              <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Wallet</div>
-              <div class="font-bold mt-0.5 truncate">${escapeHtml(item.bank || 'Maya')}</div>
-            </div>
-            <div class="min-w-0">
-              <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Schedule</div>
-              <div class="font-bold mt-0.5 truncate mono-num">${m.hasDeadline ? `${formatCompactRangeLabel(item.deadline, item.deadline)} (${formatPHP(m.weeklyAmount)}/wk)` : 'Own pace'}</div>
-            </div>
-            <div class="min-w-0">
-              <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Shop / Link</div>
-              <div class="mt-0.5 truncate">${shopDetailHtml}</div>
-            </div>
-            <div class="min-w-0">
-              <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Vault Status</div>
-              <div class="font-bold mt-0.5 truncate ${linkedGoal ? 'text-purple-400' : ''}" ${linkedGoal ? '' : 'style="color: var(--text-muted)"'}>
-                ${linkedGoal ? `${escapeHtml(linkedGoal.category)} (${gm ? gm.pct : 0}%)` : 'Not in Vault'}
+              <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl app-subcard text-xs min-w-0">
+                <div class="min-w-0">
+                  <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Wallet</div>
+                  <div class="font-bold mt-0.5 truncate">${escapeHtml(item.bank || 'Maya')}</div>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Schedule</div>
+                  <div class="font-bold mt-0.5 truncate mono-num">${m.hasDeadline ? `${formatCompactRangeLabel(item.deadline, item.deadline)} (${formatPHP(m.weeklyAmount)}/wk)` : 'Own pace'}</div>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Shop / Link</div>
+                  <div class="mt-0.5 truncate">${shopDetailHtml}</div>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Vault Status</div>
+                  <div class="font-bold mt-0.5 truncate ${linkedGoal ? 'text-purple-400' : ''}" ${linkedGoal ? '' : 'style="color: var(--text-muted)"'}>
+                    ${linkedGoal ? `${escapeHtml(linkedGoal.category)} (${gm ? gm.pct : 0}%)` : 'Not in Vault'}
+                  </div>
+                </div>
+                ${item.note ? `
+                  <div class="col-span-2 pt-2 border-t app-divider min-w-0">
+                    <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Note</div>
+                    <p class="mt-0.5 text-xs leading-relaxed break-anywhere" style="color: var(--text-secondary)">${escapeHtml(item.note)}</p>
+                  </div>
+                ` : ''}
+                ${item.ratingSummary ? `
+                  <div class="col-span-2 text-[11px]" style="color: var(--text-muted)">${escapeHtml(item.ratingSummary)}</div>
+                ` : ''}
               </div>
-            </div>
-            ${item.note ? `
-              <div class="col-span-2 pt-2 border-t app-divider min-w-0">
-                <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Note</div>
-                <p class="mt-0.5 text-xs leading-relaxed break-anywhere" style="color: var(--text-secondary)">${escapeHtml(item.note)}</p>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="toggleToBuyChecked('${item.id}')"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                      item.checked
+                        ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-400'
+                        : 'app-subcard hover:border-emerald-500/40 text-emerald-400'
+                    }">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                    <span>${item.checked ? 'Bought ✓' : 'Mark Bought'}</span>
+                  </button>
+                  <button type="button" onclick="toggleToBuyGoalVaultSync('${item.id}')"
+                    class="px-3 py-1.5 rounded-xl app-subcard hover:border-purple-500/40 text-purple-400 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+                    <i data-lucide="vault" class="w-3.5 h-3.5"></i>
+                    <span>${linkedGoal ? 'Unlink Vault' : 'Send to Vault'}</span>
+                  </button>
+                  <button type="button" onclick="openToBuyMoveMenu('item', '${item.id}', this, event)"
+                    class="px-3 py-1.5 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+                    <i data-lucide="folder-input" class="w-3.5 h-3.5"></i>
+                    <span>Move</span>
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-1.5 ml-auto">
+                  <button type="button" onclick="setToBuyItemModalEdit(true)"
+                    class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>Edit</span>
+                  </button>
+                  <button type="button" onclick="deleteToBuyItem('${item.id}')" title="Delete Item"
+                    class="p-2 rounded-xl app-subcard hover:border-rose-500/40 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
               </div>
-            ` : ''}
-            ${item.ratingSummary ? `
-              <div class="col-span-2 text-[11px]" style="color: var(--text-muted)">${escapeHtml(item.ratingSummary)}</div>
-            ` : ''}
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="toggleToBuyChecked('${item.id}')"
-                class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  item.checked
-                    ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-400'
-                    : 'app-subcard hover:border-emerald-500/40 text-emerald-400'
-                }">
-                <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                <span>${item.checked ? 'Bought ✓' : 'Mark Bought'}</span>
-              </button>
-              <button type="button" onclick="toggleToBuyGoalVaultSync('${item.id}')"
-                class="px-3 py-1.5 rounded-xl app-subcard hover:border-purple-500/40 text-purple-400 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
-                <i data-lucide="vault" class="w-3.5 h-3.5"></i>
-                <span>${linkedGoal ? 'Unlink Vault' : 'Send to Vault'}</span>
-              </button>
-              <button type="button" onclick="openToBuyMoveMenu('item', '${item.id}', this, event)"
-                class="px-3 py-1.5 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
-                <i data-lucide="folder-input" class="w-3.5 h-3.5"></i>
-                <span>Move</span>
-              </button>
-            </div>
-
-            <div class="flex items-center gap-1.5 ml-auto">
-              <button type="button" onclick="setToBuyItemModalEdit(true)"
-                class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                <span>Edit</span>
-              </button>
-              <button type="button" onclick="deleteToBuyItem('${item.id}')" title="Delete Item"
-                class="p-2 rounded-xl app-subcard hover:border-rose-500/40 text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
             </div>
           </div>
         </div>
@@ -13151,7 +14254,10 @@ npm run dist</div>
       const shopOrLink = (document.getElementById('tobuy-input-shop')?.value || '').trim();
       const deadline = document.getElementById('tobuy-input-deadline')?.value || '';
       const note = (document.getElementById('tobuy-input-note')?.value || '').trim();
-      const imageUrl = sanitizePanelImageSrc(document.getElementById('tobuy-input-image')?.value || '');
+      const pendingImgUrl = sanitizePanelImageSrc(document.getElementById('tobuy-input-image')?.value || '');
+      if (pendingImgUrl && draftToBuyImages.length < MAX_PANEL_IMAGES) {
+        addSrcListToDraft('tobuy', [pendingImgUrl]);
+      }
       const autoVaultEl = document.getElementById('tobuy-input-auto-vault');
       const autoVault = autoVaultEl ? !!autoVaultEl.checked : true;
       const vaultCatRaw = document.getElementById('tobuy-input-vault-cat')?.value || 'auto';
@@ -13178,7 +14284,9 @@ npm run dist</div>
         deadline,
         bank,
         note,
-        imageUrl,
+        images: draftToBuyImages.map(img => ({ ...img })),
+        bannerImageIndex: draftToBuyBannerIndex,
+        imageUrl: '',
         checked: false,
         syncedToFixed: false,
         syncedToGoal: autoVault,
@@ -13187,6 +14295,7 @@ npm run dist</div>
         fixedItemId: `tobuy_fix_${newId}`,
         createdAt: Date.now()
       };
+      syncEntityImagesState(newItem);
 
       if (!Array.isArray(appState.toBuyItems)) appState.toBuyItems = [];
       appState.toBuyItems.unshift(newItem);
@@ -13215,7 +14324,7 @@ npm run dist</div>
       document.getElementById('tobuy-input-shop').value = '';
       document.getElementById('tobuy-input-deadline').value = '';
       document.getElementById('tobuy-input-note').value = '';
-      clearFormImageInput('tobuy-input-image', 'tobuy-input-image-preview', 'image-plus', 'text-blue-400');
+      resetDraftImages('tobuy');
       if (autoVaultEl) autoVaultEl.checked = true;
       const vaultCatSel = document.getElementById('tobuy-input-vault-cat');
       if (vaultCatSel) vaultCatSel.value = 'auto';
@@ -13321,10 +14430,14 @@ npm run dist</div>
       item.deadline = deadlineVal;
       item.bank = bankVal;
       item.note = noteVal;
-      const editImgEl = document.getElementById(`tobuy-edit-image-${itemId}`);
-      if (editImgEl) {
-        item.imageUrl = sanitizePanelImageSrc(editImgEl.value);
+      const pendingUrl = sanitizePanelImageSrc(document.getElementById('modal-edit-image-url-input')?.value || '');
+      if (pendingUrl && editPanelImagesDraft.length < MAX_PANEL_IMAGES) {
+        addSrcListToDraft('edit-tobuy', [pendingUrl]);
       }
+      item.images = editPanelImagesDraft.map(img => ({ ...img }));
+      item.bannerImageIndex = editPanelBannerIndexDraft;
+      item.imageUrl = '';
+      syncEntityImagesState(item);
 
       if (targetCat && targetCat.collapsed) targetCat.collapsed = false;
       if (validSub && validSub.collapsed) validSub.collapsed = false;
@@ -14061,7 +15174,7 @@ npm run dist</div>
 
     function clearAllToBuyDragHighlights() {
       document.querySelectorAll('.tobuy-item-row, .tobuy-card').forEach(el => {
-        el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
+        el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right', 'panel-image-drop-active');
       });
       document.querySelectorAll('.tobuy-category-panel, .tobuy-legend-chip').forEach(el => {
         el.classList.remove('cat-dragging', 'cat-drag-over-top', 'cat-drag-over-bottom', 'cat-drag-over-left', 'cat-drag-over-right', 'cat-nest-target', 'task-drop-active');
@@ -14137,6 +15250,15 @@ npm run dist</div>
     }
 
     function handleToBuyDragOver(e, targetId) {
+      if (isExternalImageDragEvent(e)) {
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll('.tobuy-item-row, .tobuy-card').forEach(el => {
+          if (el !== e.currentTarget) el.classList.remove('panel-image-drop-active');
+        });
+        if (e.currentTarget) e.currentTarget.classList.add('panel-image-drop-active');
+        return;
+      }
       if (toBuyDragState.type !== 'task') return;
       e.preventDefault();
       e.stopPropagation();
@@ -14149,7 +15271,7 @@ npm run dist</div>
       const isHorizontalGrid = toBuyViewMode !== 'board';
 
       document.querySelectorAll('.tobuy-item-row, .tobuy-card').forEach(el => {
-        el.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
+        el.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right', 'panel-image-drop-active');
       });
 
       if (isHorizontalGrid) {
@@ -14173,16 +15295,31 @@ npm run dist</div>
     function handleToBuyDragLeave(e) {
       const card = e.currentTarget;
       if (card && !card.contains(e.relatedTarget)) {
-        card.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
+        card.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right', 'panel-image-drop-active');
       }
     }
 
-    function handleToBuyDrop(e, targetId) {
+    async function handleToBuyDrop(e, targetId) {
+      const card = e.currentTarget;
+      if (card) card.classList.remove('panel-image-drop-active');
+
+      const rawTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+      const isInternalTaskDrag = toBuyDragState.type === 'task' || rawTransfer.startsWith('tasks:') || rawTransfer.startsWith('task:');
+      if (!isInternalTaskDrag && !toBuyDragState.type) {
+        e.preventDefault();
+        e.stopPropagation();
+        clearAllToBuyDragHighlights();
+        const imgs = await extractImagesFromDataTransfer(e.dataTransfer);
+        if (imgs.length > 0) {
+          addImagesToPanel('tobuy', targetId, imgs);
+        }
+        return;
+      }
+
       if (toBuyDragState.type !== 'task') return;
       e.preventDefault();
       e.stopPropagation();
 
-      const card = e.currentTarget;
       const isHorizontalGrid = toBuyViewMode !== 'board';
       let insertAfter = false;
       if (card) {
@@ -14192,7 +15329,6 @@ npm run dist</div>
           : e.clientY >= (rect.top + rect.height / 2);
       }
 
-      const rawTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
       let ids = toBuyDragState.ids;
       if (!ids || ids.length === 0) {
         if (rawTransfer.startsWith('tasks:')) {
@@ -15129,7 +16265,7 @@ npm run dist</div>
           : shopRaw;
       }
 
-      const cardClasses = `tobuy-item-row tobuy-card tobuy-shopee-card group app-card rounded-2xl overflow-hidden flex flex-col min-w-0 ${item.checked ? 'opacity-65' : ''}`;
+      const cardClasses = `tobuy-item-row tobuy-card tobuy-shopee-card relative group app-card rounded-2xl overflow-hidden flex flex-col min-w-0 ${item.checked ? 'opacity-65' : ''}`;
 
       const selectedShadow = isSelected
         ? `box-shadow: 0 0 0 3px ${hexToRgba(borderHex, 0.45)}, 0 10px 22px -6px ${hexToRgba(borderHex, 0.35)};`
@@ -15138,7 +16274,11 @@ npm run dist</div>
       const tintStyle = `background: linear-gradient(135deg, ${hexToRgba(borderHex, isSelected ? 0.24 : 0.16)} 0%, ${hexToRgba(borderHex, 0.04)} 100%);`;
       const iconBgStyle = `background: ${hexToRgba(borderHex, 0.18)}; color: ${borderHex};`;
 
-      const safeImg = sanitizePanelImageSrc(item.imageUrl);
+      const norm = syncEntityImagesState(item);
+      const bannerObj = getBannerImageObj(item);
+      const safeImg = bannerObj ? bannerObj.url : '';
+      const imgCount = norm.images.length;
+      const cropStyle = bannerObj ? getBannerCropImgStyle(bannerObj) : '';
 
       if (isBoard) {
         return `
@@ -15146,6 +16286,8 @@ npm run dist</div>
             data-tobuy-item-cat="${escapeHtml(loc.catId)}"
             data-tobuy-item-sub="${escapeHtml(loc.subId)}"
             draggable="true"
+            onmouseenter="setHoveredPanelTarget('tobuy', '${item.id}')"
+            onmouseleave="clearHoveredPanelTarget('tobuy', '${item.id}')"
             ondragstart="handleToBuyDragStart(event, '${item.id}')"
             ondragend="handleToBuyDragEnd(event)"
             style="${cardStyle}"
@@ -15153,7 +16295,7 @@ npm run dist</div>
             ondragover="handleToBuyDragOver(event, '${item.id}')"
             ondragleave="handleToBuyDragLeave(event)"
             ondrop="handleToBuyDrop(event, '${item.id}')"
-            title="Drag anywhere on panel to reorder or move • Click for full details"
+            title="Drag anywhere on panel to reorder or move • Drop or Ctrl+V to add photos • Click for details"
             class="${cardClasses} p-2.5 gap-1.5">
             <div class="flex items-center gap-2 min-w-0">
               <div
@@ -15169,9 +16311,12 @@ npm run dist</div>
                 onchange="toggleToBuyChecked('${item.id}')"
                 class="aesthetic-checkbox shrink-0" />
               ${safeImg ? `
-                <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer"
-                  onerror="this.style.display='none'"
-                  class="w-9 h-9 rounded-lg object-cover border app-divider shrink-0" />
+                <div class="w-9 h-9 rounded-lg overflow-hidden border app-divider shrink-0">
+                  <img data-panel-banner-img src="${escapeHtml(safeImg)}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer"
+                    style="${cropStyle}"
+                    onerror="this.parentElement.style.display='none'"
+                    class="w-full h-full object-cover" />
+                </div>
               ` : ''}
               <h4 class="text-xs sm:text-sm font-semibold leading-snug line-clamp-2 break-anywhere min-w-0 flex-1 ${item.checked ? 'line-through text-emerald-400' : ''}">
                 ${buyRank && !item.checked ? `<span class="mono-num text-[11px] font-bold opacity-60 mr-1">#${buyRank}</span>` : ''}${escapeHtml(item.title)}
@@ -15201,6 +16346,8 @@ npm run dist</div>
           data-tobuy-item-cat="${escapeHtml(loc.catId)}"
           data-tobuy-item-sub="${escapeHtml(loc.subId)}"
           draggable="true"
+          onmouseenter="setHoveredPanelTarget('tobuy', '${item.id}')"
+          onmouseleave="clearHoveredPanelTarget('tobuy', '${item.id}')"
           ondragstart="handleToBuyDragStart(event, '${item.id}')"
           ondragend="handleToBuyDragEnd(event)"
           style="${cardStyle}"
@@ -15208,16 +16355,19 @@ npm run dist</div>
           ondragover="handleToBuyDragOver(event, '${item.id}')"
           ondragleave="handleToBuyDragLeave(event)"
           ondrop="handleToBuyDrop(event, '${item.id}')"
-          title="Drag panel to arrange buy-next order • Click to open details • Click grip to multi-select"
+          title="Drag panel to arrange buy-next order • Drop or Ctrl+V to add photos • Click for details"
           class="${cardClasses}">
 
           <!-- Shopee-Style Upper Image Banner -->
           <div data-tobuy-card-tint style="${tintStyle}"
             class="${isCompact ? 'h-20' : 'h-28 sm:h-32'} relative overflow-hidden border-b app-divider shrink-0">
             ${safeImg ? `
-              <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer"
-                onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
-                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+              <div class="w-full h-full transition-transform duration-300 group-hover:scale-105">
+                <img data-panel-banner-img src="${escapeHtml(safeImg)}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer"
+                  style="${cropStyle}"
+                  onerror="this.parentElement.style.display='none'; if(this.parentElement.nextElementSibling) this.parentElement.nextElementSibling.classList.remove('hidden');"
+                  class="w-full h-full object-cover" />
+              </div>
             ` : ''}
             <div class="${safeImg ? 'hidden ' : ''}w-full h-full flex items-center justify-center">
               <div style="${iconBgStyle}"
@@ -15247,6 +16397,13 @@ npm run dist</div>
             </div>
 
             ${topRightMeta ? `<div class="absolute top-2 right-2 pointer-events-none z-10">${topRightMeta}</div>` : ''}
+
+            ${imgCount > 1 ? `
+              <div class="absolute bottom-2 right-2 pointer-events-none z-10 px-1.5 py-0.5 rounded-md bg-black/55 backdrop-blur-xs text-white text-[10px] font-bold mono-num flex items-center gap-1">
+                <i data-lucide="images" class="w-2.5 h-2.5"></i>
+                <span>${imgCount}</span>
+              </div>
+            ` : ''}
           </div>
 
           <!-- Shopee-Style Body: Category Label, Product Name, Price Baseline -->
@@ -15920,6 +17077,89 @@ npm run dist</div>
         const missionModal = document.getElementById('mission-completed-modal');
         if (missionModal && !missionModal.classList.contains('hidden')) {
           closeMissionModal(false);
+        }
+      }
+    });
+
+    document.addEventListener('paste', async (e) => {
+      const cd = e.clipboardData;
+      if (!cd) return;
+
+      const activeEl = document.activeElement;
+      const isTextInputFocused = !!(activeEl && (
+        activeEl.tagName === 'TEXTAREA' ||
+        activeEl.tagName === 'SELECT' ||
+        activeEl.isContentEditable ||
+        (activeEl.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'file', 'range', 'color'].includes(activeEl.type))
+      ));
+      const imageUrlFieldIds = new Set([
+        'goal-input-image',
+        'tobuy-input-image',
+        'modal-edit-image-url-input',
+        'modal-gallery-url-input'
+      ]);
+      const isImageUrlInputFocused = !!(activeEl && activeEl.id && imageUrlFieldIds.has(activeEl.id));
+
+      const imageFiles = [];
+      if (cd.items && cd.items.length > 0) {
+        Array.from(cd.items).forEach(item => {
+          if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
+            const f = item.getAsFile();
+            if (f) imageFiles.push(f);
+          }
+        });
+      }
+
+      if (imageFiles.length === 0 && isTextInputFocused && !isImageUrlInputFocused) {
+        return;
+      }
+
+      const extracted = [];
+      for (const file of imageFiles.slice(0, MAX_PANEL_IMAGES)) {
+        const compressed = await compressPanelImageFile(file);
+        if (compressed) extracted.push(compressed);
+      }
+
+      if (extracted.length === 0) {
+        let plainText = '';
+        let htmlText = '';
+        try { plainText = cd.getData('text/plain') || ''; } catch (_err) {}
+        try { htmlText = cd.getData('text/html') || ''; } catch (_err) {}
+        extractImageUrlsFromTransferStrings('', htmlText, plainText).forEach(u => {
+          if (!extracted.includes(u)) extracted.push(u);
+        });
+      }
+
+      if (extracted.length === 0) return;
+
+      let routed = false;
+      if (openToBuyItemModalId && !toBuyItemModalEditing) {
+        addImagesToPanel('tobuy', openToBuyItemModalId, extracted);
+        routed = true;
+      } else if (openGoalModalId && !goalModalEditing) {
+        addImagesToPanel('goal', openGoalModalId, extracted);
+        routed = true;
+      } else if (openToBuyItemModalId && toBuyItemModalEditing) {
+        addSrcListToDraft('edit-tobuy', extracted);
+        routed = true;
+      } else if (openGoalModalId && goalModalEditing) {
+        addSrcListToDraft('edit-goal', extracted);
+        routed = true;
+      } else if (hoveredPanelTarget && (!isTextInputFocused || isImageUrlInputFocused)) {
+        addImagesToPanel(hoveredPanelTarget.targetType, hoveredPanelTarget.targetId, extracted);
+        routed = true;
+      } else if (isToBuyAddPanelOpen && currentPage === 'to-buy') {
+        addSrcListToDraft('tobuy', extracted);
+        routed = true;
+      } else if (isGoalAddPanelOpen && currentPage === 'goals') {
+        addSrcListToDraft('goal', extracted);
+        routed = true;
+      }
+
+      if (routed) {
+        e.preventDefault();
+        if (isImageUrlInputFocused && activeEl) {
+          activeEl.value = '';
         }
       }
     });
