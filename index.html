@@ -3974,15 +3974,15 @@ npm run dist</div>
             let compressedDataUrl = '';
             try {
               const compCanvas = document.createElement('canvas');
-              const maxThumb = 420;
+              const maxThumb = 280;
               const tScale = Math.min(1, maxThumb / Math.max(img.width, img.height));
-              compCanvas.width = Math.round(img.width * tScale);
-              compCanvas.height = Math.round(img.height * tScale);
+              compCanvas.width = Math.max(1, Math.round(img.width * tScale));
+              compCanvas.height = Math.max(1, Math.round(img.height * tScale));
               const cctx = compCanvas.getContext('2d');
               cctx.fillStyle = '#ffffff';
               cctx.fillRect(0, 0, compCanvas.width, compCanvas.height);
               cctx.drawImage(img, 0, 0, compCanvas.width, compCanvas.height);
-              compressedDataUrl = compCanvas.toDataURL('image/jpeg', 0.78);
+              compressedDataUrl = compCanvas.toDataURL('image/jpeg', 0.58);
             } catch (err) {
               compressedDataUrl = '';
             }
@@ -4112,6 +4112,55 @@ npm run dist</div>
       return `object-position: ${x}% ${y}%; transform: scale(${z}); transform-origin: ${x}% ${y}%;`;
     }
 
+    function encodeCanvasCompactImage(img, maxEdge = 280, quality = 0.58) {
+      try {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, maxEdge / Math.max(1, img.width, img.height));
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        let out = '';
+        try {
+          out = canvas.toDataURL('image/webp', quality);
+        } catch (_webpErr) {
+          out = '';
+        }
+        if (!out || !out.startsWith('data:image/webp')) {
+          const jpgCanvas = document.createElement('canvas');
+          jpgCanvas.width = canvas.width;
+          jpgCanvas.height = canvas.height;
+          const jctx = jpgCanvas.getContext('2d');
+          jctx.fillStyle = '#ffffff';
+          jctx.fillRect(0, 0, jpgCanvas.width, jpgCanvas.height);
+          jctx.drawImage(img, 0, 0, jpgCanvas.width, jpgCanvas.height);
+          out = jpgCanvas.toDataURL('image/jpeg', Math.min(0.75, quality + 0.04));
+        }
+        return sanitizePanelImageSrc(out);
+      } catch (_err) {
+        return '';
+      }
+    }
+
+    async function recompressDataImageUrl(dataUrl, maxEdge = 260, quality = 0.56) {
+      const clean = sanitizePanelImageSrc(dataUrl);
+      if (!clean || !clean.startsWith('data:image/')) return clean;
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = function () {
+          const reencoded = encodeCanvasCompactImage(img, maxEdge, quality);
+          if (reencoded && reencoded.length < clean.length) {
+            resolve(reencoded);
+          } else {
+            resolve(clean);
+          }
+        };
+        img.onerror = function () { resolve(clean); };
+        img.src = clean;
+      });
+    }
+
     async function compressPanelImageFile(file) {
       if (!file || !(file instanceof Blob)) return '';
       return new Promise((resolve) => {
@@ -4119,35 +4168,12 @@ npm run dist</div>
         reader.onload = function (ev) {
           const img = new Image();
           img.onload = function () {
-            try {
-              const canvas = document.createElement('canvas');
-              const maxEdge = 400;
-              const scale = Math.min(1, maxEdge / Math.max(1, img.width, img.height));
-              canvas.width = Math.max(1, Math.round(img.width * scale));
-              canvas.height = Math.max(1, Math.round(img.height * scale));
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-              let out = '';
-              try {
-                out = canvas.toDataURL('image/webp', 0.68);
-              } catch (_webpErr) {
-                out = '';
-              }
-              if (!out || !out.startsWith('data:image/webp')) {
-                const jpgCanvas = document.createElement('canvas');
-                jpgCanvas.width = canvas.width;
-                jpgCanvas.height = canvas.height;
-                const jctx = jpgCanvas.getContext('2d');
-                jctx.fillStyle = '#ffffff';
-                jctx.fillRect(0, 0, jpgCanvas.width, jpgCanvas.height);
-                jctx.drawImage(img, 0, 0, jpgCanvas.width, jpgCanvas.height);
-                out = jpgCanvas.toDataURL('image/jpeg', 0.7);
-              }
-              resolve(sanitizePanelImageSrc(out));
-            } catch (_err) {
-              resolve('');
+            let out = encodeCanvasCompactImage(img, 280, 0.58);
+            if (out && out.length > 22000) {
+              const smaller = encodeCanvasCompactImage(img, 210, 0.46);
+              if (smaller && smaller.length < out.length) out = smaller;
             }
+            resolve(out);
           };
           img.onerror = function () { resolve(''); };
           img.src = ev.target.result;
@@ -5705,8 +5731,12 @@ npm run dist</div>
 
     function formatFirebaseDiagnosticToast(err) {
       const code = (err && err.code) ? String(err.code) : lastFirebaseErrorCode;
-      if (code === 'permission-denied' || String(err?.message || '').includes('permission')) {
+      const msg = String(err?.message || '');
+      if (code === 'permission-denied' || msg.includes('permission')) {
         return 'Firestore permission denied in vonallocate3 — paste & Publish firestore.rules in Firebase Console.';
+      }
+      if (code === 'document-too-large' || msg.includes('exceeds the maximum allowed size')) {
+        return 'Cloud document was over 1 MB — photos compacted & synced locally.';
       }
       if (code === 'bridge-unavailable') {
         return 'Could not load Firebase SDK — check network or build output.';
@@ -6498,6 +6528,8 @@ npm run dist</div>
         if (g && g.id) goalById.set(g.id, g);
         if (g && g.fromToBuyId) goalByToBuyId.set(g.fromToBuyId, g);
       });
+      const toBuyByGoalId = new Map();
+      const toBuyById = new Map();
       merged.toBuyItems = merged.toBuyItems.map(item => {
         const resolvedCatId = (item.categoryId && catSubMap.has(item.categoryId)) ? item.categoryId : fallbackCatId;
         const validSubIds = catSubMap.get(resolvedCatId);
@@ -6517,7 +6549,19 @@ npm run dist</div>
         } else {
           syncEntityImagesState(nextItem);
         }
+        toBuyById.set(nextItem.id, nextItem);
+        if (nextItem.linkedGoalId) toBuyByGoalId.set(nextItem.linkedGoalId, nextItem);
         return nextItem;
+      });
+      merged.goals.forEach(g => {
+        const linkedTb = (g.fromToBuyId && toBuyById.get(g.fromToBuyId)) || toBuyByGoalId.get(g.id) || null;
+        if (linkedTb) {
+          const gNorm = normalizePanelImages(g);
+          const tbNorm = normalizePanelImages(linkedTb);
+          if (gNorm.images.length === 0 && tbNorm.images.length > 0) {
+            copyNormalizedImagesToEntity(linkedTb, g);
+          }
+        }
       });
       if (!Array.isArray(merged.savedAllocations)) merged.savedAllocations = [];
       merged.savedAllocations = merged.savedAllocations.map(s => ({
@@ -6590,6 +6634,10 @@ npm run dist</div>
         .slice(0, maxLen);
     }
 
+    const FIRESTORE_SAFE_JSON_BYTES = 820000;
+    let activeCloudPushPromise = null;
+    let pendingCloudPushWorkspaceId = null;
+
     function buildSanitizedBudgetMap(state) {
       const clean = JSON.parse(JSON.stringify(state || createDefaultAppState()));
       delete clean._needsSchemaPersist;
@@ -6615,10 +6663,199 @@ npm run dist</div>
         clean.activeIncomePresets = { allowance: false, kuya: true, sprout: true };
       }
 
+      // Deduplicate images in serialized payload (restored transparently in normalizeAppState)
+      const tbById = new Map();
+      const tbByGoalId = new Map();
+      clean.toBuyItems.forEach(item => {
+        if (!item || !item.id) return;
+        syncEntityImagesState(item);
+        tbById.set(item.id, item);
+        if (item.linkedGoalId) tbByGoalId.set(item.linkedGoalId, item);
+        if (Array.isArray(item.images) && item.images.length > 0) {
+          delete item.imageUrl;
+        }
+      });
+      clean.goals.forEach(g => {
+        if (!g) return;
+        syncEntityImagesState(g);
+        const linkedTb = (g.fromToBuyId && tbById.get(g.fromToBuyId)) || tbByGoalId.get(g.id) || null;
+        if (linkedTb) {
+          const gImgs = Array.isArray(g.images) ? g.images : [];
+          const tbImgs = Array.isArray(linkedTb.images) ? linkedTb.images : [];
+          if (gImgs.length > 0 && tbImgs.length === 0) {
+            copyNormalizedImagesToEntity(g, linkedTb);
+            delete linkedTb.imageUrl;
+          }
+          if (Array.isArray(linkedTb.images) && linkedTb.images.length > 0) {
+            g.images = [];
+            delete g.imageUrl;
+            return;
+          }
+        }
+        if (Array.isArray(g.images) && g.images.length > 0) {
+          delete g.imageUrl;
+        }
+      });
+
       return clean;
     }
 
-    async function pushAppStateToFirebase(workspaceId) {
+    function measureWorkspaceDocJsonBytes(workspaceId, displayName, rev, budgetMap) {
+      const envelope = {
+        workspaceId: String(workspaceId || 'von'),
+        displayName: String(displayName || 'Vhon'),
+        syncRevision: Math.max(1, Number(rev) || 1),
+        updatedByDevice: String(DEVICE_CLIENT_ID || ''),
+        budgetState: budgetMap
+      };
+      const jsonStr = JSON.stringify(envelope);
+      if (typeof TextEncoder !== 'undefined') {
+        return new TextEncoder().encode(jsonStr).length;
+      }
+      return jsonStr.length * 2;
+    }
+
+    async function recompressEntityImagesPass(entity, maxEdge, quality) {
+      if (!entity) return false;
+      let changed = false;
+      syncEntityImagesState(entity);
+      for (const imgObj of (entity.images || [])) {
+        if (imgObj && typeof imgObj.url === 'string' && imgObj.url.startsWith('data:image/')) {
+          const nextUrl = await recompressDataImageUrl(imgObj.url, maxEdge, quality);
+          if (nextUrl && nextUrl.length < imgObj.url.length) {
+            imgObj.url = nextUrl;
+            changed = true;
+          }
+        }
+      }
+      if (changed) syncEntityImagesState(entity);
+      return changed;
+    }
+
+    async function compactAppStateImagesForCloud(workspaceId, displayName, rev, targetBytes = FIRESTORE_SAFE_JSON_BYTES) {
+      let currentMap = buildSanitizedBudgetMap(appState);
+      let currentBytes = measureWorkspaceDocJsonBytes(workspaceId, displayName, rev, currentMap);
+      if (currentBytes <= targetBytes) {
+        return { compacted: false, trimmedPhotos: false, budgetMap: currentMap, bytes: currentBytes };
+      }
+
+      let anyCompacted = false;
+      let trimmedExtraPhotos = false;
+
+      const recompressAllPass = async (maxEdge, quality, stripDecodedQrImg = false, qrEdge = 220, qrQuality = 0.48) => {
+        for (const item of (appState.toBuyItems || [])) {
+          if (await recompressEntityImagesPass(item, maxEdge, quality)) anyCompacted = true;
+        }
+        for (const g of (appState.goals || [])) {
+          if (await recompressEntityImagesPass(g, maxEdge, quality)) anyCompacted = true;
+        }
+        // Keep linked copies aligned
+        for (const item of (appState.toBuyItems || [])) {
+          const linkedGoal = findLinkedGoalForToBuyItem(item);
+          if (linkedGoal) copyNormalizedImagesToEntity(item, linkedGoal);
+        }
+        const qrProfiles = appState.bankQrProfiles || {};
+        for (const key of Object.keys(qrProfiles)) {
+          const p = qrProfiles[key];
+          if (!p) continue;
+          if (stripDecodedQrImg && p.rawPayload && parseEmvTlv(p.rawPayload) && p.qrImageDataUrl) {
+            p.qrImageDataUrl = '';
+            anyCompacted = true;
+          } else if (p.qrImageDataUrl && p.qrImageDataUrl.startsWith('data:image/')) {
+            const smallerQr = await recompressDataImageUrl(p.qrImageDataUrl, qrEdge, qrQuality);
+            if (smallerQr && smallerQr.length < p.qrImageDataUrl.length) {
+              p.qrImageDataUrl = smallerQr;
+              anyCompacted = true;
+            }
+          }
+        }
+      };
+
+      // Pass 1: crisp 240px WebP thumbnails
+      await recompressAllPass(240, 0.54, false, 240, 0.52);
+      currentMap = buildSanitizedBudgetMap(appState);
+      currentBytes = measureWorkspaceDocJsonBytes(workspaceId, displayName, rev, currentMap);
+
+      // Pass 2: 180px WebP + drop redundant screenshot on decoded EMVCo QRPh entries
+      if (currentBytes > targetBytes) {
+        await recompressAllPass(180, 0.45, true, 180, 0.44);
+        currentMap = buildSanitizedBudgetMap(appState);
+        currentBytes = measureWorkspaceDocJsonBytes(workspaceId, displayName, rev, currentMap);
+      }
+
+      // Pass 3: 132px compact thumbnails
+      if (currentBytes > targetBytes) {
+        await recompressAllPass(132, 0.36, true, 140, 0.36);
+        currentMap = buildSanitizedBudgetMap(appState);
+        currentBytes = measureWorkspaceDocJsonBytes(workspaceId, displayName, rev, currentMap);
+      }
+
+      // Pass 4 (extreme safeguard): keep each item's active banner image and trim extra inline base64 photos until under cap
+      if (currentBytes > targetBytes) {
+        if (Array.isArray(appState.activityLog) && appState.activityLog.length > 15) {
+          appState.activityLog = appState.activityLog.slice(0, 15);
+          anyCompacted = true;
+        }
+        const trimNonBannerImages = (list) => {
+          for (const entity of (list || [])) {
+            if (!entity || !Array.isArray(entity.images) || entity.images.length <= 1) continue;
+            const norm = syncEntityImagesState(entity);
+            const bannerImg = norm.images[norm.bannerImageIndex] || norm.images[0];
+            const kept = entity.images.filter((img, idx) =>
+              idx === norm.bannerImageIndex || !(img && img.url && img.url.startsWith('data:image/'))
+            );
+            if (kept.length < entity.images.length) {
+              entity.images = kept.length > 0 ? kept : (bannerImg ? [bannerImg] : []);
+              const newBannerIdx = bannerImg ? entity.images.findIndex(i => i && i.id === bannerImg.id) : 0;
+              entity.bannerImageIndex = newBannerIdx >= 0 ? newBannerIdx : 0;
+              syncEntityImagesState(entity);
+              anyCompacted = true;
+              trimmedExtraPhotos = true;
+            }
+          }
+        };
+        trimNonBannerImages(appState.toBuyItems);
+        trimNonBannerImages(appState.goals);
+        currentMap = buildSanitizedBudgetMap(appState);
+        currentBytes = measureWorkspaceDocJsonBytes(workspaceId, displayName, rev, currentMap);
+
+        if (currentBytes > targetBytes) {
+          await recompressAllPass(96, 0.3, true, 120, 0.3);
+          currentMap = buildSanitizedBudgetMap(appState);
+          currentBytes = measureWorkspaceDocJsonBytes(workspaceId, displayName, rev, currentMap);
+        }
+      }
+
+      if (anyCompacted) {
+        saveLocalShadowCache(true);
+      }
+      return { compacted: anyCompacted, trimmedPhotos: trimmedExtraPhotos, budgetMap: currentMap, bytes: currentBytes };
+    }
+
+    async function writeWorkspaceDocToFirestore(bridge, workspaceRef, cleanId, safeDisplayName, rev, safeBudgetMap) {
+      if (hasRemoteWorkspaceDoc) {
+        await bridge.updateDoc(workspaceRef, {
+          displayName: safeDisplayName,
+          syncRevision: rev,
+          updatedByDevice: DEVICE_CLIENT_ID,
+          updatedAt: bridge.serverTimestamp(),
+          budgetState: safeBudgetMap
+        });
+      } else {
+        await bridge.setDoc(workspaceRef, {
+          workspaceId: cleanId,
+          displayName: safeDisplayName,
+          syncRevision: rev,
+          updatedByDevice: DEVICE_CLIENT_ID,
+          createdAt: bridge.serverTimestamp(),
+          updatedAt: bridge.serverTimestamp(),
+          budgetState: safeBudgetMap
+        });
+        hasRemoteWorkspaceDoc = true;
+      }
+    }
+
+    async function executePushAppStateToFirebase(workspaceId) {
       const bridge = window.__firebaseBridge;
       const cleanId = sanitizeWorkspaceId(workspaceId);
       if (!cleanId || !firestoreDB || !bridge) {
@@ -6631,50 +6868,27 @@ npm run dist</div>
       const rev = Math.max(1, Number(appState.syncRevision) || 1);
       appState.syncRevision = rev;
       const safeDisplayName = (currentDisplayName || cleanId || 'Vhon').trim().slice(0, 80) || 'Vhon';
-      const safeBudgetMap = buildSanitizedBudgetMap(appState);
+
+      const prep = await compactAppStateImagesForCloud(cleanId, safeDisplayName, rev, FIRESTORE_SAFE_JSON_BYTES);
+      let safeBudgetMap = prep.budgetMap;
 
       try {
         updateFirebaseStatusUI('syncing', 'Syncing...');
-
-        if (hasRemoteWorkspaceDoc) {
-          await bridge.updateDoc(workspaceRef, {
-            displayName: safeDisplayName,
-            syncRevision: rev,
-            updatedByDevice: DEVICE_CLIENT_ID,
-            updatedAt: bridge.serverTimestamp(),
-            budgetState: safeBudgetMap
-          });
-        } else {
-          await bridge.setDoc(workspaceRef, {
-            workspaceId: cleanId,
-            displayName: safeDisplayName,
-            syncRevision: rev,
-            updatedByDevice: DEVICE_CLIENT_ID,
-            createdAt: bridge.serverTimestamp(),
-            updatedAt: bridge.serverTimestamp(),
-            budgetState: safeBudgetMap
-          });
-          hasRemoteWorkspaceDoc = true;
-        }
+        await writeWorkspaceDocToFirestore(bridge, workspaceRef, cleanId, safeDisplayName, rev, safeBudgetMap);
 
         hasPendingCloudPush = false;
         saveLocalShadowCache(false);
         lastFirebaseErrorCode = '';
         updateFirebaseStatusUI('live', 'Firebase Live');
+        if (prep.trimmedPhotos) {
+          showToast('Cloud size limit reached: kept item banner photos and trimmed extra photos to fit 1 MB.');
+        }
         return true;
       } catch (err) {
         if (hasRemoteWorkspaceDoc && err && err.code === 'not-found') {
           try {
-            await bridge.setDoc(workspaceRef, {
-              workspaceId: cleanId,
-              displayName: safeDisplayName,
-              syncRevision: rev,
-              updatedByDevice: DEVICE_CLIENT_ID,
-              createdAt: bridge.serverTimestamp(),
-              updatedAt: bridge.serverTimestamp(),
-              budgetState: safeBudgetMap
-            });
-            hasRemoteWorkspaceDoc = true;
+            hasRemoteWorkspaceDoc = false;
+            await writeWorkspaceDocToFirestore(bridge, workspaceRef, cleanId, safeDisplayName, rev, safeBudgetMap);
             hasPendingCloudPush = false;
             saveLocalShadowCache(false);
             lastFirebaseErrorCode = '';
@@ -6685,11 +6899,51 @@ npm run dist</div>
           }
         }
 
+        // If protobuf size still tripped Firestore's 1 MiB guard, compact once more strictly and retry
+        if (err && String(err.message || '').includes('exceeds the maximum allowed size')) {
+          try {
+            const strictPrep = await compactAppStateImagesForCloud(cleanId, safeDisplayName, rev, 650000);
+            safeBudgetMap = strictPrep.budgetMap;
+            await writeWorkspaceDocToFirestore(bridge, workspaceRef, cleanId, safeDisplayName, rev, safeBudgetMap);
+            hasPendingCloudPush = false;
+            saveLocalShadowCache(false);
+            lastFirebaseErrorCode = '';
+            updateFirebaseStatusUI('live', 'Firebase Live');
+            return true;
+          } catch (retryErr) {
+            err = retryErr;
+            lastFirebaseErrorCode = 'document-too-large';
+          }
+        }
+
         const op = hasRemoteWorkspaceDoc ? bridge.OperationType.UPDATE : bridge.OperationType.CREATE;
-        lastFirebaseErrorCode = err && err.code ? String(err.code) : 'push-error';
+        if (lastFirebaseErrorCode !== 'document-too-large') {
+          lastFirebaseErrorCode = err && err.code ? String(err.code) : 'push-error';
+        }
         invokeFirestoreErrorHandler(bridge, err, op, docPath);
         updateFirebaseStatusUI('local', err?.code === 'permission-denied' ? 'Rules Blocked' : 'Local Mode');
         return false;
+      }
+    }
+
+    async function pushAppStateToFirebase(workspaceId) {
+      if (activeCloudPushPromise) {
+        pendingCloudPushWorkspaceId = workspaceId;
+        return await activeCloudPushPromise;
+      }
+      activeCloudPushPromise = (async () => {
+        let ok = await executePushAppStateToFirebase(workspaceId);
+        while (pendingCloudPushWorkspaceId) {
+          const nextId = pendingCloudPushWorkspaceId;
+          pendingCloudPushWorkspaceId = null;
+          ok = await executePushAppStateToFirebase(nextId);
+        }
+        return ok;
+      })();
+      try {
+        return await activeCloudPushPromise;
+      } finally {
+        activeCloudPushPromise = null;
       }
     }
 
