@@ -354,15 +354,22 @@
     .tobuy-item-row.dragging,
     .tobuy-card.dragging {
       opacity: 0.45;
+      transform: scale(0.98);
       background-color: rgba(59, 130, 246, 0.08);
     }
     .tobuy-item-row.drag-over-top,
     .tobuy-card.drag-over-top {
-      box-shadow: inset 0 2.5px 0 0 #3b82f6;
+      box-shadow: 0 -4px 0 0 #3b82f6, 0 -6px 18px -4px rgba(59, 130, 246, 0.35);
     }
     .tobuy-item-row.drag-over-bottom,
     .tobuy-card.drag-over-bottom {
-      box-shadow: inset 0 -2.5px 0 0 #3b82f6;
+      box-shadow: 0 4px 0 0 #3b82f6, 0 6px 18px -4px rgba(59, 130, 246, 0.35);
+    }
+    .tobuy-card.drag-over-left {
+      box-shadow: -4px 0 0 0 #3b82f6, -6px 0 18px -4px rgba(59, 130, 246, 0.35);
+    }
+    .tobuy-card.drag-over-right {
+      box-shadow: 4px 0 0 0 #3b82f6, 6px 0 18px -4px rgba(59, 130, 246, 0.35);
     }
     .tobuy-category-panel.cat-dragging {
       opacity: 0.48;
@@ -430,6 +437,82 @@
     .tobuy-board-scroll {
       scrollbar-width: thin;
       scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+    }
+    .tobuy-color-wheel {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      border-radius: 9999px;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .tobuy-color-wheel:hover {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.25);
+    }
+    .tobuy-color-wheel::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    .tobuy-color-wheel::-webkit-color-swatch {
+      border: none;
+      border-radius: 9999px;
+    }
+    .tobuy-color-wheel::-moz-color-swatch {
+      border: none;
+      border-radius: 9999px;
+    }
+    .tobuy-shopee-card {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
+    }
+    .tobuy-shopee-card:hover {
+      transform: translateY(-2px);
+    }
+    .tobuy-shopee-card:active {
+      cursor: grabbing;
+    }
+    .tobuy-legend-chip.task-drop-active {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 2.5px #3b82f6 !important;
+    }
+
+    /* Draggable Goal Panels in #goals-cards-grid */
+    .goal-panel-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+    .goal-drag-handle {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    .goal-drag-handle:active {
+      cursor: grabbing;
+    }
+    .goal-panel-card.goal-panel-dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+      border-color: #a855f7 !important;
+    }
+    .goal-panel-card.goal-drag-over-left {
+      box-shadow: -4px 0 0 0 #a855f7, -6px 0 18px -4px rgba(168, 85, 247, 0.35);
+    }
+    .goal-panel-card.goal-drag-over-right {
+      box-shadow: 4px 0 0 0 #a855f7, 6px 0 18px -4px rgba(168, 85, 247, 0.35);
+    }
+    .goal-panel-card.goal-drag-over-top {
+      box-shadow: 0 -4px 0 0 #a855f7, 0 -6px 18px -4px rgba(168, 85, 247, 0.35);
+    }
+    .goal-panel-card.goal-drag-over-bottom {
+      box-shadow: 0 4px 0 0 #a855f7, 0 6px 18px -4px rgba(168, 85, 247, 0.35);
     }
 
     /* Accordion smooth transition */
@@ -1716,6 +1799,7 @@
             <span class="text-[11px] font-semibold" style="color: var(--text-muted)">Sort:</span>
             <select id="goals-sort-select" onchange="renderGoalsPage()"
               class="px-2.5 py-1.5 rounded-xl app-input text-xs font-semibold">
+              <option value="custom" selected>Buy Next Order (Drag)</option>
               <option value="deadline">Deadline Urgency</option>
               <option value="progress">Closest to 100%</option>
               <option value="highest">Highest Target Price</option>
@@ -1729,7 +1813,7 @@
       </section>
 
       <!-- ==================== PAGE: TO BUY (MINIMALIST NOTION-STYLE WORKSPACE) ==================== -->
-      <section id="page-to-buy" class="hidden p-3 sm:p-6 max-w-5xl mx-auto space-y-4 sm:space-y-5 overflow-x-hidden">
+      <section id="page-to-buy" class="hidden p-3 sm:p-6 max-w-[1440px] mx-auto space-y-4 sm:space-y-5 overflow-x-hidden">
         <!-- Minimalist Header Strip -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pb-4 border-b app-divider min-w-0">
           <div class="min-w-0 flex-1 space-y-1.5">
@@ -1984,23 +2068,25 @@
           </div>
         </div>
 
-        <!-- Inline New Category Bar + Filter Tabs + Notion View Switcher (List / Board) -->
+        <!-- Inline New Category Bar (Color Wheel) + Filter Tabs + View Switcher -->
         <div class="flex flex-col gap-2.5 sm:gap-3 min-w-0">
-          <form onsubmit="handleAddToBuyCategory(event)" class="app-card rounded-2xl p-2.5 sm:p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 min-w-0">
-            <input id="tobuy-new-category-name" type="text" required placeholder="New category (e.g. Groceries, Tech)..."
-              class="w-full sm:flex-1 min-w-0 px-3.5 py-2 rounded-xl app-input text-sm font-semibold" />
-            <div class="flex items-center gap-2 shrink-0">
-              <select id="tobuy-new-category-color" title="Category Color"
-                class="flex-1 sm:flex-none px-3 py-2 rounded-xl app-input text-sm font-semibold shrink-0">
-                <option value="blue">Blue</option>
-                <option value="emerald">Green</option>
-                <option value="amber">Amber</option>
-                <option value="purple">Purple</option>
-                <option value="rose">Rose</option>
-                <option value="cyan">Cyan</option>
-                <option value="orange">Orange</option>
-                <option value="pink">Pink</option>
-              </select>
+          <form onsubmit="handleAddToBuyCategory(event)" class="app-card rounded-2xl p-2.5 sm:p-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 min-w-0">
+            <input id="tobuy-new-category-name" type="text" required placeholder="New category (e.g. Personal, Tech)..."
+              class="w-full lg:flex-1 min-w-0 px-3.5 py-2 rounded-xl app-input text-sm font-semibold" />
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl app-subcard">
+                <label for="tobuy-new-category-color" class="text-[11px] font-semibold cursor-pointer whitespace-nowrap" style="color: var(--text-secondary)">Color</label>
+                <input id="tobuy-new-category-color" type="color" value="#ec4899" title="Pick any category color from the color wheel"
+                  class="tobuy-color-wheel" />
+                <div class="hidden sm:flex items-center gap-1 pl-1 border-l app-divider">
+                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#ec4899')" title="Pink" class="w-4 h-4 rounded-full bg-[#ec4899] hover:scale-110 transition cursor-pointer"></button>
+                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#3b82f6')" title="Blue" class="w-4 h-4 rounded-full bg-[#3b82f6] hover:scale-110 transition cursor-pointer"></button>
+                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#10b981')" title="Green" class="w-4 h-4 rounded-full bg-[#10b981] hover:scale-110 transition cursor-pointer"></button>
+                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#a855f7')" title="Purple" class="w-4 h-4 rounded-full bg-[#a855f7] hover:scale-110 transition cursor-pointer"></button>
+                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#f59e0b')" title="Amber" class="w-4 h-4 rounded-full bg-[#f59e0b] hover:scale-110 transition cursor-pointer"></button>
+                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#06b6d4')" title="Cyan" class="w-4 h-4 rounded-full bg-[#06b6d4] hover:scale-110 transition cursor-pointer"></button>
+                </div>
+              </div>
               <button type="submit"
                 class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
                 <i data-lucide="plus" class="w-4 h-4"></i>
@@ -2029,7 +2115,7 @@
               </button>
             </div>
 
-            <!-- Notion Search + View Switcher + Customize Settings -->
+            <!-- Search + View Switcher + Customize Settings -->
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto min-w-0">
               <div class="relative flex-1 min-w-[140px] sm:w-48 lg:w-52">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -2045,8 +2131,8 @@
               <div class="inline-flex items-center p-1 rounded-xl app-card shrink-0" role="group" aria-label="To Buy View Mode">
                 <button type="button" id="tobuy-view-btn-list" onclick="setToBuyViewMode('list')"
                   class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
-                  <i data-lucide="list" class="w-4 h-4"></i>
-                  <span>List</span>
+                  <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                  <span>Grid</span>
                 </button>
                 <button type="button" id="tobuy-view-btn-board" onclick="setToBuyViewMode('board')"
                   class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
@@ -2056,7 +2142,7 @@
               </div>
 
               <button type="button" id="tobuy-customize-btn" onclick="openToBuyCustomizeMenu(this, event)"
-                title="Customize Notion properties, sort, and layout"
+                title="Customize properties, sort, and layout"
                 class="px-3 py-2 rounded-xl app-card hover:border-blue-500/40 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
                 <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-400"></i>
                 <span>Customize</span>
@@ -2064,6 +2150,9 @@
             </div>
           </div>
         </div>
+
+        <!-- Category & Subcategory Color Wheel Legend + Quick Drop Targets -->
+        <div id="tobuy-color-legend" class="space-y-2 min-w-0"></div>
 
         <!-- Active Notion View Status Indicator (Shown when sorted, searching, or hiding properties/groups) -->
         <div id="tobuy-view-status-bar" class="hidden flex flex-wrap items-center justify-between gap-2 text-xs px-1" style="color: var(--text-secondary)"></div>
@@ -2077,8 +2166,8 @@
           Drop subcategory here to promote it to a main Category
         </div>
 
-        <!-- Categorized Checklist Container (List Tree or Notion Board Columns) -->
-        <div id="tobuy-cards-list" class="space-y-4"></div>
+        <!-- Shopee-Style Item Panels Grid (or Board Columns) -->
+        <div id="tobuy-cards-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5 min-w-0"></div>
 
         <!-- Sticky Bulk Selection Action Bar -->
         <div id="tobuy-bulk-action-bar" class="hidden sticky bottom-20 md:bottom-6 z-25 app-card rounded-2xl p-3 sm:p-4 shadow-2xl border border-blue-500/40 flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200" style="background: var(--bg-surface)">
@@ -3177,14 +3266,30 @@ npm run dist</div>
 
   <!-- ==================== NOTION-STYLE MOVE / NEST POPOVER ==================== -->
   <div id="tobuy-move-popover" onclick="event.stopPropagation()"
-    class="hidden fixed z-50 w-72 sm:w-80 app-card rounded-2xl shadow-2xl border border-slate-500/30 overflow-hidden flex flex-col max-h-[75dvh]">
+    class="hidden fixed z-[60] w-72 sm:w-80 app-card rounded-2xl shadow-2xl border border-slate-500/30 overflow-hidden flex flex-col max-h-[75dvh]">
     <div id="tobuy-move-popover-inner" class="flex flex-col flex-1 min-h-0 max-h-full"></div>
   </div>
 
   <!-- ==================== NOTION-STYLE CUSTOMIZE VIEW & PROPERTIES POPOVER ==================== -->
   <div id="tobuy-customize-popover" onclick="event.stopPropagation()"
-    class="hidden fixed z-50 w-80 sm:w-[360px] app-card rounded-2xl shadow-2xl border border-slate-500/30 overflow-hidden flex flex-col max-h-[80dvh]">
+    class="hidden fixed z-[60] w-80 sm:w-[360px] app-card rounded-2xl shadow-2xl border border-slate-500/30 overflow-hidden flex flex-col max-h-[80dvh]">
     <div id="tobuy-customize-popover-inner" class="flex flex-col flex-1 min-h-0 max-h-full"></div>
+  </div>
+
+  <!-- ==================== CENTERED TO BUY ITEM DETAILS POPUP MODAL ==================== -->
+  <div id="tobuy-item-detail-modal" onclick="if(event.target===this) closeToBuyItemModal()"
+    class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="tobuy-item-detail-modal-card" class="app-card rounded-2xl sm:rounded-3xl max-w-lg w-full shadow-2xl border border-slate-500/30 overflow-hidden max-h-[90dvh] flex flex-col">
+      <div id="tobuy-item-detail-modal-body" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CENTERED TO BUY PANEL COLORS POPUP MODAL ==================== -->
+  <div id="tobuy-colors-modal" onclick="if(event.target===this) closeToBuyColorsModal()"
+    class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="app-card rounded-2xl sm:rounded-3xl max-w-lg w-full shadow-2xl border border-slate-500/30 overflow-hidden max-h-[88dvh] flex flex-col">
+      <div id="tobuy-colors-modal-body" class="p-4 sm:p-5 overflow-y-auto space-y-3.5 flex-1 min-h-0"></div>
+    </div>
   </div>
 
   <!-- TOAST NOTIFICATION (Positioned cleanly above mobile bottom bar on < 768px) -->
@@ -3252,6 +3357,8 @@ npm run dist</div>
     let isGoalAddPanelOpen = false;
     let editingGoalIds = new Set();
     let deadlinePromptGoalId = null;
+    let draggedGoalId = null;
+    let touchDragGoalId = null;
 
     // Setup Page UI State (All Panels Collapsed at Base Position)
     let expandedSetupSections = new Set();
@@ -3315,6 +3422,10 @@ npm run dist</div>
     }
 
     let toBuyActiveFilter = 'All';
+    let toBuySelectedCategoryId = 'all';
+    let toBuySelectedSubcategoryId = '';
+    let toBuyManageCategoriesOpen = false;
+    let toBuyColorsModalOpen = false;
     let toBuySearchQuery = '';
     let toBuyViewMode = (() => {
       try {
@@ -3341,6 +3452,7 @@ npm run dist</div>
     let toBuyCustomizePopoverOpen = false;
     let draggedToBuyId = null;
     let touchDragToBuyId = null;
+    let toBuyLastDragEndedAt = 0;
 
     const DEFAULT_TOBUY_CATEGORIES = [];
 
@@ -9066,20 +9178,22 @@ npm run dist</div>
       });
 
       const list = getCurrentlyVisibleGoalsList();
-      const sortMode = document.getElementById('goals-sort-select')?.value || 'deadline';
-      list.sort((a, b) => {
-        const ma = calculateGoalMetrics(a);
-        const mb = calculateGoalMetrics(b);
-        if (sortMode === 'deadline') {
-          if (ma.hasDeadline && !mb.hasDeadline) return -1;
-          if (!ma.hasDeadline && mb.hasDeadline) return 1;
-          if (ma.hasDeadline && mb.hasDeadline) return String(a.deadline).localeCompare(String(b.deadline));
-          return mb.pct - ma.pct;
-        }
-        if (sortMode === 'progress') return mb.pct - ma.pct;
-        if (sortMode === 'highest') return mb.target - ma.target;
-        return (b.createdAt || 0) - (a.createdAt || 0);
-      });
+      const sortMode = document.getElementById('goals-sort-select')?.value || 'custom';
+      if (sortMode !== 'custom') {
+        list.sort((a, b) => {
+          const ma = calculateGoalMetrics(a);
+          const mb = calculateGoalMetrics(b);
+          if (sortMode === 'deadline') {
+            if (ma.hasDeadline && !mb.hasDeadline) return -1;
+            if (!ma.hasDeadline && mb.hasDeadline) return 1;
+            if (ma.hasDeadline && mb.hasDeadline) return String(a.deadline).localeCompare(String(b.deadline));
+            return mb.pct - ma.pct;
+          }
+          if (sortMode === 'progress') return mb.pct - ma.pct;
+          if (sortMode === 'highest') return mb.target - ma.target;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+      }
 
       const expandAllLabel = document.getElementById('goals-expand-all-label');
       if (expandAllLabel) {
@@ -9115,11 +9229,205 @@ npm run dist</div>
         return;
       }
 
-      grid.innerHTML = list.map(g => buildGoalCardHTML(g)).join('');
+      grid.innerHTML = list.map((g, idx) => buildGoalCardHTML(g, idx)).join('');
       if (window.lucide) lucide.createIcons();
     }
 
-    function buildGoalCardHTML(g) {
+    function clearAllGoalDragHighlights() {
+      document.querySelectorAll('#goals-cards-grid .goal-panel-card').forEach(el => {
+        el.classList.remove(
+          'goal-panel-dragging',
+          'goal-drag-over-left',
+          'goal-drag-over-right',
+          'goal-drag-over-top',
+          'goal-drag-over-bottom'
+        );
+      });
+    }
+
+    function handleGoalPanelDragStart(e, goalId) {
+      if (editingGoalIds.has(goalId)) {
+        e.preventDefault();
+        return;
+      }
+      if (e.target && e.target.closest('button, input, select, textarea, a')) {
+        e.preventDefault();
+        return;
+      }
+      e.stopPropagation();
+      draggedGoalId = goalId;
+
+      const cardEl = e.currentTarget;
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', `goal:${goalId}`);
+        if (cardEl && e.dataTransfer.setDragImage) {
+          try { e.dataTransfer.setDragImage(cardEl, 28, 22); } catch (_err) {}
+        }
+      }
+      setTimeout(() => {
+        const el = document.querySelector(`#goals-cards-grid [data-goal-id="${goalId}"]`);
+        if (el) el.classList.add('goal-panel-dragging');
+      }, 0);
+    }
+
+    function handleGoalPanelDragOver(e, targetGoalId) {
+      if (!draggedGoalId || draggedGoalId === targetGoalId) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const card = e.currentTarget;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const isMultiCol = window.innerWidth >= 640;
+
+      document.querySelectorAll('#goals-cards-grid .goal-panel-card').forEach(el => {
+        el.classList.remove('goal-drag-over-left', 'goal-drag-over-right', 'goal-drag-over-top', 'goal-drag-over-bottom');
+      });
+
+      if (isMultiCol) {
+        card.classList.add(e.clientX < rect.left + rect.width / 2 ? 'goal-drag-over-left' : 'goal-drag-over-right');
+      } else {
+        card.classList.add(e.clientY < rect.top + rect.height / 2 ? 'goal-drag-over-top' : 'goal-drag-over-bottom');
+      }
+    }
+
+    function handleGoalPanelDragLeave(e) {
+      const card = e.currentTarget;
+      if (card && !card.contains(e.relatedTarget)) {
+        card.classList.remove('goal-drag-over-left', 'goal-drag-over-right', 'goal-drag-over-top', 'goal-drag-over-bottom');
+      }
+    }
+
+    function handleGoalPanelDrop(e, targetGoalId) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rawTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+      const sourceId = draggedGoalId || (rawTransfer.startsWith('goal:') ? rawTransfer.slice(5) : null);
+      const card = e.currentTarget;
+      let insertAfter = false;
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        const isMultiCol = window.innerWidth >= 640;
+        insertAfter = isMultiCol
+          ? e.clientX >= (rect.left + rect.width / 2)
+          : e.clientY >= (rect.top + rect.height / 2);
+      }
+
+      draggedGoalId = null;
+      clearAllGoalDragHighlights();
+
+      if (sourceId && sourceId !== targetGoalId) {
+        reorderGoalPanels(sourceId, targetGoalId, insertAfter);
+      }
+    }
+
+    function handleGoalPanelDragEnd() {
+      draggedGoalId = null;
+      clearAllGoalDragHighlights();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleGoalPanelTouchStart(e, goalId) {
+      if (editingGoalIds.has(goalId)) return;
+      e.stopPropagation();
+      touchDragGoalId = goalId;
+      const card = document.querySelector(`#goals-cards-grid [data-goal-id="${goalId}"]`);
+      if (card) card.classList.add('goal-panel-dragging');
+    }
+
+    function handleGoalPanelTouchMove(e) {
+      if (!touchDragGoalId) return;
+      e.preventDefault();
+      const touch = e.touches && e.touches[0];
+      if (!touch) return;
+
+      document.querySelectorAll('#goals-cards-grid .goal-panel-card').forEach(el => {
+        el.classList.remove('goal-drag-over-left', 'goal-drag-over-right', 'goal-drag-over-top', 'goal-drag-over-bottom');
+      });
+
+      const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+      const targetCard = elUnder ? elUnder.closest('#goals-cards-grid [data-goal-id]') : null;
+      if (targetCard) {
+        const tId = targetCard.getAttribute('data-goal-id');
+        if (tId && tId !== touchDragGoalId) {
+          const rect = targetCard.getBoundingClientRect();
+          const isMultiCol = window.innerWidth >= 640;
+          if (isMultiCol) {
+            targetCard.classList.add(touch.clientX < rect.left + rect.width / 2 ? 'goal-drag-over-left' : 'goal-drag-over-right');
+          } else {
+            targetCard.classList.add(touch.clientY < rect.top + rect.height / 2 ? 'goal-drag-over-top' : 'goal-drag-over-bottom');
+          }
+        }
+      }
+    }
+
+    function handleGoalPanelTouchEnd(e) {
+      if (!touchDragGoalId) return;
+      const sourceId = touchDragGoalId;
+      touchDragGoalId = null;
+
+      const touch = e.changedTouches && e.changedTouches[0];
+      let targetGoalId = null;
+      let insertAfter = false;
+
+      if (touch) {
+        const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+        const targetCard = elUnder ? elUnder.closest('#goals-cards-grid [data-goal-id]') : null;
+        if (targetCard) {
+          targetGoalId = targetCard.getAttribute('data-goal-id');
+          const rect = targetCard.getBoundingClientRect();
+          const isMultiCol = window.innerWidth >= 640;
+          insertAfter = isMultiCol
+            ? touch.clientX >= (rect.left + rect.width / 2)
+            : touch.clientY >= (rect.top + rect.height / 2);
+        }
+      }
+
+      clearAllGoalDragHighlights();
+      if (targetGoalId && targetGoalId !== sourceId) {
+        reorderGoalPanels(sourceId, targetGoalId, insertAfter);
+      }
+    }
+
+    function reorderGoalPanels(sourceId, targetId, insertAfter = false) {
+      const goals = appState.goals || [];
+      const sortSel = document.getElementById('goals-sort-select');
+
+      // Snapshot current visible sorted sequence into appState.goals before reordering if another sort was active
+      if (sortSel && sortSel.value !== 'custom') {
+        const currentOrderCards = Array.from(document.querySelectorAll('#goals-cards-grid [data-goal-id]'))
+          .map(el => el.getAttribute('data-goal-id'));
+        const byId = new Map(goals.map(g => [g.id, g]));
+        const reorderedVisible = currentOrderCards.map(id => byId.get(id)).filter(Boolean);
+        const visibleSet = new Set(currentOrderCards);
+        const rest = goals.filter(g => !visibleSet.has(g.id));
+        appState.goals = [...reorderedVisible, ...rest];
+        sortSel.value = 'custom';
+      }
+
+      const list = appState.goals;
+      const srcIdx = list.findIndex(g => g.id === sourceId);
+      if (srcIdx === -1) return;
+      const [movedGoal] = list.splice(srcIdx, 1);
+      const tgtIdx = list.findIndex(g => g.id === targetId);
+      if (tgtIdx === -1) {
+        list.splice(srcIdx, 0, movedGoal);
+        return;
+      }
+      const destIdx = insertAfter ? tgtIdx + 1 : tgtIdx;
+      list.splice(destIdx, 0, movedGoal);
+
+      const newRank = getCurrentlyVisibleGoalsList().findIndex(g => g.id === sourceId) + 1;
+      recordAccountActivity('Organized Vault Order', `Moved "${movedGoal.name}" to priority #${Math.max(1, newRank)}`, false);
+      persistUserData();
+      renderGoalsPage();
+      if (window.lucide) lucide.createIcons();
+      showToast(`Moved "${movedGoal.name}" to #${Math.max(1, newRank)} to buy next.`);
+    }
+
+    function buildGoalCardHTML(g, index = 0) {
       const m = calculateGoalMetrics(g);
       const slots = getGoalInstallmentSchedule(g);
       const isActiveAllocating = !!(g.allocateWeekly && m.hasDeadline && !m.isAchieved);
@@ -9205,17 +9513,33 @@ npm run dist</div>
         : '';
 
       return `
-        <div class="app-card rounded-2xl p-3.5 sm:p-4 min-w-0 transition ${m.isAchieved ? 'border-emerald-500/40' : (isActiveAllocating ? 'border-purple-500/35' : '')}">
+        <div data-goal-id="${g.id}"
+          draggable="true"
+          ondragstart="handleGoalPanelDragStart(event, '${g.id}')"
+          ondragover="handleGoalPanelDragOver(event, '${g.id}')"
+          ondragleave="handleGoalPanelDragLeave(event)"
+          ondrop="handleGoalPanelDrop(event, '${g.id}')"
+          ondragend="handleGoalPanelDragEnd()"
+          class="goal-panel-card app-card rounded-2xl p-3.5 sm:p-4 min-w-0 transition ${m.isAchieved ? 'border-emerald-500/40' : (isActiveAllocating ? 'border-purple-500/35' : '')}">
           <!-- Base Collapsible Card Summary Header -->
           <div role="button" tabindex="0" onclick="toggleGoalCardCollapse('${g.id}')"
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGoalCardCollapse('${g.id}');}"
             class="space-y-2.5 cursor-pointer select-none min-w-0">
 
             <div class="flex items-start justify-between gap-2 min-w-0">
-              <div class="flex items-start gap-2 min-w-0 flex-1">
-                <i data-lucide="chevron-down" class="w-4 h-4 mt-0.5 text-slate-400 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'} shrink-0"></i>
+              <div class="flex items-start gap-1.5 min-w-0 flex-1">
+                <span class="goal-drag-handle mt-0.5 p-1 -ml-1 rounded-md text-slate-400 hover:text-purple-400 hover:bg-purple-500/10 shrink-0 touch-none flex items-center gap-0.5 transition"
+                  ontouchstart="handleGoalPanelTouchStart(event, '${g.id}')"
+                  ontouchmove="handleGoalPanelTouchMove(event)"
+                  ontouchend="handleGoalPanelTouchEnd(event)"
+                  onclick="event.stopPropagation()"
+                  title="Drag panel to organize what to buy next">
+                  <i data-lucide="grip-vertical" class="w-3.5 h-3.5 shrink-0"></i>
+                </span>
+                <i data-lucide="chevron-down" class="w-4 h-4 mt-1 text-slate-400 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'} shrink-0"></i>
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span class="text-[10px] font-extrabold mono-num text-purple-400/90 shrink-0">#${index + 1}</span>
                     <h4 class="text-sm font-bold leading-snug break-anywhere ${m.isAchieved ? 'text-emerald-400' : ''}">${escapeHtml(g.name)}</h4>
                     ${isActiveAllocating ? `<span class="text-[10px] font-bold text-purple-400 whitespace-nowrap">&bull; Active</span>` : ''}
                   </div>
@@ -9388,18 +9712,114 @@ npm run dist</div>
 
     // ==================== PAGE: TO BUY (EDITABLE CATEGORIES, NOTES & CROSS-LIST DRAG-AND-DROP) ====================
     const TOBUY_CAT_COLOR_META = {
-      blue:    { dot: 'bg-blue-400',    badge: 'bg-blue-500/15 text-blue-400 border-blue-500/30',       border: 'border-blue-500/30' },
-      emerald: { dot: 'bg-emerald-400', badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', border: 'border-emerald-500/30' },
-      amber:   { dot: 'bg-amber-400',   badge: 'bg-amber-500/15 text-amber-400 border-amber-500/30',     border: 'border-amber-500/30' },
-      purple:  { dot: 'bg-purple-400',  badge: 'bg-purple-500/15 text-purple-400 border-purple-500/30',   border: 'border-purple-500/30' },
-      rose:    { dot: 'bg-rose-400',    badge: 'bg-rose-500/15 text-rose-400 border-rose-500/30',       border: 'border-rose-500/30' },
-      cyan:    { dot: 'bg-cyan-400',    badge: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',       border: 'border-cyan-500/30' },
-      orange:  { dot: 'bg-orange-400',  badge: 'bg-orange-500/15 text-orange-400 border-orange-500/30',   border: 'border-orange-500/30' },
-      pink:    { dot: 'bg-pink-400',    badge: 'bg-pink-500/15 text-pink-400 border-pink-500/30',       border: 'border-pink-500/30' }
+      blue:    { dot: 'bg-blue-400',    badge: 'bg-blue-500/15 text-blue-400 border-blue-500/30',       border: 'border-blue-500/30',    hex: '#3b82f6' },
+      emerald: { dot: 'bg-emerald-400', badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', border: 'border-emerald-500/30', hex: '#10b981' },
+      amber:   { dot: 'bg-amber-400',   badge: 'bg-amber-500/15 text-amber-400 border-amber-500/30',     border: 'border-amber-500/30',   hex: '#f59e0b' },
+      purple:  { dot: 'bg-purple-400',  badge: 'bg-purple-500/15 text-purple-400 border-purple-500/30',   border: 'border-purple-500/30',  hex: '#a855f7' },
+      rose:    { dot: 'bg-rose-400',    badge: 'bg-rose-500/15 text-rose-400 border-rose-500/30',       border: 'border-rose-500/30',    hex: '#f43f5e' },
+      cyan:    { dot: 'bg-cyan-400',    badge: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',       border: 'border-cyan-500/30',    hex: '#06b6d4' },
+      orange:  { dot: 'bg-orange-400',  badge: 'bg-orange-500/15 text-orange-400 border-orange-500/30',   border: 'border-orange-500/30',  hex: '#f97316' },
+      pink:    { dot: 'bg-pink-400',    badge: 'bg-pink-500/15 text-pink-400 border-pink-500/30',       border: 'border-pink-500/30',    hex: '#ec4899' }
     };
 
+    function normalizeToBuyHexColor(colorVal, fallbackHex = '#3b82f6') {
+      const raw = String(colorVal || '').trim().toLowerCase();
+      if (!raw) return fallbackHex;
+      if (TOBUY_CAT_COLOR_META[raw]) return TOBUY_CAT_COLOR_META[raw].hex;
+      if (/^#[0-9a-f]{6}$/i.test(raw)) return raw;
+      if (/^#[0-9a-f]{3}$/i.test(raw)) {
+        return '#' + raw[1] + raw[1] + raw[2] + raw[2] + raw[3] + raw[3];
+      }
+      return fallbackHex;
+    }
+
+    function hexToRgbObj(hex) {
+      const clean = normalizeToBuyHexColor(hex).slice(1);
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function hexToRgba(hex, alpha = 0.12) {
+      const { r, g, b } = hexToRgbObj(hex);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function rgbToHslObj(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn);
+      const min = Math.min(rn, gn, bn);
+      const l = (max + min) / 2;
+      let h = 0;
+      let s = 0;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === rn) h = ((gn - bn) / d) + (gn < bn ? 6 : 0);
+        else if (max === gn) h = ((bn - rn) / d) + 2;
+        else h = ((rn - gn) / d) + 4;
+        h /= 6;
+      }
+      return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    function hslToHexColor(h, s, l) {
+      const hn = (((h % 360) + 360) % 360) / 360;
+      const sn = Math.max(0, Math.min(100, s)) / 100;
+      const ln = Math.max(0, Math.min(100, l)) / 100;
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      let r, g, b;
+      if (sn === 0) {
+        r = g = b = ln;
+      } else {
+        const q = ln < 0.5 ? ln * (1 + sn) : ln + sn - ln * sn;
+        const p = 2 * ln - q;
+        r = hue2rgb(p, q, hn + 1 / 3);
+        g = hue2rgb(p, q, hn);
+        b = hue2rgb(p, q, hn - 1 / 3);
+      }
+      const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    function deriveSubcategoryShadeHex(parentHex, subIndex = 0) {
+      const { r, g, b } = hexToRgbObj(parentHex);
+      const hsl = rgbToHslObj(r, g, b);
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const step = Math.abs(Number(subIndex) || 0) % 6;
+      if (step === 0) return hslToHexColor(hsl.h, clamp(hsl.s + 6, 35, 95), clamp(hsl.l + 15, 34, 80));
+      if (step === 1) return hslToHexColor(hsl.h, clamp(hsl.s + 8, 40, 96), clamp(hsl.l - 13, 24, 68));
+      if (step === 2) return hslToHexColor(hsl.h, clamp(hsl.s - 6, 32, 92), clamp(hsl.l + 23, 42, 85));
+      if (step === 3) return hslToHexColor(hsl.h, clamp(hsl.s + 10, 44, 98), clamp(hsl.l - 21, 20, 62));
+      if (step === 4) return hslToHexColor(hsl.h + 10, clamp(hsl.s + 4, 36, 95), clamp(hsl.l + 9, 32, 78));
+      return hslToHexColor(hsl.h - 10, clamp(hsl.s + 4, 36, 95), clamp(hsl.l - 8, 26, 72));
+    }
+
+    function getToBuyCategoryHex(cat) {
+      return normalizeToBuyHexColor(cat?.color, '#3b82f6');
+    }
+
+    function getToBuySubcategoryHex(cat, sub, subIndex = 0) {
+      const catHex = getToBuyCategoryHex(cat);
+      if (sub && sub.color && String(sub.color).trim()) {
+        return normalizeToBuyHexColor(sub.color, catHex);
+      }
+      return deriveSubcategoryShadeHex(catHex, subIndex);
+    }
+
     function getToBuyCategoryColorMeta(colorKey) {
-      return TOBUY_CAT_COLOR_META[colorKey] || TOBUY_CAT_COLOR_META.blue;
+      const hex = normalizeToBuyHexColor(colorKey, '#3b82f6');
+      const preset = TOBUY_CAT_COLOR_META[colorKey];
+      return preset ? preset : { dot: 'bg-blue-400', badge: '', border: '', hex };
     }
 
     function ensureToBuyCategoriesInitialized() {
@@ -10915,13 +11335,18 @@ npm run dist</div>
       showToast(`Applied Debt-Free Plan to ${updatedCount} items in Wants/Dreams/Invest Vault!`);
     }
 
+    function pickNewToBuyCategoryPresetColor(hex) {
+      const picker = document.getElementById('tobuy-new-category-color');
+      if (picker) picker.value = normalizeToBuyHexColor(hex, '#ec4899');
+    }
+
     function handleAddToBuyCategory(e) {
       e.preventDefault();
       ensureToBuyCategoriesInitialized();
       const nameInput = document.getElementById('tobuy-new-category-name');
-      const colorSelect = document.getElementById('tobuy-new-category-color');
+      const colorPicker = document.getElementById('tobuy-new-category-color');
       const name = (nameInput?.value || '').trim();
-      const color = colorSelect?.value || 'blue';
+      const color = normalizeToBuyHexColor(colorPicker?.value, '#ec4899');
       if (!name) {
         showToast('Enter a category name.');
         return;
@@ -10952,6 +11377,136 @@ npm run dist</div>
       showToast(`Added category "${name}"!`);
     }
 
+    function setToBuyCategoryFilter(catId = 'all', subId = '') {
+      if (catId === 'all') {
+        toBuySelectedCategoryId = 'all';
+        toBuySelectedSubcategoryId = '';
+      } else if (toBuySelectedCategoryId === catId && toBuySelectedSubcategoryId === subId) {
+        if (subId) {
+          toBuySelectedSubcategoryId = '';
+        } else {
+          toBuySelectedCategoryId = 'all';
+          toBuySelectedSubcategoryId = '';
+        }
+      } else {
+        toBuySelectedCategoryId = catId;
+        toBuySelectedSubcategoryId = subId || '';
+      }
+      renderToBuyPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleToBuyManageCategories() {
+      toBuyManageCategoriesOpen = !toBuyManageCategoriesOpen;
+      if (toBuyManageCategoriesOpen) {
+        openToBuyColorsModal();
+        return;
+      }
+      renderToBuyPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openToBuyColorsModal() {
+      toBuyColorsModalOpen = true;
+      closeToBuyMoveMenu();
+      closeToBuyCustomizeMenu();
+      renderToBuyColorsModal();
+      const modal = document.getElementById('tobuy-colors-modal');
+      if (modal) modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeToBuyColorsModal() {
+      toBuyColorsModalOpen = false;
+      toBuyManageCategoriesOpen = false;
+      const modal = document.getElementById('tobuy-colors-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function applyToBuyLiveItemAccent(catId, subId, hex) {
+      const rgbaHead = `linear-gradient(135deg, ${hexToRgba(hex, 0.18)} 0%, ${hexToRgba(hex, 0.05)} 100%)`;
+      document.querySelectorAll(`[data-tobuy-item-cat="${catId}"]`).forEach(card => {
+        const cardSub = card.getAttribute('data-tobuy-item-sub') || '';
+        if (subId === null || cardSub === subId) {
+          if (subId === null && cardSub) {
+            const cat = (appState.toBuyCategories || []).find(c => c.id === catId);
+            const subs = Array.isArray(cat?.subcategories) ? cat.subcategories : [];
+            const subIdx = subs.findIndex(sc => sc.id === cardSub);
+            const subObj = subIdx >= 0 ? subs[subIdx] : null;
+            if (subObj && subObj.color) return;
+            const derived = deriveSubcategoryShadeHex(hex, Math.max(0, subIdx));
+            card.style.borderColor = derived;
+            const hdr = card.querySelector('[data-tobuy-card-tint]');
+            if (hdr) hdr.style.background = `linear-gradient(135deg, ${hexToRgba(derived, 0.18)} 0%, ${hexToRgba(derived, 0.05)} 100%)`;
+            const dot = card.querySelector('[data-tobuy-card-dot]');
+            if (dot) dot.style.backgroundColor = derived;
+            return;
+          }
+          card.style.borderColor = hex;
+          const hdr = card.querySelector('[data-tobuy-card-tint]');
+          if (hdr) hdr.style.background = rgbaHead;
+          const dot = card.querySelector('[data-tobuy-card-dot]');
+          if (dot) dot.style.backgroundColor = hex;
+        }
+      });
+    }
+
+    function livePreviewToBuyCategoryColor(catId, rawHex) {
+      const cat = (appState.toBuyCategories || []).find(c => c.id === catId);
+      if (!cat) return;
+      const hex = normalizeToBuyHexColor(rawHex, getToBuyCategoryHex(cat));
+      cat.color = hex;
+      applyToBuyLiveItemAccent(catId, null, hex);
+      document.querySelectorAll(`[data-tobuy-cat-panel="${catId}"]`).forEach(chip => {
+        chip.style.borderColor = hex;
+      });
+      document.querySelectorAll(`[data-tobuy-cat-swatch="${catId}"]`).forEach(dot => {
+        dot.style.backgroundColor = hex;
+      });
+    }
+
+    function commitToBuyCategoryColor(catId, rawHex) {
+      const cat = (appState.toBuyCategories || []).find(c => c.id === catId);
+      if (!cat) return;
+      cat.color = normalizeToBuyHexColor(rawHex, getToBuyCategoryHex(cat));
+      persistUserData(true);
+      renderToBuyPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function livePreviewToBuySubcategoryColor(catId, subId, rawHex) {
+      const cat = (appState.toBuyCategories || []).find(c => c.id === catId);
+      const sub = (cat?.subcategories || []).find(sc => sc.id === subId);
+      if (!sub) return;
+      const hex = normalizeToBuyHexColor(rawHex, getToBuyCategoryHex(cat));
+      sub.color = hex;
+      applyToBuyLiveItemAccent(catId, subId, hex);
+      document.querySelectorAll(`[data-tobuy-sub-panel="${subId}"]`).forEach(chip => {
+        chip.style.borderColor = hex;
+      });
+    }
+
+    function commitToBuySubcategoryColor(catId, subId, rawHex) {
+      const cat = (appState.toBuyCategories || []).find(c => c.id === catId);
+      const sub = (cat?.subcategories || []).find(sc => sc.id === subId);
+      if (!sub) return;
+      sub.color = normalizeToBuyHexColor(rawHex, getToBuyCategoryHex(cat));
+      persistUserData(true);
+      renderToBuyPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetToBuySubcategoryShade(catId, subId) {
+      const cat = (appState.toBuyCategories || []).find(c => c.id === catId);
+      const sub = (cat?.subcategories || []).find(sc => sc.id === subId);
+      if (!sub) return;
+      delete sub.color;
+      persistUserData(true);
+      renderToBuyPage();
+      if (window.lucide) lucide.createIcons();
+      showToast(`Reset "${sub.name}" to auto-shade of ${cat.name}!`);
+    }
+
     function setToBuyViewMode(mode) {
       toBuyViewMode = mode === 'board' ? 'board' : 'list';
       try {
@@ -10965,15 +11520,32 @@ npm run dist</div>
     function getToBuyLocationDisplay(catId, subId = '') {
       const cat = (appState.toBuyCategories || []).find(c => c.id === catId);
       if (!cat) {
-        return { label: 'Uncategorized', dot: 'bg-slate-400', catId: catId || 'uncategorized', subId: '' };
+        return {
+          label: 'Uncategorized',
+          catName: 'Uncategorized',
+          subName: '',
+          dot: 'bg-slate-400',
+          hex: '#64748b',
+          catHex: '#64748b',
+          isSub: false,
+          catId: catId || 'uncategorized',
+          subId: ''
+        };
       }
+      const catHex = getToBuyCategoryHex(cat);
+      const subs = Array.isArray(cat.subcategories) ? cat.subcategories : [];
+      const subIdx = subId ? subs.findIndex(sc => sc.id === subId) : -1;
+      const sub = subIdx >= 0 ? subs[subIdx] : null;
+      const hex = sub ? getToBuySubcategoryHex(cat, sub, subIdx) : catHex;
       const colorMeta = getToBuyCategoryColorMeta(cat.color);
-      const sub = subId && Array.isArray(cat.subcategories)
-        ? cat.subcategories.find(sc => sc.id === subId)
-        : null;
       return {
         label: sub ? `${cat.name} › ${sub.name}` : cat.name,
+        catName: cat.name,
+        subName: sub ? sub.name : '',
         dot: colorMeta.dot,
+        hex,
+        catHex,
+        isSub: !!sub,
         catId: cat.id,
         subId: sub ? sub.id : ''
       };
@@ -11003,7 +11575,10 @@ npm run dist</div>
 
       const disp = getToBuyLocationDisplay(catId, subId);
       if (labelEl) labelEl.textContent = disp.label;
-      if (dotEl) dotEl.className = `w-2.5 h-2.5 rounded-full ${disp.dot} shrink-0`;
+      if (dotEl) {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+        dotEl.style.backgroundColor = disp.hex;
+      }
     }
 
     function setToBuyEditLocation(itemId, catId, subId = '') {
@@ -11016,7 +11591,10 @@ npm run dist</div>
       if (catInp) catInp.value = disp.catId;
       if (subInp) subInp.value = disp.subId;
       if (labelEl) labelEl.textContent = disp.label;
-      if (dotEl) dotEl.className = `w-2.5 h-2.5 rounded-full ${disp.dot} shrink-0`;
+      if (dotEl) {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+        dotEl.style.backgroundColor = disp.hex;
+      }
     }
 
     function toggleToBuyCategoryEdit(catId) {
@@ -11043,7 +11621,7 @@ npm run dist</div>
       const nameEl = document.getElementById(`tobuy-cat-edit-name-${catId}`);
       const colorEl = document.getElementById(`tobuy-cat-edit-color-${catId}`);
       const nextName = (nameEl?.value || '').trim();
-      const nextColor = colorEl?.value || cat.color;
+      const nextColor = colorEl ? normalizeToBuyHexColor(colorEl.value, getToBuyCategoryHex(cat)) : getToBuyCategoryHex(cat);
 
       if (!nextName) {
         showToast('Category name cannot be empty.');
@@ -11070,6 +11648,10 @@ npm run dist</div>
       cats.splice(idx, 1);
       editingToBuyCategoryIds.delete(catId);
       if (addingSubcategoryForCatId === catId) addingSubcategoryForCatId = null;
+      if (toBuySelectedCategoryId === catId) {
+        toBuySelectedCategoryId = 'all';
+        toBuySelectedSubcategoryId = '';
+      }
 
       const fallbackCat = cats[0] || null;
       const fallbackCatId = fallbackCat ? fallbackCat.id : 'uncategorized';
@@ -11141,6 +11723,7 @@ npm run dist</div>
       if (!Array.isArray(cat.subcategories)) cat.subcategories = [];
 
       const inp = document.getElementById(`tobuy-new-sub-input-${catId}`);
+      const colorEl = document.getElementById(`tobuy-new-sub-color-${catId}`);
       const subName = (inp?.value || '').trim();
       if (!subName) {
         showToast('Enter a subcategory name.');
@@ -11152,11 +11735,16 @@ npm run dist</div>
         return;
       }
 
+      const defaultShade = deriveSubcategoryShadeHex(getToBuyCategoryHex(cat), cat.subcategories.length);
+      const chosenHex = colorEl ? normalizeToBuyHexColor(colorEl.value, defaultShade) : defaultShade;
       const newSub = {
         id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name: subName,
         collapsed: false
       };
+      if (chosenHex !== defaultShade) {
+        newSub.color = chosenHex;
+      }
       cat.subcategories.push(newSub);
       cat.collapsed = false;
       addingSubcategoryForCatId = null;
@@ -11199,22 +11787,32 @@ npm run dist</div>
 
     function saveToBuySubcategoryEdit(catId, subId) {
       const cat = (appState.toBuyCategories || []).find(c => c.id === catId);
-      const sub = (cat?.subcategories || []).find(sc => sc.id === subId);
+      const subs = cat?.subcategories || [];
+      const subIdx = subs.findIndex(sc => sc.id === subId);
+      const sub = subIdx >= 0 ? subs[subIdx] : null;
       if (!sub) return;
 
       const inp = document.getElementById(`tobuy-sub-edit-name-${subId}`);
+      const colorEl = document.getElementById(`tobuy-sub-edit-color-${subId}`);
       const nextName = (inp?.value || '').trim();
       if (!nextName) {
         showToast('Subcategory name cannot be empty.');
         return;
       }
-      const dup = (cat.subcategories || []).some(sc => sc.id !== subId && sc.name.toLowerCase() === nextName.toLowerCase());
+      const dup = subs.some(sc => sc.id !== subId && sc.name.toLowerCase() === nextName.toLowerCase());
       if (dup) {
         showToast(`Subcategory "${nextName}" already exists in ${cat.name}.`);
         return;
       }
 
       sub.name = nextName;
+      if (colorEl) {
+        const derived = deriveSubcategoryShadeHex(getToBuyCategoryHex(cat), subIdx);
+        const picked = normalizeToBuyHexColor(colorEl.value, derived);
+        if (picked !== derived || sub.color) {
+          sub.color = picked;
+        }
+      }
       editingToBuySubcategoryKeys.delete(`${catId}::${subId}`);
       recordAccountActivity('Renamed Subcategory', `${cat.name} › ${nextName}`, false);
       persistUserData(true);
@@ -11266,6 +11864,7 @@ npm run dist</div>
     }
 
     function quickAddToSubcategory(catId, subId) {
+      if (toBuyColorsModalOpen) closeToBuyColorsModal();
       toggleToBuyAddPanel(true);
       const catSel = document.getElementById('tobuy-input-category');
       const titleInput = document.getElementById('tobuy-input-title');
@@ -11280,6 +11879,7 @@ npm run dist</div>
     }
 
     function quickAddToCategory(catId) {
+      if (toBuyColorsModalOpen) closeToBuyColorsModal();
       toggleToBuyAddPanel(true);
       const catSel = document.getElementById('tobuy-input-category');
       const titleInput = document.getElementById('tobuy-input-title');
@@ -11581,6 +12181,7 @@ npm run dist</div>
 
       persistUserData(true);
       renderToBuyPage();
+      if (openToBuyItemModalId === itemId) renderToBuyItemModal();
       if (currentPage === 'goals') renderGoalsPage();
       if (currentPage === 'allocation') renderAllocationPage();
       if (window.lucide) lucide.createIcons();
@@ -11664,15 +12265,31 @@ npm run dist</div>
     }
 
     let selectedToBuyIds = new Set();
+    let openToBuyItemModalId = null;
+    let toBuyItemModalEditing = false;
 
-    function toggleToBuySelected(itemId, event) {
+    function handleToBuyItemClick(itemId, event) {
       if (!itemId) return;
+      if (Date.now() - toBuyLastDragEndedAt < 280) {
+        return;
+      }
       if (event && event.target && event.target.closest('button, input, select, a, .tobuy-drag-handle')) {
         return;
       }
       if (window.getSelection && window.getSelection().toString().trim().length > 0) {
         return;
       }
+      const isMultiGesture = !!(event && (event.ctrlKey || event.metaKey || event.shiftKey)) || selectedToBuyIds.size > 0;
+      if (isMultiGesture) {
+        toggleToBuySelected(itemId, null);
+        return;
+      }
+      openToBuyItemModal(itemId, false);
+    }
+
+    function toggleToBuySelected(itemId, event) {
+      if (!itemId) return;
+      if (event && event.stopPropagation) event.stopPropagation();
       if (selectedToBuyIds.has(itemId)) {
         selectedToBuyIds.delete(itemId);
       } else {
@@ -11680,6 +12297,246 @@ npm run dist</div>
       }
       renderToBuyPage();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function openToBuyItemModal(itemId, startInEditMode = false) {
+      const item = (appState.toBuyItems || []).find(t => t.id === itemId);
+      if (!item) return;
+      openToBuyItemModalId = itemId;
+      toBuyItemModalEditing = !!startInEditMode;
+      renderToBuyItemModal();
+      const modal = document.getElementById('tobuy-item-detail-modal');
+      if (modal) modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeToBuyItemModal() {
+      openToBuyItemModalId = null;
+      toBuyItemModalEditing = false;
+      closeToBuyMoveMenu();
+      const modal = document.getElementById('tobuy-item-detail-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function setToBuyItemModalEdit(isEdit) {
+      toBuyItemModalEditing = !!isEdit;
+      renderToBuyItemModal();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderToBuyItemModal() {
+      const modalCard = document.getElementById('tobuy-item-detail-modal-card');
+      const body = document.getElementById('tobuy-item-detail-modal-body');
+      if (!body || !openToBuyItemModalId) return;
+      const item = (appState.toBuyItems || []).find(t => t.id === openToBuyItemModalId);
+      if (!item) {
+        closeToBuyItemModal();
+        return;
+      }
+
+      const m = calculateToBuyMetrics(item);
+      const loc = getToBuyLocationDisplay(item.categoryId, item.subcategoryId || '');
+      if (modalCard) {
+        modalCard.style.border = `2px solid ${loc.hex}`;
+      }
+      const linkedGoal = findLinkedGoalForToBuyItem(item);
+      const gm = linkedGoal ? calculateGoalMetrics(linkedGoal) : null;
+      const bankOptionsForEdit = (currentBank) => (appState.banks || []).map(b =>
+        `<option value="${escapeHtml(b.name)}" ${b.name === currentBank ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
+      ).join('');
+
+      if (toBuyItemModalEditing) {
+        const currentVaultVal = linkedGoal ? linkedGoal.category : (item.goalCategory || 'none');
+        body.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-3 border-b app-divider min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${loc.hex}"></span>
+              <h3 class="text-base font-bold truncate">Edit Item</h3>
+            </div>
+            <button type="button" onclick="setToBuyItemModalEdit(false)"
+              class="px-2.5 py-1 rounded-lg app-subcard text-xs font-semibold hover:text-rose-400 transition cursor-pointer shrink-0">
+              Cancel
+            </button>
+          </div>
+
+          <div class="space-y-3 min-w-0">
+            <div>
+              <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary)">Item Name</label>
+              <input id="tobuy-edit-title-${item.id}" type="text" value="${escapeHtml(item.title)}"
+                class="w-full px-3 py-2 rounded-xl app-input text-sm font-bold" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary)">Category</label>
+                <input type="hidden" id="tobuy-edit-category-${item.id}" value="${escapeHtml(loc.catId)}" />
+                <input type="hidden" id="tobuy-edit-subcategory-${item.id}" value="${escapeHtml(loc.subId)}" />
+                <button type="button" onclick="openToBuyMoveMenu('edit', '${item.id}', this, event)"
+                  class="w-full px-3 py-2 rounded-xl app-input text-sm font-semibold flex items-center justify-between gap-2 text-left hover:border-blue-500/50 transition cursor-pointer min-w-0">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <span id="tobuy-edit-location-dot-${item.id}" class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${loc.hex}"></span>
+                    <span id="tobuy-edit-location-label-${item.id}" class="truncate">${escapeHtml(loc.label)}</span>
+                  </span>
+                  <i data-lucide="chevron-down" class="w-4 h-4 opacity-60 shrink-0"></i>
+                </button>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary)">Price</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">₱</span>
+                  <input id="tobuy-edit-price-${item.id}" type="text" inputmode="decimal" value="${item.price}"
+                    class="w-full pl-7 pr-3 py-2 rounded-xl app-input text-sm font-bold mono-num" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary)">Bank / Wallet</label>
+                <select id="tobuy-edit-bank-${item.id}" class="w-full px-3 py-2 rounded-xl app-input text-sm font-semibold">
+                  ${bankOptionsForEdit(item.bank)}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary)">Deadline (Optional)</label>
+                <input id="tobuy-edit-deadline-${item.id}" type="date" value="${item.deadline || ''}"
+                  class="w-full px-3 py-2 rounded-xl app-input text-sm font-semibold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary)">Shop / Link</label>
+                <input id="tobuy-edit-shop-${item.id}" type="text" value="${escapeHtml(item.shopOrLink || '')}" placeholder="Shopee or https://..."
+                  class="w-full px-3 py-2 rounded-xl app-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary)">Vault Bucket</label>
+                <select id="tobuy-edit-vault-cat-${item.id}" class="w-full px-3 py-2 rounded-xl app-input text-sm font-semibold">
+                  <option value="Wants" ${currentVaultVal === 'Wants' ? 'selected' : ''}>Wants</option>
+                  <option value="Dream" ${currentVaultVal === 'Dream' ? 'selected' : ''}>Dream</option>
+                  <option value="Investment" ${currentVaultVal === 'Investment' ? 'selected' : ''}>Investment</option>
+                  <option value="none" ${currentVaultVal === 'none' ? 'selected' : ''}>Not in Vault</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary)">Note / Specs</label>
+              <input id="tobuy-edit-note-${item.id}" type="text" value="${escapeHtml(item.note || '')}" placeholder="Color, size, voucher..."
+                class="w-full px-3 py-2 rounded-xl app-input text-sm" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-3 border-t app-divider">
+            <button type="button" onclick="saveToBuyEdits('${item.id}')"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+              Save Changes
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const shopRaw = String(item.shopOrLink || '').trim();
+      let shopDetailHtml = `<span style="color: var(--text-muted)">—</span>`;
+      if (shopRaw) {
+        const isUrl = /^(https?:\/\/|www\.|[a-z0-9-]+\.(com|ph|net|org|io|co|shop|store))/i.test(shopRaw);
+        if (isUrl) {
+          const href = /^https?:\/\//i.test(shopRaw) ? shopRaw : `https://${shopRaw}`;
+          const linkText = getFriendlyShopPlatformLabel(shopRaw, item.shopLabel);
+          shopDetailHtml = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline inline-flex items-center gap-1 font-semibold truncate max-w-full"><i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${escapeHtml(linkText)}</span></a>`;
+        } else {
+          shopDetailHtml = `<span class="font-semibold break-words">${escapeHtml(shopRaw)}</span>`;
+        }
+      }
+
+      body.innerHTML = `
+        <div class="flex items-start justify-between gap-3 pb-3 border-b app-divider min-w-0">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5 text-xs font-semibold min-w-0" style="color: var(--text-secondary)">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${loc.hex}"></span>
+              <span class="truncate">${escapeHtml(loc.label)}</span>
+              ${item.checked ? `<span class="text-emerald-400 font-bold shrink-0">&bull; Bought</span>` : ''}
+            </div>
+            <h3 class="text-lg font-bold leading-snug break-anywhere ${item.checked ? 'line-through text-emerald-400' : ''}">${escapeHtml(item.title)}</h3>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-base sm:text-lg font-extrabold mono-num ${item.checked ? 'line-through text-emerald-400' : 'text-blue-400'}">${formatPHP(m.price)}</span>
+            <button type="button" onclick="closeToBuyItemModal()" title="Close"
+              class="p-1.5 rounded-lg app-subcard text-slate-400 hover:text-rose-400 transition cursor-pointer shrink-0">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl app-subcard text-xs min-w-0">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Wallet</div>
+            <div class="font-bold mt-0.5 truncate">${escapeHtml(item.bank || 'Maya')}</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Schedule</div>
+            <div class="font-bold mt-0.5 truncate mono-num">${m.hasDeadline ? `${formatCompactRangeLabel(item.deadline, item.deadline)} (${formatPHP(m.weeklyAmount)}/wk)` : 'Own pace'}</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Shop / Link</div>
+            <div class="mt-0.5 truncate">${shopDetailHtml}</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Vault Status</div>
+            <div class="font-bold mt-0.5 truncate ${linkedGoal ? 'text-purple-400' : ''}" ${linkedGoal ? '' : 'style="color: var(--text-muted)"'}>
+              ${linkedGoal ? `${escapeHtml(linkedGoal.category)} (${gm ? gm.pct : 0}%)` : 'Not in Vault'}
+            </div>
+          </div>
+          ${item.note ? `
+            <div class="col-span-2 pt-2 border-t app-divider min-w-0">
+              <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Note</div>
+              <p class="mt-0.5 text-xs leading-relaxed break-anywhere" style="color: var(--text-secondary)">${escapeHtml(item.note)}</p>
+            </div>
+          ` : ''}
+          ${item.ratingSummary ? `
+            <div class="col-span-2 text-[11px]" style="color: var(--text-muted)">${escapeHtml(item.ratingSummary)}</div>
+          ` : ''}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="toggleToBuyChecked('${item.id}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                item.checked
+                  ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-400'
+                  : 'app-subcard hover:border-emerald-500/40 text-emerald-400'
+              }">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              <span>${item.checked ? 'Bought ✓' : 'Mark Bought'}</span>
+            </button>
+            <button type="button" onclick="toggleToBuyGoalVaultSync('${item.id}')"
+              class="px-3 py-1.5 rounded-xl app-subcard hover:border-purple-500/40 text-purple-400 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="vault" class="w-3.5 h-3.5"></i>
+              <span>${linkedGoal ? 'Unlink Vault' : 'Send to Vault'}</span>
+            </button>
+            <button type="button" onclick="openToBuyMoveMenu('item', '${item.id}', this, event)"
+              class="px-3 py-1.5 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="folder-input" class="w-3.5 h-3.5"></i>
+              <span>Move</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 ml-auto">
+            <button type="button" onclick="setToBuyItemModalEdit(true)"
+              class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              <span>Edit</span>
+            </button>
+            <button type="button" onclick="deleteToBuyItem('${item.id}')" title="Delete Item"
+              class="p-2 rounded-xl app-subcard hover:border-rose-500/40 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
     }
 
     function clearToBuySelection() {
@@ -11894,6 +12751,7 @@ npm run dist</div>
       );
       persistUserData(true);
       renderToBuyPage();
+      if (openToBuyItemModalId === itemId) renderToBuyItemModal();
       if (currentPage === 'goals') renderGoalsPage();
       if (currentPage === 'allocation') renderAllocationPage();
       if (window.lucide) lucide.createIcons();
@@ -11903,13 +12761,7 @@ npm run dist</div>
     function toggleToBuyEditMode(itemId) {
       closeToBuyMoveMenu();
       closeToBuyCustomizeMenu();
-      if (editingToBuyIds.has(itemId)) {
-        editingToBuyIds.delete(itemId);
-      } else {
-        editingToBuyIds.add(itemId);
-      }
-      renderToBuyPage();
-      if (window.lucide) lucide.createIcons();
+      openToBuyItemModal(itemId, true);
     }
 
     function saveToBuyEdits(itemId) {
@@ -11968,6 +12820,10 @@ npm run dist</div>
       closeToBuyMoveMenu();
       recordAccountActivity('Edited To Buy Item', `${item.title} (${formatPHP(item.price)})`, false);
       persistUserData(true);
+      if (openToBuyItemModalId === itemId) {
+        toBuyItemModalEditing = false;
+        renderToBuyItemModal();
+      }
       renderToBuyPage();
       if (currentPage === 'goals') renderGoalsPage();
       if (currentPage === 'allocation') renderAllocationPage();
@@ -11985,6 +12841,7 @@ npm run dist</div>
       removeToBuyFromGoalVault(removed, true);
       appState.toBuyItems.splice(idx, 1);
       editingToBuyIds.delete(itemId);
+      if (openToBuyItemModalId === itemId) closeToBuyItemModal();
       closeToBuyMoveMenu();
       recordAccountActivity('Deleted To Buy Item', removed.title, false);
       persistUserData(true);
@@ -12121,6 +12978,76 @@ npm run dist</div>
 
       selectedToBuyIds.clear();
 
+      persistUserData(true);
+      renderToBuyPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Reorder one or more Shopee panels in buy sequence WITHOUT changing their Category/Subcategory color group
+    function reorderToBuyPanelsInOrder(sourceIds, targetItemId, insertAfter = false) {
+      if (!Array.isArray(sourceIds) || sourceIds.length === 0 || !targetItemId) return;
+      const list = appState.toBuyItems || [];
+      const vs = getToBuyViewSettings();
+
+      // If another sort was active, snapshot current visible order into appState.toBuyItems and switch to Manual order
+      if (vs.sortBy !== 'manual') {
+        const visibleDomIds = Array.from(document.querySelectorAll('#tobuy-cards-list [data-tobuy-id]'))
+          .map(el => el.getAttribute('data-tobuy-id'))
+          .filter(Boolean);
+        const byId = new Map(list.map(t => [t.id, t]));
+        const visibleItemsOrdered = visibleDomIds.map(id => byId.get(id)).filter(Boolean);
+        const visibleSet = new Set(visibleDomIds);
+        const rest = list.filter(t => !visibleSet.has(t.id));
+        appState.toBuyItems = [...visibleItemsOrdered, ...rest];
+
+        const nextVs = normalizeToBuyViewSettings({ ...vs, sortBy: 'manual' });
+        appState.toBuyViewSettings = nextVs;
+        try { localStorage.setItem('von_tobuy_view_settings_v1', JSON.stringify(nextVs)); } catch (_e) {}
+      }
+
+      const workingList = appState.toBuyItems || [];
+      const validSourceIds = sourceIds.filter(id => workingList.some(t => t.id === id));
+      if (validSourceIds.length === 0 || validSourceIds.includes(targetItemId)) return;
+
+      const movingItems = [];
+      const remainingItems = [];
+      workingList.forEach(t => {
+        if (validSourceIds.includes(t.id)) {
+          movingItems.push(t);
+        } else {
+          remainingItems.push(t);
+        }
+      });
+      if (movingItems.length === 0) return;
+
+      let toIdx = remainingItems.findIndex(t => t.id === targetItemId);
+      if (toIdx === -1) {
+        remainingItems.push(...movingItems);
+      } else {
+        if (insertAfter) toIdx += 1;
+        remainingItems.splice(toIdx, 0, ...movingItems);
+      }
+
+      appState.toBuyItems = remainingItems;
+
+      const pendingOrdered = remainingItems.filter(t => !t.checked);
+      const firstMoved = movingItems[0];
+      const rankIdx = pendingOrdered.findIndex(t => t.id === firstMoved.id);
+      const rankNum = rankIdx >= 0 ? rankIdx + 1 : null;
+
+      if (movingItems.length === 1) {
+        const rankText = rankNum ? ` to #${rankNum} in Buy Order` : ' in Buy Order';
+        recordAccountActivity('Ordered To Buy Panel', `Moved "${firstMoved.title}"${rankText}`, false);
+        showToast(`Moved "${firstMoved.title}"${rankText}!`);
+      } else {
+        const rankText = rankNum ? ` starting at #${rankNum}` : '';
+        recordAccountActivity('Ordered To Buy Panels', `Reordered ${movingItems.length} panels${rankText}`, false);
+        showToast(`Reordered ${movingItems.length} panels in Buy Order${rankText}!`);
+      }
+
+      if (selectedToBuyIds.size > 0) {
+        selectedToBuyIds.clear();
+      }
       persistUserData(true);
       renderToBuyPage();
       if (window.lucide) lucide.createIcons();
@@ -12512,11 +13439,11 @@ npm run dist</div>
           rowsHtml += `<div class="px-3 py-4 text-center text-sm" style="color: var(--text-muted)">No other categories found.</div>`;
         } else {
           rowsHtml += destCats.map(c => {
-            const dot = getToBuyCategoryColorMeta(c.color).dot;
+            const catHex = getToBuyCategoryHex(c);
             return `
               <button type="button" onclick="handleToBuyMovePopoverSelect('move_sub', '${c.id}', '')"
                 class="w-full px-3 py-2 rounded-xl hover:bg-slate-500/15 text-sm font-semibold flex items-center gap-2.5 text-left transition cursor-pointer">
-                <span class="w-2.5 h-2.5 rounded-full ${dot} shrink-0"></span>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${catHex}"></span>
                 <span class="truncate flex-1">${escapeHtml(c.name)}</span>
               </button>
             `;
@@ -12528,11 +13455,11 @@ npm run dist</div>
           rowsHtml += `<div class="px-3 py-4 text-center text-sm" style="color: var(--text-muted)">Create another category first to nest this inside it.</div>`;
         } else {
           rowsHtml += destCats.map(c => {
-            const dot = getToBuyCategoryColorMeta(c.color).dot;
+            const catHex = getToBuyCategoryHex(c);
             return `
               <button type="button" onclick="handleToBuyMovePopoverSelect('nest_cat', '${c.id}', '')"
                 class="w-full px-3 py-2.5 rounded-xl hover:bg-purple-500/15 text-sm font-semibold flex items-center gap-2.5 text-left transition cursor-pointer">
-                <span class="w-2.5 h-2.5 rounded-full ${dot} shrink-0"></span>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${catHex}"></span>
                 <span class="truncate flex-1">${escapeHtml(c.name)}</span>
                 <span class="text-xs text-purple-400 shrink-0">&rarr; Sub</span>
               </button>
@@ -12545,7 +13472,7 @@ npm run dist</div>
           rowsHtml += `<div class="px-3 py-4 text-center text-sm" style="color: var(--text-muted)">No categories yet. Add one above first.</div>`;
         } else {
           categories.forEach(c => {
-            const dot = getToBuyCategoryColorMeta(c.color).dot;
+            const catHex = getToBuyCategoryHex(c);
             const subcats = Array.isArray(c.subcategories) ? c.subcategories : [];
             const catMatches = !q || c.name.toLowerCase().includes(q);
             const matchingSubs = subcats.filter(sc => !q || sc.name.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
@@ -12556,18 +13483,20 @@ npm run dist</div>
             rowsHtml += `
               <button type="button" onclick="handleToBuyMovePopoverSelect('${actionType}', '${c.id}', '')"
                 class="w-full px-3 py-2 rounded-xl ${isCatSelected ? 'bg-blue-500/15 text-blue-400' : 'hover:bg-slate-500/15'} text-sm font-semibold flex items-center gap-2.5 text-left transition cursor-pointer">
-                <span class="w-2.5 h-2.5 rounded-full ${dot} shrink-0"></span>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${catHex}"></span>
                 <span class="truncate flex-1">${escapeHtml(c.name)}</span>
                 ${isCatSelected ? '<i data-lucide="check" class="w-4 h-4 text-blue-400 shrink-0"></i>' : ''}
               </button>
             `;
 
-            matchingSubs.forEach(sc => {
+            matchingSubs.forEach((sc) => {
+              const subIdx = subcats.findIndex(item => item.id === sc.id);
+              const subHex = getToBuySubcategoryHex(c, sc, Math.max(0, subIdx));
               const isSubSelected = currentCatId === c.id && currentSubId === sc.id;
               rowsHtml += `
                 <button type="button" onclick="handleToBuyMovePopoverSelect('${actionType}', '${c.id}', '${sc.id}')"
                   class="w-full pl-8 pr-3 py-1.5 rounded-xl ${isSubSelected ? 'bg-purple-500/15 text-purple-300' : 'hover:bg-slate-500/15'} text-sm font-medium flex items-center gap-2 text-left transition cursor-pointer">
-                  <i data-lucide="corner-down-right" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${subHex}"></span>
                   <span class="truncate flex-1">${escapeHtml(sc.name)}</span>
                   ${isSubSelected ? '<i data-lucide="check" class="w-4 h-4 text-purple-400 shrink-0"></i>' : ''}
                 </button>
@@ -12607,9 +13536,9 @@ npm run dist</div>
 
     function clearAllToBuyDragHighlights() {
       document.querySelectorAll('.tobuy-item-row, .tobuy-card').forEach(el => {
-        el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+        el.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
       });
-      document.querySelectorAll('.tobuy-category-panel').forEach(el => {
+      document.querySelectorAll('.tobuy-category-panel, .tobuy-legend-chip').forEach(el => {
         el.classList.remove('cat-dragging', 'cat-drag-over-top', 'cat-drag-over-bottom', 'cat-drag-over-left', 'cat-drag-over-right', 'cat-nest-target', 'task-drop-active');
       });
       document.querySelectorAll('.tobuy-category-dropzone').forEach(el => {
@@ -12624,9 +13553,13 @@ npm run dist</div>
       setToBuyPromoteDropzoneVisible(false);
     }
 
-    // ---- HTML5 Drag & Drop Handlers (ONLY Initiated from Drag Handles so Text Highlighting Always Works!) ----
+    // ---- HTML5 Drag & Drop Handlers (Whole Panel Draggable; Controls & Text Inputs Protected) ----
     function handleToBuyDragStart(e, itemId) {
       if (editingToBuyIds.has(itemId)) {
+        e.preventDefault();
+        return;
+      }
+      if (e.target && e.target.closest('input, button, select, textarea, a')) {
         e.preventDefault();
         return;
       }
@@ -12649,7 +13582,7 @@ npm run dist</div>
         sourceSubId: item ? (item.subcategoryId || '') : ''
       };
 
-      const rowEl = e.currentTarget.closest('[data-tobuy-id]') || document.querySelector(`[data-tobuy-id="${itemId}"]`);
+      const rowEl = (e.currentTarget && e.currentTarget.closest('[data-tobuy-id]')) || document.querySelector(`[data-tobuy-id="${itemId}"]`);
       if (e.dataTransfer) {
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', `tasks:${idsToDrag.join(',')}`);
@@ -12660,13 +13593,13 @@ npm run dist</div>
             dragGhost.style.top = '-9999px';
             dragGhost.style.left = '-9999px';
             dragGhost.className = 'px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-2xl flex items-center gap-2 pointer-events-none z-[9999]';
-            dragGhost.innerHTML = `<span>Moving ${idsToDrag.length} items</span>`;
+            dragGhost.innerHTML = `<span>Moving ${idsToDrag.length} panels</span>`;
             document.body.appendChild(dragGhost);
             e.dataTransfer.setDragImage(dragGhost, 24, 18);
             setTimeout(() => { if (dragGhost.parentNode) dragGhost.remove(); }, 150);
           } catch (_e) {}
         } else if (rowEl && e.dataTransfer.setDragImage) {
-          try { e.dataTransfer.setDragImage(rowEl, 24, 18); } catch (_e) {}
+          try { e.dataTransfer.setDragImage(rowEl, 28, 22); } catch (_e) {}
         }
       }
 
@@ -12688,23 +13621,35 @@ npm run dist</div>
       const card = e.currentTarget;
       if (!card) return;
       const rect = card.getBoundingClientRect();
-      const midY = rect.top + rect.height / 2;
-      document.querySelectorAll('.tobuy-item-row, .tobuy-card').forEach(el => el.classList.remove('drag-over-top', 'drag-over-bottom'));
-      card.classList.add(e.clientY < midY ? 'drag-over-top' : 'drag-over-bottom');
+      const isHorizontalGrid = toBuyViewMode !== 'board';
 
-      document.querySelectorAll('.tobuy-category-panel, .tobuy-subcategory-panel').forEach(p => p.classList.remove('task-drop-active'));
-      const subPanel = card.closest('.tobuy-subcategory-panel');
-      if (subPanel) {
-        subPanel.classList.add('task-drop-active');
+      document.querySelectorAll('.tobuy-item-row, .tobuy-card').forEach(el => {
+        el.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
+      });
+
+      if (isHorizontalGrid) {
+        const midX = rect.left + rect.width / 2;
+        card.classList.add(e.clientX < midX ? 'drag-over-left' : 'drag-over-right');
+        document.querySelectorAll('.tobuy-category-panel, .tobuy-subcategory-panel, .tobuy-legend-chip').forEach(p => p.classList.remove('task-drop-active'));
       } else {
-        const catPanel = card.closest('.tobuy-category-panel');
-        if (catPanel) catPanel.classList.add('task-drop-active');
+        const midY = rect.top + rect.height / 2;
+        card.classList.add(e.clientY < midY ? 'drag-over-top' : 'drag-over-bottom');
+        document.querySelectorAll('.tobuy-category-panel, .tobuy-subcategory-panel').forEach(p => p.classList.remove('task-drop-active'));
+        const subPanel = card.closest('.tobuy-subcategory-panel');
+        if (subPanel) {
+          subPanel.classList.add('task-drop-active');
+        } else {
+          const catPanel = card.closest('.tobuy-category-panel');
+          if (catPanel) catPanel.classList.add('task-drop-active');
+        }
       }
     }
 
     function handleToBuyDragLeave(e) {
       const card = e.currentTarget;
-      if (card) card.classList.remove('drag-over-top', 'drag-over-bottom');
+      if (card && !card.contains(e.relatedTarget)) {
+        card.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
+      }
     }
 
     function handleToBuyDrop(e, targetId) {
@@ -12713,10 +13658,13 @@ npm run dist</div>
       e.stopPropagation();
 
       const card = e.currentTarget;
+      const isHorizontalGrid = toBuyViewMode !== 'board';
       let insertAfter = false;
       if (card) {
         const rect = card.getBoundingClientRect();
-        insertAfter = e.clientY >= (rect.top + rect.height / 2);
+        insertAfter = isHorizontalGrid
+          ? e.clientX >= (rect.left + rect.width / 2)
+          : e.clientY >= (rect.top + rect.height / 2);
       }
 
       const rawTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
@@ -12739,10 +13687,15 @@ npm run dist</div>
 
       toBuyDragState = { type: null, id: null, ids: [], sourceCatId: null, sourceSubId: null };
       draggedToBuyId = null;
+      toBuyLastDragEndedAt = Date.now();
       clearAllToBuyDragHighlights();
 
       if (ids && ids.length > 0 && targetItem && !ids.includes(targetId)) {
-        moveMultipleToBuyTasksToTarget(ids, targetCatId, targetId, insertAfter, targetSubId);
+        if (isHorizontalGrid) {
+          reorderToBuyPanelsInOrder(ids, targetId, insertAfter);
+        } else {
+          moveMultipleToBuyTasksToTarget(ids, targetCatId, targetId, insertAfter, targetSubId);
+        }
       }
     }
 
@@ -12750,6 +13703,7 @@ npm run dist</div>
       if (e) e.stopPropagation();
       toBuyDragState = { type: null, id: null, ids: [], sourceCatId: null, sourceSubId: null };
       draggedToBuyId = null;
+      toBuyLastDragEndedAt = Date.now();
       clearAllToBuyDragHighlights();
       if (window.lucide) lucide.createIcons();
     }
@@ -12793,7 +13747,7 @@ npm run dist</div>
         const subPanel = document.querySelector(`[data-tobuy-sub-panel="${subId}"]`);
         if (!subPanel) return;
 
-        document.querySelectorAll('.tobuy-category-panel, .tobuy-category-dropzone, .tobuy-subcategory-panel, .tobuy-subcategory-dropzone')
+        document.querySelectorAll('.tobuy-category-panel, .tobuy-category-dropzone, .tobuy-subcategory-panel, .tobuy-subcategory-dropzone, .tobuy-legend-chip')
           .forEach(p => p.classList.remove('task-drop-active'));
         subPanel.classList.add('task-drop-active');
         const zone = subPanel.querySelector('.tobuy-subcategory-dropzone');
@@ -12820,7 +13774,7 @@ npm run dist</div>
 
     function handleSubcategoryContainerDrop(e, catId, subId) {
       const rawTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
-      const activeType = toBuyDragState.type || (rawTransfer.startsWith('sub:') ? 'subcategory' : (rawTransfer.startsWith('task:') ? 'task' : null));
+      const activeType = toBuyDragState.type || (rawTransfer.startsWith('sub:') ? 'subcategory' : ((rawTransfer.startsWith('task:') || rawTransfer.startsWith('tasks:')) ? 'task' : null));
       if (activeType !== 'task' && activeType !== 'subcategory') return;
       e.preventDefault();
       e.stopPropagation();
@@ -12840,6 +13794,7 @@ npm run dist</div>
         }
         toBuyDragState = { type: null, id: null, ids: [], sourceCatId: null, sourceSubId: null };
         draggedToBuyId = null;
+        toBuyLastDragEndedAt = Date.now();
         clearAllToBuyDragHighlights();
         if (ids && ids.length > 0) {
           moveMultipleToBuyTasksToTarget(ids, catId, null, false, subId);
@@ -12941,7 +13896,7 @@ npm run dist</div>
       if (!panel) return;
 
       if (toBuyDragState.type === 'task') {
-        document.querySelectorAll('.tobuy-category-panel, .tobuy-category-dropzone, .tobuy-subcategory-panel, .tobuy-subcategory-dropzone')
+        document.querySelectorAll('.tobuy-category-panel, .tobuy-category-dropzone, .tobuy-subcategory-panel, .tobuy-subcategory-dropzone, .tobuy-legend-chip')
           .forEach(p => p.classList.remove('task-drop-active'));
         panel.classList.add('task-drop-active');
         const zone = panel.querySelector('.tobuy-category-dropzone');
@@ -12999,6 +13954,7 @@ npm run dist</div>
 
       toBuyDragState = { type: null, id: null, ids: [], sourceCatId: null, sourceSubId: null };
       draggedToBuyId = null;
+      toBuyLastDragEndedAt = Date.now();
       clearAllToBuyDragHighlights();
 
       if (activeType === 'task' && ids && ids.length > 0) {
@@ -13019,7 +13975,7 @@ npm run dist</div>
       clearAllToBuyDragHighlights();
     }
 
-    // ---- Mobile / Touch Drag Support for Tasks, Subcategories & Categories (Including Category-to-Subcategory Nesting!) ----
+    // ---- Mobile / Touch Drag Support for Tasks, Subcategories & Categories (Including Grid Buy-Order & Category-Chip Drops) ----
     function handleToBuyTouchStart(e, itemId) {
       if (editingToBuyIds.has(itemId)) return;
       e.stopPropagation();
@@ -13041,9 +13997,12 @@ npm run dist</div>
       e.preventDefault();
       const touch = e.touches && e.touches[0];
       if (!touch) return;
+      const isHorizontalGrid = toBuyViewMode !== 'board';
 
-      document.querySelectorAll('.tobuy-item-row, .tobuy-card').forEach(el => el.classList.remove('drag-over-top', 'drag-over-bottom'));
-      document.querySelectorAll('.tobuy-category-panel, .tobuy-category-dropzone, .tobuy-subcategory-panel, .tobuy-subcategory-dropzone')
+      document.querySelectorAll('.tobuy-item-row, .tobuy-card').forEach(el => {
+        el.classList.remove('drag-over-top', 'drag-over-bottom', 'drag-over-left', 'drag-over-right');
+      });
+      document.querySelectorAll('.tobuy-category-panel, .tobuy-category-dropzone, .tobuy-subcategory-panel, .tobuy-subcategory-dropzone, .tobuy-legend-chip')
         .forEach(el => el.classList.remove('task-drop-active'));
 
       const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
@@ -13055,7 +14014,7 @@ npm run dist</div>
         targetSubPanel.classList.add('task-drop-active');
         const subZone = targetSubPanel.querySelector('.tobuy-subcategory-dropzone');
         if (subZone) subZone.classList.add('task-drop-active');
-      } else if (targetPanel) {
+      } else if (targetPanel && (!isHorizontalGrid || targetPanel.classList.contains('tobuy-legend-chip'))) {
         targetPanel.classList.add('task-drop-active');
         const zone = targetPanel.querySelector('.tobuy-category-dropzone');
         if (zone) zone.classList.add('task-drop-active');
@@ -13065,7 +14024,11 @@ npm run dist</div>
         const ids = toBuyTouchDragState.ids || [toBuyTouchDragState.id];
         if (tId && !ids.includes(tId)) {
           const rect = targetCard.getBoundingClientRect();
-          targetCard.classList.add(touch.clientY < rect.top + rect.height / 2 ? 'drag-over-top' : 'drag-over-bottom');
+          if (isHorizontalGrid) {
+            targetCard.classList.add(touch.clientX < rect.left + rect.width / 2 ? 'drag-over-left' : 'drag-over-right');
+          } else {
+            targetCard.classList.add(touch.clientY < rect.top + rect.height / 2 ? 'drag-over-top' : 'drag-over-bottom');
+          }
         }
       }
     }
@@ -13075,7 +14038,9 @@ npm run dist</div>
       const ids = toBuyTouchDragState.ids && toBuyTouchDragState.ids.length > 0 ? toBuyTouchDragState.ids : [toBuyTouchDragState.id];
       toBuyTouchDragState = { type: null, id: null, ids: [], sourceCatId: null, sourceSubId: null };
       touchDragToBuyId = null;
+      toBuyLastDragEndedAt = Date.now();
 
+      const isHorizontalGrid = toBuyViewMode !== 'board';
       const touch = e.changedTouches && e.changedTouches[0];
       let targetItemId = null;
       let targetCatId = null;
@@ -13091,7 +14056,9 @@ npm run dist</div>
         if (targetCard) {
           targetItemId = targetCard.getAttribute('data-tobuy-id');
           const rect = targetCard.getBoundingClientRect();
-          insertAfter = touch.clientY >= (rect.top + rect.height / 2);
+          insertAfter = isHorizontalGrid
+            ? touch.clientX >= (rect.left + rect.width / 2)
+            : touch.clientY >= (rect.top + rect.height / 2);
           const targetItem = (appState.toBuyItems || []).find(t => t.id === targetItemId);
           targetCatId = targetItem ? targetItem.categoryId : null;
           targetSubId = targetItem ? (targetItem.subcategoryId || '') : '';
@@ -13106,7 +14073,11 @@ npm run dist</div>
 
       clearAllToBuyDragHighlights();
       if (targetItemId && !ids.includes(targetItemId)) {
-        moveMultipleToBuyTasksToTarget(ids, targetCatId, targetItemId, insertAfter, targetSubId);
+        if (isHorizontalGrid) {
+          reorderToBuyPanelsInOrder(ids, targetItemId, insertAfter);
+        } else {
+          moveMultipleToBuyTasksToTarget(ids, targetCatId, targetItemId, insertAfter, targetSubId);
+        }
       } else if (targetCatId) {
         moveMultipleToBuyTasksToTarget(ids, targetCatId, null, false, targetSubId);
       }
@@ -13516,8 +14487,8 @@ npm run dist</div>
             <div class="grid grid-cols-2 gap-1.5">
               <button type="button" onclick="setToBuyViewModeFromCustomize('list')"
                 class="px-2.5 py-2 rounded-xl font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${toBuyViewMode === 'list' ? 'bg-blue-600 text-white' : 'app-subcard hover:border-blue-500/40'}">
-                <i data-lucide="list" class="w-3.5 h-3.5"></i>
-                <span>List</span>
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                <span>Grid</span>
               </button>
               <button type="button" onclick="setToBuyViewModeFromCustomize('board')"
                 class="px-2.5 py-2 rounded-xl font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${toBuyViewMode === 'board' ? 'bg-blue-600 text-white' : 'app-subcard hover:border-blue-500/40'}">
@@ -13615,261 +14586,428 @@ npm run dist</div>
 
     function buildToBuyTaskCardHTML(item, catItemsList, options = {}) {
       const isBoard = !!options.boardMode;
+      const buyRank = options.buyRank || null;
       const vs = getToBuyViewSettings();
       const props = vs.properties || DEFAULT_TOBUY_VIEW_SETTINGS.properties;
+      const m = calculateToBuyMetrics(item);
+      const loc = getToBuyLocationDisplay(item.categoryId, item.subcategoryId || '');
+      const borderHex = loc.hex;
+      const linkedGoal = findLinkedGoalForToBuyItem(item);
+      const isSelected = selectedToBuyIds.has(item.id);
       const isCompact = vs.density === 'compact';
 
-      const m = calculateToBuyMetrics(item);
-      const linkedGoal = findLinkedGoalForToBuyItem(item);
-      const gm = linkedGoal ? calculateGoalMetrics(linkedGoal) : null;
-      const isEditing = editingToBuyIds.has(item.id);
-      const idxInCat = catItemsList.findIndex(t => t.id === item.id);
-      const isFirst = idxInCat <= 0;
-      const isLast = idxInCat === catItemsList.length - 1;
+      const shopRaw = String(item.shopOrLink || '').trim();
+      let shopTag = '';
+      if (shopRaw) {
+        shopTag = /^(https?:\/\/|www\.|[a-z0-9-]+\.(com|ph|net|org|io|co|shop|store))/i.test(shopRaw)
+          ? getFriendlyShopPlatformLabel(shopRaw, item.shopLabel)
+          : shopRaw;
+      }
 
-      const bankOptionsForEdit = (currentBank) => (appState.banks || []).map(b =>
-        `<option value="${escapeHtml(b.name)}" ${b.name === currentBank ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
-      ).join('');
+      const cardClasses = `tobuy-item-row tobuy-card tobuy-shopee-card group app-card rounded-2xl overflow-hidden flex flex-col min-w-0 ${item.checked ? 'opacity-65' : ''}`;
 
-      if (isEditing) {
-        const loc = getToBuyLocationDisplay(item.categoryId, item.subcategoryId || '');
-        const currentVaultVal = linkedGoal ? linkedGoal.category : (item.goalCategory || 'none');
+      const selectedShadow = isSelected
+        ? `box-shadow: 0 0 0 3px ${hexToRgba(borderHex, 0.45)}, 0 10px 22px -6px ${hexToRgba(borderHex, 0.35)};`
+        : '';
+      const cardStyle = `border: 2px solid ${borderHex}; ${selectedShadow}`;
+      const tintStyle = `background: linear-gradient(135deg, ${hexToRgba(borderHex, isSelected ? 0.24 : 0.16)} 0%, ${hexToRgba(borderHex, 0.04)} 100%);`;
+      const iconBgStyle = `background: ${hexToRgba(borderHex, 0.18)}; color: ${borderHex};`;
+
+      if (isBoard) {
         return `
-          <div data-tobuy-id="${item.id}" class="tobuy-item-row app-subcard rounded-xl p-3.5 space-y-3 border border-blue-500/45 my-1.5 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-bold text-blue-400">Edit Item</span>
-              <button type="button" onclick="toggleToBuyEditMode('${item.id}')" class="text-xs font-semibold text-slate-400 hover:text-rose-400 cursor-pointer">Cancel</button>
-            </div>
-
-            <div class="grid grid-cols-1 ${isBoard ? '' : 'sm:grid-cols-12'} gap-2.5 min-w-0">
-              <input id="tobuy-edit-title-${item.id}" type="text" value="${escapeHtml(item.title)}"
-                class="${isBoard ? '' : 'sm:col-span-5'} min-w-0 px-3 py-2 rounded-xl app-input text-sm font-bold" />
-
-              <div class="${isBoard ? '' : 'sm:col-span-4'} min-w-0">
-                <input type="hidden" id="tobuy-edit-category-${item.id}" value="${escapeHtml(loc.catId)}" />
-                <input type="hidden" id="tobuy-edit-subcategory-${item.id}" value="${escapeHtml(loc.subId)}" />
-                <button type="button" onclick="openToBuyMoveMenu('edit', '${item.id}', this, event)"
-                  class="w-full px-3 py-2 rounded-xl app-input text-sm font-semibold flex items-center justify-between gap-2 text-left hover:border-blue-500/50 transition cursor-pointer min-w-0">
-                  <span class="flex items-center gap-2 min-w-0">
-                    <span id="tobuy-edit-location-dot-${item.id}" class="w-2.5 h-2.5 rounded-full ${loc.dot} shrink-0"></span>
-                    <span id="tobuy-edit-location-label-${item.id}" class="truncate">${escapeHtml(loc.label)}</span>
-                  </span>
-                  <i data-lucide="chevron-down" class="w-4 h-4 opacity-60 shrink-0"></i>
-                </button>
+          <div data-tobuy-id="${item.id}"
+            data-tobuy-item-cat="${escapeHtml(loc.catId)}"
+            data-tobuy-item-sub="${escapeHtml(loc.subId)}"
+            draggable="true"
+            ondragstart="handleToBuyDragStart(event, '${item.id}')"
+            ondragend="handleToBuyDragEnd(event)"
+            style="${cardStyle}"
+            onclick="handleToBuyItemClick('${item.id}', event)"
+            ondragover="handleToBuyDragOver(event, '${item.id}')"
+            ondragleave="handleToBuyDragLeave(event)"
+            ondrop="handleToBuyDrop(event, '${item.id}')"
+            title="Drag anywhere on panel to reorder or move • Click for full details"
+            class="${cardClasses} p-2.5 gap-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <div
+                ontouchstart="handleToBuyTouchStart(event, '${item.id}')"
+                ontouchmove="handleToBuyTouchMove(event)"
+                ontouchend="handleToBuyTouchEnd(event)"
+                onclick="toggleToBuySelected('${item.id}', event)"
+                class="tobuy-drag-handle p-1 -ml-1 rounded-md text-slate-400 hover:text-blue-400 shrink-0 touch-none">
+                <i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i>
               </div>
-
-              <div class="${isBoard ? '' : 'sm:col-span-3'} relative min-w-0">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">₱</span>
-                <input id="tobuy-edit-price-${item.id}" type="text" inputmode="decimal" value="${item.price}"
-                  class="w-full pl-7 pr-3 py-2 rounded-xl app-input text-sm font-bold mono-num" />
-              </div>
+              <input type="checkbox" ${item.checked ? 'checked' : ''}
+                onclick="event.stopPropagation()"
+                onchange="toggleToBuyChecked('${item.id}')"
+                class="aesthetic-checkbox shrink-0" />
+              <h4 class="text-xs sm:text-sm font-semibold leading-snug line-clamp-2 break-anywhere min-w-0 flex-1 ${item.checked ? 'line-through text-emerald-400' : ''}">
+                ${buyRank && !item.checked ? `<span class="mono-num text-[11px] font-bold opacity-60 mr-1">#${buyRank}</span>` : ''}${escapeHtml(item.title)}
+              </h4>
             </div>
-
-            <div class="grid grid-cols-1 ${isBoard ? '' : 'sm:grid-cols-4'} gap-2.5 min-w-0">
-              <input id="tobuy-edit-shop-${item.id}" type="text" value="${escapeHtml(item.shopOrLink || '')}" placeholder="Shop or https://..."
-                class="min-w-0 px-3 py-2 rounded-xl app-input text-sm" />
-              <input id="tobuy-edit-deadline-${item.id}" type="date" value="${item.deadline || ''}"
-                class="min-w-0 px-3 py-2 rounded-xl app-input text-sm font-semibold" />
-              <select id="tobuy-edit-bank-${item.id}" class="min-w-0 px-3 py-2 rounded-xl app-input text-sm font-semibold">
-                ${bankOptionsForEdit(item.bank)}
-              </select>
-              <select id="tobuy-edit-vault-cat-${item.id}" title="Vault Bucket" class="min-w-0 px-3 py-2 rounded-xl app-input text-sm font-semibold">
-                <option value="Wants" ${currentVaultVal === 'Wants' ? 'selected' : ''}>Vault: Wants</option>
-                <option value="Dream" ${currentVaultVal === 'Dream' ? 'selected' : ''}>Vault: Dream</option>
-                <option value="Investment" ${currentVaultVal === 'Investment' ? 'selected' : ''}>Vault: Investment</option>
-                <option value="none" ${currentVaultVal === 'none' ? 'selected' : ''}>Not in Vault</option>
-              </select>
-            </div>
-
-            <input id="tobuy-edit-note-${item.id}" type="text" value="${escapeHtml(item.note || '')}" placeholder="Note / specs..."
-              class="w-full px-3 py-2 rounded-xl app-input text-sm" />
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-end gap-2 pt-1">
-              <button type="button" onclick="saveToBuyEdits('${item.id}')"
-                class="w-full sm:w-auto px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition cursor-pointer">
-                Save &amp; Sync
-              </button>
+            <div class="flex items-center justify-between gap-2 text-[11px] pl-1 pt-1 border-t app-divider min-w-0">
+              <span class="inline-flex items-center gap-1 min-w-0 truncate" style="color: var(--text-secondary)">
+                <span data-tobuy-card-dot class="w-2 h-2 rounded-full shrink-0" style="background-color: ${borderHex}"></span>
+                <span class="truncate">${escapeHtml(loc.subName || loc.catName)}</span>
+              </span>
+              ${props.price ? `<span class="font-bold mono-num shrink-0 ${item.checked ? 'line-through text-emerald-400' : 'text-blue-400'}">${formatPHP(m.price)}</span>` : ''}
             </div>
           </div>
         `;
       }
 
-      const shopRaw = String(item.shopOrLink || '').trim();
-      let shopInlineHtml = '';
-      if (props.shopLink && shopRaw) {
-        const isUrl = /^(https?:\/\/|www\.|[a-z0-9-]+\.(com|ph|net|org|io|co|shop|store))/i.test(shopRaw);
-        if (isUrl) {
-          const href = /^https?:\/\//i.test(shopRaw) ? shopRaw : `https://${shopRaw}`;
-          const linkText = getFriendlyShopPlatformLabel(shopRaw, item.shopLabel);
-          shopInlineHtml = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(item.ratingSummary || href)}" class="text-blue-400 hover:underline inline-flex items-center gap-1 min-w-0 max-w-full sm:max-w-[200px] truncate"><i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${escapeHtml(linkText)}</span></a>`;
-        } else {
-          shopInlineHtml = `<span class="truncate max-w-full sm:max-w-[160px]">${escapeHtml(shopRaw)}</span>`;
-        }
-      }
-
-      const metaTokens = [];
-      if (props.bank) {
-        metaTokens.push(`<span class="font-medium truncate max-w-full sm:max-w-[140px]" style="color: var(--text-secondary)">${escapeHtml(item.bank || 'Maya')}</span>`);
-      }
-      if (props.priceBasis && item.priceEstimated) {
-        metaTokens.push(`<span class="text-purple-500 dark:text-purple-300 font-medium whitespace-nowrap">Est.${item.priceBasis ? ` (${escapeHtml(item.priceBasis)})` : ''}</span>`);
-      }
-      if (props.ratings && item.ratingSummary) {
-        metaTokens.push(`<span class="text-amber-500 dark:text-amber-400 font-semibold">${escapeHtml(item.ratingSummary)}</span>`);
-      }
-      if (shopInlineHtml) {
-        metaTokens.push(shopInlineHtml);
-      }
-      if (props.deadline && m.hasDeadline) {
-        metaTokens.push(`<span class="${m.isOverdue ? 'text-rose-400' : 'text-amber-500 dark:text-amber-400'} mono-num whitespace-nowrap">Due ${formatCompactRangeLabel(item.deadline, item.deadline)} (${m.weeksLeft}w)</span>`);
-      }
-      if (props.weeklyPace && m.weeklyAmount > 0) {
-        metaTokens.push(`<span class="mono-num whitespace-nowrap">${formatPHP(m.weeklyAmount)}/wk</span>`);
-      }
-      if (props.status && item.checked) {
-        metaTokens.push(`<span class="text-emerald-500 dark:text-emerald-400 font-semibold">Bought</span>`);
-      }
-      const metaLineHtml = metaTokens.join(`<span aria-hidden="true">&middot;</span>`);
-
-      let vaultControlHtml = '';
-      if (props.vaultProgress) {
-        if (linkedGoal && gm) {
-          vaultControlHtml = `
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 min-w-0 max-w-full">
-              <select onchange="changeToBuyItemVaultCategory('${item.id}', this.value)" title="Change Vault Category"
-                class="px-2 py-1 rounded-lg app-subcard border border-purple-500/35 text-purple-600 dark:text-purple-300 text-xs font-semibold cursor-pointer max-w-full">
-                <option value="Wants" ${linkedGoal.category === 'Wants' ? 'selected' : ''}>Wants Vault</option>
-                <option value="Dream" ${linkedGoal.category === 'Dream' ? 'selected' : ''}>Dream Vault</option>
-                <option value="Investment" ${linkedGoal.category === 'Investment' ? 'selected' : ''}>Invest Vault</option>
-              </select>
-              <div class="inline-flex items-center gap-1.5 text-xs mono-num whitespace-nowrap" style="color: var(--text-secondary)">
-                <span class="w-12 sm:w-14 h-1.5 rounded-full overflow-hidden app-subcard inline-block align-middle shrink-0">
-                  <span class="bg-emerald-400 h-full block rounded-full" style="width: ${gm.pct}%"></span>
-                </span>
-                <span class="font-semibold text-emerald-500 dark:text-emerald-400">${formatPHP(gm.saved)}</span>
-                <span style="color: var(--text-muted)">/ ${formatPHP(gm.target)} (${gm.pct}%)</span>
-              </div>
-              <div class="inline-flex items-center gap-2 shrink-0">
-                <button type="button" onclick="navigateTo('goals')"
-                  class="text-xs font-semibold text-purple-500 dark:text-purple-400 hover:underline cursor-pointer whitespace-nowrap py-0.5">
-                  Vault &rarr;
-                </button>
-                <button type="button" onclick="navigateTo('allocation')"
-                  class="text-xs font-semibold text-blue-500 dark:text-blue-400 hover:underline cursor-pointer whitespace-nowrap py-0.5">
-                  Divide &rarr;
-                </button>
-                <button type="button" onclick="toggleToBuyGoalVaultSync('${item.id}')" title="Unlink from Vault"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                  <i data-lucide="unlink" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
-          `;
-        } else if (item.syncedToFixed && !item.checked) {
-          vaultControlHtml = `
-            <button type="button" onclick="toggleToBuyFixedSync('${item.id}')"
-              title="Move out of Fixed Expenses directly into Wants / Dreams / Invest Vault"
-              class="px-2.5 py-1.5 rounded-lg bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/35 text-amber-600 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
-              <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Move Fixed &rarr; Vault</span>
-            </button>
-          `;
-        } else {
-          vaultControlHtml = `
-            <button type="button" onclick="toggleToBuyGoalVaultSync('${item.id}')"
-              title="Send directly to Wants / Dreams / Invest Vault to divide or save at your own pace"
-              class="px-2.5 py-1.5 rounded-lg hover:bg-purple-500/15 text-purple-500 dark:text-purple-400 text-xs font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0">
-              <i data-lucide="vault" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Send to Vault</span>
-            </button>
-          `;
-        }
-      }
-
-      const isSelected = selectedToBuyIds.has(item.id);
-      const rowContainerClasses = isBoard
-        ? `tobuy-item-row app-subcard rounded-xl ${isCompact ? 'p-2.5 space-y-2' : 'p-3 space-y-2.5'} min-w-0 transition-all ${item.checked ? 'opacity-60' : ''} ${isSelected ? 'border-2 border-blue-500 bg-blue-500/15 ring-2 ring-blue-500/40 shadow-lg' : ''}`
-        : `tobuy-item-row ${isCompact ? 'py-2.5 px-3 space-y-1.5' : 'py-3 px-3 space-y-2'} rounded-xl hover:bg-slate-500/[0.06] border-b app-divider last:border-b-0 min-w-0 transition-all ${item.checked ? 'opacity-60' : ''} ${isSelected ? 'border-2 border-blue-500 bg-blue-500/15 ring-2 ring-blue-500/40 shadow-md' : ''}`;
+      const topRightMeta = item.checked
+        ? `<span class="text-[11px] font-bold text-emerald-400">Bought</span>`
+        : (buyRank
+          ? `<span class="mono-num text-[11px] font-bold" style="color: var(--text-secondary)">#${buyRank}${linkedGoal ? ' &middot; Vault' : ''}</span>`
+          : (linkedGoal ? `<span class="text-[11px] font-bold text-purple-400">Vault</span>` : ''));
 
       return `
         <div data-tobuy-id="${item.id}"
-          onclick="toggleToBuySelected('${item.id}', event)"
+          data-tobuy-item-cat="${escapeHtml(loc.catId)}"
+          data-tobuy-item-sub="${escapeHtml(loc.subId)}"
+          draggable="true"
+          ondragstart="handleToBuyDragStart(event, '${item.id}')"
+          ondragend="handleToBuyDragEnd(event)"
+          style="${cardStyle}"
+          onclick="handleToBuyItemClick('${item.id}', event)"
           ondragover="handleToBuyDragOver(event, '${item.id}')"
           ondragleave="handleToBuyDragLeave(event)"
           ondrop="handleToBuyDrop(event, '${item.id}')"
-          class="${rowContainerClasses} cursor-pointer">
+          title="Drag panel to arrange buy-next order • Click to open details • Click grip to multi-select"
+          class="${cardClasses}">
 
-          <!-- Row 1: Drag Handle (ONLY draggable element!) + Checkbox + Title + Price -->
-          <div class="flex items-start gap-2 sm:gap-2.5 min-w-0">
-            <div draggable="true"
-              ondragstart="handleToBuyDragStart(event, '${item.id}')"
-              ondragend="handleToBuyDragEnd(event)"
-              ontouchstart="handleToBuyTouchStart(event, '${item.id}')"
-              ontouchmove="handleToBuyTouchMove(event)"
-              ontouchend="handleToBuyTouchEnd(event)"
-              title="${isSelected && selectedToBuyIds.size > 1 ? `Drag ${selectedToBuyIds.size} selected items together to a category or subcategory` : 'Drag to reorder or move to another category'}"
-              class="tobuy-drag-handle mt-0.5 p-1 -ml-1 rounded-lg ${isSelected ? 'text-blue-500 dark:text-blue-400 bg-blue-500/20' : 'text-slate-400 hover:text-blue-400'} shrink-0 touch-none transition">
-              <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+          <!-- Shopee-Style Top Category-Tinted Visual Header -->
+          <div data-tobuy-card-tint style="${tintStyle}"
+            class="${isCompact ? 'h-14' : 'h-20 sm:h-24'} relative flex items-center justify-center px-2.5 border-b app-divider shrink-0">
+            <div class="absolute top-2 left-2 flex items-center gap-1">
+              <div
+                ontouchstart="handleToBuyTouchStart(event, '${item.id}')"
+                ontouchmove="handleToBuyTouchMove(event)"
+                ontouchend="handleToBuyTouchEnd(event)"
+                onclick="toggleToBuySelected('${item.id}', event)"
+                title="${isSelected && selectedToBuyIds.size > 1 ? `Drag ${selectedToBuyIds.size} selected panels together` : 'Click grip to multi-select • Drag panel to arrange buy order'}"
+                class="tobuy-drag-handle p-1 rounded-lg backdrop-blur-xs transition touch-none ${isSelected ? 'bg-blue-600 text-white' : 'bg-black/15 dark:bg-black/30 text-slate-500 dark:text-slate-300 hover:text-blue-400'}">
+                <i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i>
+              </div>
+              <input type="checkbox" ${item.checked ? 'checked' : ''}
+                onclick="event.stopPropagation()"
+                onchange="toggleToBuyChecked('${item.id}')"
+                title="${item.checked ? 'Mark unbought' : 'Mark bought'}"
+                class="aesthetic-checkbox shrink-0" />
             </div>
 
-            <input type="checkbox" ${item.checked ? 'checked' : ''}
-              onchange="toggleToBuyChecked('${item.id}')"
-              class="aesthetic-checkbox mt-1 shrink-0" />
+            ${topRightMeta ? `<div class="absolute top-2 right-2.5 pointer-events-none">${topRightMeta}</div>` : ''}
 
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex items-start justify-between gap-2 sm:gap-3 min-w-0">
-                <h4 class="${isCompact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'} font-semibold leading-snug break-anywhere min-w-0 flex-1 ${item.checked ? 'line-through text-emerald-400' : ''}">
-                  ${escapeHtml(item.title)}
-                </h4>
-                ${props.price ? `
-                  <span class="${isCompact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'} font-bold mono-num whitespace-nowrap shrink-0 ${item.checked ? 'line-through text-emerald-400' : 'text-blue-500 dark:text-blue-400'}">
-                    ${formatPHP(m.price)}
-                  </span>
+            <div style="${iconBgStyle}"
+              class="${isCompact ? 'w-8 h-8 rounded-lg' : 'w-10 h-10 sm:w-11 sm:h-11 rounded-xl'} flex items-center justify-center shadow-xs transition-transform group-hover:scale-105">
+              <i data-lucide="${item.checked ? 'check-circle-2' : 'shopping-bag'}" class="${isCompact ? 'w-4 h-4' : 'w-5 h-5'}"></i>
+            </div>
+          </div>
+
+          <!-- Shopee-Style Body: Category Label, Product Name, Price Baseline -->
+          <div class="${isCompact ? 'p-2.5 gap-1' : 'p-3 sm:p-3.5 gap-1.5'} flex-1 flex flex-col min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span data-tobuy-card-dot class="w-2 h-2 rounded-full shrink-0" style="background-color: ${borderHex}"></span>
+              <span class="text-[11px] font-semibold truncate" style="color: var(--text-secondary)">
+                ${escapeHtml(loc.subName ? `${loc.catName} · ${loc.subName}` : loc.catName)}
+              </span>
+            </div>
+
+            <h4 class="text-xs sm:text-sm font-bold leading-snug line-clamp-2 break-anywhere min-h-[2.4em] ${item.checked ? 'line-through text-emerald-400' : ''}">
+              ${escapeHtml(item.title)}
+            </h4>
+
+            <div class="mt-auto pt-2 border-t app-divider flex items-center justify-between gap-2 min-w-0">
+              ${props.price
+                ? `<span class="text-sm sm:text-base font-extrabold mono-num truncate ${item.checked ? 'line-through text-emerald-400' : 'text-blue-500 dark:text-blue-400'}">${formatPHP(m.price)}</span>`
+                : `<span></span>`}
+              <span class="text-[10px] sm:text-[11px] font-medium truncate max-w-[48%] inline-flex items-center gap-1" style="color: var(--text-muted)">
+                <span class="truncate">${escapeHtml(shopTag || (props.bank ? (item.bank || 'Maya') : 'Details'))}</span>
+                <i data-lucide="chevron-right" class="w-3 h-3 shrink-0 opacity-60 group-hover:translate-x-0.5 transition-transform"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderToBuyColorLegend(categories, allItems, matchesFilter, orphanItemsCount) {
+      const legendEl = document.getElementById('tobuy-color-legend');
+      if (!legendEl) return;
+
+      if (categories.length === 0 && orphanItemsCount === 0) {
+        legendEl.innerHTML = '';
+        return;
+      }
+
+      const totalMatchingAll = allItems.filter(t => matchesFilter(t)).length;
+      const isAllActive = toBuySelectedCategoryId === 'all';
+      const activeCat = categories.find(c => c.id === toBuySelectedCategoryId);
+      const activeSub = (activeCat && toBuySelectedSubcategoryId)
+        ? (activeCat.subcategories || []).find(sc => sc.id === toBuySelectedSubcategoryId)
+        : null;
+
+      const catChipsHtml = categories.map(cat => {
+        const catHex = getToBuyCategoryHex(cat);
+        const isCatActive = toBuySelectedCategoryId === cat.id && !toBuySelectedSubcategoryId;
+        const isParentActive = toBuySelectedCategoryId === cat.id;
+        const catCount = allItems.filter(t => t.categoryId === cat.id && matchesFilter(t)).length;
+        const chipBorder = isParentActive ? catHex : hexToRgba(catHex, 0.45);
+        const chipBg = isCatActive ? hexToRgba(catHex, 0.16) : hexToRgba(catHex, 0.04);
+
+        return `
+          <button type="button"
+            data-tobuy-cat-panel="${cat.id}"
+            ondragover="handleCategoryContainerDragOver(event, '${cat.id}')"
+            ondragleave="handleCategoryContainerDragLeave(event, '${cat.id}')"
+            ondrop="handleCategoryContainerDrop(event, '${cat.id}')"
+            onclick="setToBuyCategoryFilter('${cat.id}', '')"
+            style="border: 1.5px solid ${chipBorder}; background: ${chipBg};"
+            title="Filter by ${escapeHtml(cat.name)} (${catCount}) • Drop panel here to reassign"
+            class="tobuy-legend-chip tobuy-category-panel rounded-lg px-2.5 py-1 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
+            <span data-tobuy-cat-swatch="${cat.id}" class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${catHex}"></span>
+            <span>${escapeHtml(cat.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeSubChipHtml = (activeCat && activeSub) ? `
+        <button type="button" onclick="setToBuyCategoryFilter('${activeCat.id}', '')"
+          title="Clear subcategory filter"
+          class="rounded-lg px-2 py-1 text-xs font-semibold app-subcard hover:border-rose-400/50 flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0">
+          <span class="opacity-70">&rsaquo;</span>
+          <span>${escapeHtml(activeSub.name)}</span>
+          <i data-lucide="x" class="w-3 h-3 opacity-75"></i>
+        </button>
+      ` : '';
+
+      const orphanChipHtml = orphanItemsCount > 0 ? `
+        <button type="button"
+          data-tobuy-cat-panel="uncategorized"
+          ondragover="handleCategoryContainerDragOver(event, 'uncategorized')"
+          ondragleave="handleCategoryContainerDragLeave(event, 'uncategorized')"
+          ondrop="handleCategoryContainerDrop(event, 'uncategorized')"
+          onclick="setToBuyCategoryFilter('uncategorized', '')"
+          class="tobuy-legend-chip tobuy-category-panel rounded-lg px-2.5 py-1 border ${toBuySelectedCategoryId === 'uncategorized' ? 'border-slate-400 bg-slate-500/15' : 'border-slate-500/35 app-subcard'} text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span>Other (${orphanItemsCount})</span>
+        </button>
+      ` : '';
+
+      legendEl.innerHTML = `
+        <div class="app-card rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
+            <button type="button" onclick="setToBuyCategoryFilter('all', '')"
+              class="rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                isAllActive ? 'bg-blue-600 text-white shadow-xs' : 'app-subcard hover:border-blue-500/40'
+              }">
+              All (${totalMatchingAll})
+            </button>
+            ${catChipsHtml}
+            ${activeSubChipHtml}
+            ${orphanChipHtml}
+          </div>
+          <button type="button" id="tobuy-open-colors-btn" onclick="openToBuyColorsModal()"
+            title="Open Color Panels & Categories popup"
+            class="px-2.5 py-1.5 rounded-lg app-subcard hover:border-blue-500/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
+            <i data-lucide="palette" class="w-4 h-4 text-pink-400"></i>
+            <span class="hidden sm:inline">Colors</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderToBuyColorsModal() {
+      const body = document.getElementById('tobuy-colors-modal-body');
+      if (!body) return;
+      ensureToBuyCategoriesInitialized();
+
+      const categories = appState.toBuyCategories || [];
+      const allItems = appState.toBuyItems || [];
+
+      const categoryRowsHtml = categories.length === 0
+        ? `<div class="app-subcard rounded-xl p-6 text-center text-xs" style="color: var(--text-secondary)">No categories yet. Add one above to label your panels by color.</div>`
+        : categories.map(cat => {
+            const catHex = getToBuyCategoryHex(cat);
+            const catItemsCount = allItems.filter(t => t.categoryId === cat.id).length;
+            const subcats = Array.isArray(cat.subcategories) ? cat.subcategories : [];
+            const isEditingCat = editingToBuyCategoryIds.has(cat.id);
+            const isAddingSub = addingSubcategoryForCatId === cat.id;
+
+            const subRowsHtml = subcats.map((sub, subIdx) => {
+              const subHex = getToBuySubcategoryHex(cat, sub, subIdx);
+              const subCount = allItems.filter(t => t.categoryId === cat.id && t.subcategoryId === sub.id).length;
+              const hasCustomColor = !!(sub.color && String(sub.color).trim());
+              const isEditingSub = editingToBuySubcategoryKeys.has(`${cat.id}::${sub.id}`);
+
+              if (isEditingSub) {
+                return `
+                  <div class="app-subcard rounded-xl p-2 flex flex-wrap items-center gap-2 min-w-0">
+                    <input id="tobuy-sub-edit-color-${sub.id}" type="color" value="${subHex}" class="tobuy-color-wheel !w-5 !h-5" title="Subcategory shade color wheel" />
+                    <input id="tobuy-sub-edit-name-${sub.id}" type="text" value="${escapeHtml(sub.name)}"
+                      onkeydown="if(event.key==='Enter'){event.preventDefault();saveToBuySubcategoryEdit('${cat.id}','${sub.id}');}"
+                      class="flex-1 min-w-[120px] px-2.5 py-1 rounded-lg app-input text-xs font-bold" />
+                    <button type="button" onclick="saveToBuySubcategoryEdit('${cat.id}','${sub.id}')"
+                      class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer">
+                      Save
+                    </button>
+                    <button type="button" onclick="toggleToBuySubcategoryEdit('${cat.id}','${sub.id}')"
+                      class="px-2 py-1 rounded-lg app-card text-xs font-semibold transition cursor-pointer">
+                      Cancel
+                    </button>
+                  </div>
+                `;
+              }
+
+              return `
+                <div data-tobuy-sub-panel="${sub.id}" data-tobuy-cat-id="${cat.id}"
+                  style="border: 1.5px solid ${hexToRgba(subHex, 0.55)}; background: ${hexToRgba(subHex, 0.06)};"
+                  class="rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 min-w-0">
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <input type="color" value="${subHex}"
+                      title="Color wheel: change ${escapeHtml(sub.name)} shade (${hasCustomColor ? 'custom' : 'auto shade'})"
+                      oninput="livePreviewToBuySubcategoryColor('${cat.id}', '${sub.id}', this.value)"
+                      onchange="commitToBuySubcategoryColor('${cat.id}', '${sub.id}', this.value)"
+                      class="tobuy-color-wheel !w-5 !h-5" />
+                    <button type="button" onclick="setToBuyCategoryFilter('${cat.id}', '${sub.id}'); closeToBuyColorsModal();"
+                      class="text-xs font-semibold truncate text-left hover:underline cursor-pointer min-w-0">
+                      ${escapeHtml(sub.name)}
+                    </button>
+                    <span class="text-[11px] mono-num shrink-0" style="color: var(--text-muted)">${subCount}</span>
+                  </div>
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    ${hasCustomColor ? `
+                      <button type="button" onclick="resetToBuySubcategoryShade('${cat.id}', '${sub.id}')"
+                        title="Reset to auto-shade of ${escapeHtml(cat.name)}"
+                        class="p-1 rounded-md hover:bg-black/10 dark:hover:bg-white/10 text-slate-400 hover:text-amber-400 transition cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                      </button>
+                    ` : ''}
+                    <button type="button" onclick="quickAddToSubcategory('${cat.id}', '${sub.id}')"
+                      title="Add item to ${escapeHtml(sub.name)}"
+                      class="p-1 rounded-md hover:bg-black/10 dark:hover:bg-white/10 text-slate-400 hover:text-blue-400 transition cursor-pointer">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" onclick="toggleToBuySubcategoryEdit('${cat.id}', '${sub.id}')"
+                      title="Rename ${escapeHtml(sub.name)}"
+                      class="p-1 rounded-md hover:bg-black/10 dark:hover:bg-white/10 text-slate-400 hover:text-purple-400 transition cursor-pointer">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" onclick="deleteToBuySubcategory('${cat.id}', '${sub.id}')"
+                      title="Delete ${escapeHtml(sub.name)}"
+                      class="p-1 rounded-md hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            const nextShade = deriveSubcategoryShadeHex(catHex, subcats.length);
+
+            return `
+              <div data-tobuy-cat-panel="${cat.id}"
+                style="border: 1.5px solid ${hexToRgba(catHex, 0.55)}; background: ${hexToRgba(catHex, 0.05)};"
+                class="rounded-2xl p-3 space-y-2 min-w-0">
+                ${isEditingCat ? `
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <input id="tobuy-cat-edit-color-${cat.id}" type="color" value="${catHex}" class="tobuy-color-wheel" title="Category color wheel" />
+                    <input id="tobuy-cat-edit-name-${cat.id}" type="text" value="${escapeHtml(cat.name)}"
+                      onkeydown="if(event.key==='Enter'){event.preventDefault();saveToBuyCategoryEdit('${cat.id}');}"
+                      class="flex-1 min-w-[130px] px-2.5 py-1.5 rounded-xl app-input text-sm font-bold" />
+                    <button type="button" onclick="saveToBuyCategoryEdit('${cat.id}')"
+                      class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer">
+                      Save
+                    </button>
+                    <button type="button" onclick="toggleToBuyCategoryEdit('${cat.id}')"
+                      class="px-2.5 py-1.5 rounded-xl app-card text-xs font-semibold transition cursor-pointer">
+                      Cancel
+                    </button>
+                  </div>
+                ` : `
+                  <div class="flex items-center justify-between gap-2 min-w-0">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                      <input type="color" value="${catHex}"
+                        title="Color wheel: change ${escapeHtml(cat.name)} panel border color"
+                        oninput="livePreviewToBuyCategoryColor('${cat.id}', this.value)"
+                        onchange="commitToBuyCategoryColor('${cat.id}', this.value)"
+                        class="tobuy-color-wheel" />
+                      <button type="button" onclick="setToBuyCategoryFilter('${cat.id}', ''); closeToBuyColorsModal();"
+                        class="text-sm font-bold truncate text-left hover:underline cursor-pointer min-w-0">
+                        ${escapeHtml(cat.name)}
+                      </button>
+                      <span class="text-xs mono-num shrink-0" style="color: var(--text-muted)">${catItemsCount}</span>
+                    </div>
+                    <div class="flex items-center gap-0.5 shrink-0">
+                      <button type="button" onclick="quickAddToCategory('${cat.id}')"
+                        title="Add item to ${escapeHtml(cat.name)}"
+                        class="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-slate-400 hover:text-blue-400 transition cursor-pointer">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="toggleAddSubcategoryRow('${cat.id}')"
+                        title="Add subcategory under ${escapeHtml(cat.name)}"
+                        class="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-slate-400 hover:text-purple-400 transition cursor-pointer">
+                        <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="toggleToBuyCategoryEdit('${cat.id}')"
+                        title="Rename ${escapeHtml(cat.name)}"
+                        class="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-slate-400 hover:text-blue-400 transition cursor-pointer">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="deleteToBuyCategory('${cat.id}')"
+                        title="Delete ${escapeHtml(cat.name)}"
+                        class="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 transition cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                `}
+
+                ${(subcats.length > 0 || isAddingSub) ? `
+                  <div class="pl-3 space-y-1.5 pt-1 border-t app-divider">
+                    ${subRowsHtml}
+                    ${isAddingSub ? `
+                      <div class="app-subcard rounded-xl p-2 flex flex-wrap items-center gap-2 min-w-0">
+                        <input id="tobuy-new-sub-color-${cat.id}" type="color" value="${nextShade}" class="tobuy-color-wheel !w-5 !h-5" title="Subcategory shade color wheel" />
+                        <input id="tobuy-new-sub-input-${cat.id}" type="text" placeholder="Subcategory name..."
+                          onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewToBuySubcategory('${cat.id}');}"
+                          class="flex-1 min-w-[120px] px-2.5 py-1 rounded-lg app-input text-xs font-semibold" />
+                        <button type="button" onclick="saveNewToBuySubcategory('${cat.id}')"
+                          class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition cursor-pointer">
+                          Add
+                        </button>
+                        <button type="button" onclick="toggleAddSubcategoryRow('${cat.id}')"
+                          class="px-2 py-1 rounded-lg app-card text-xs font-semibold transition cursor-pointer">
+                          Cancel
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
                 ` : ''}
               </div>
+            `;
+          }).join('');
 
-              ${props.notes && item.note ? `<p class="text-xs sm:text-[13px] leading-relaxed break-anywhere" style="color: var(--text-secondary)">${escapeHtml(item.note)}</p>` : ''}
-
-              ${metaTokens.length > 0 ? `
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-[13px] min-w-0" style="color: var(--text-muted)">
-                  ${metaLineHtml}
-                </div>
-              ` : ''}
-            </div>
+      body.innerHTML = `
+        <div class="flex items-center justify-between gap-3 pb-2.5 border-b app-divider">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="palette" class="w-4 h-4 text-pink-400 shrink-0"></i>
+            <h3 class="text-base font-bold truncate">Panel Colors &amp; Categories</h3>
           </div>
+          <button type="button" onclick="closeToBuyColorsModal()"
+            title="Close"
+            class="p-1.5 rounded-lg app-subcard hover:text-rose-400 transition cursor-pointer shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
 
-          <!-- Row 2: Clean Notion Actions -->
-          <div class="${isBoard ? 'pl-0 pt-0.5' : 'pl-0 sm:pl-11'} flex flex-wrap items-center justify-between gap-2 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
-              ${vaultControlHtml}
-            </div>
+        <p class="text-xs" style="color: var(--text-secondary)">
+          Pick any color wheel to update panel borders live. Subcategories automatically inherit shades of their parent category.
+        </p>
 
-            <div class="flex items-center gap-1 shrink-0 ml-auto">
-              <button type="button" onclick="openToBuyMoveMenu('item', '${item.id}', this, event)" title="Move to another category or subcategory"
-                class="px-2.5 py-1.5 rounded-lg hover:bg-slate-500/15 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-400 flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
-                <i data-lucide="folder-input" class="w-3.5 h-3.5"></i>
-                <span>Move</span>
-              </button>
-              ${!isBoard && vs.sortBy === 'manual' ? `
-                <button type="button" onclick="moveToBuyOrder('${item.id}', -1)" ${isFirst ? 'disabled' : ''} title="Move Up"
-                  class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-blue-400 disabled:opacity-25 transition cursor-pointer">
-                  <i data-lucide="chevron-up" class="w-4 h-4"></i>
-                </button>
-                <button type="button" onclick="moveToBuyOrder('${item.id}', 1)" ${isLast ? 'disabled' : ''} title="Move Down"
-                  class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-blue-400 disabled:opacity-25 transition cursor-pointer">
-                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                </button>
-              ` : ''}
-              <button type="button" onclick="toggleToBuyEditMode('${item.id}')" title="Edit Item"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-blue-400 transition cursor-pointer">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-              <button type="button" onclick="deleteToBuyItem('${item.id}')" title="Delete Item"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
+        <div class="space-y-2.5">
+          ${categoryRowsHtml}
         </div>
       `;
     }
@@ -13881,8 +15019,8 @@ npm run dist</div>
       const vs = getToBuyViewSettings();
       const pageSection = document.getElementById('page-to-buy');
       if (pageSection) {
-        pageSection.classList.toggle('max-w-5xl', toBuyViewMode !== 'board');
-        pageSection.classList.toggle('max-w-7xl', toBuyViewMode === 'board');
+        pageSection.classList.add('max-w-[1440px]');
+        pageSection.classList.remove('max-w-5xl', 'max-w-7xl');
       }
 
       const searchInp = document.getElementById('tobuy-search-input');
@@ -13922,6 +15060,15 @@ npm run dist</div>
       }
 
       const categories = appState.toBuyCategories || [];
+      if (toBuySelectedCategoryId !== 'all' && toBuySelectedCategoryId !== 'uncategorized') {
+        const activeCat = categories.find(c => c.id === toBuySelectedCategoryId);
+        if (!activeCat) {
+          toBuySelectedCategoryId = 'all';
+          toBuySelectedSubcategoryId = '';
+        } else if (toBuySelectedSubcategoryId && !(activeCat.subcategories || []).some(sc => sc.id === toBuySelectedSubcategoryId)) {
+          toBuySelectedSubcategoryId = '';
+        }
+      }
       syncToBuySubcategorySelect();
 
       const catNameById = new Map(categories.map(c => [c.id, c.name]));
@@ -13995,9 +15142,23 @@ npm run dist</div>
         return true;
       };
 
+      const validCatIdSet = new Set(categories.map(c => c.id));
+      const orphanItems = sortToBuyItemsForView(
+        allItems.filter(t => !validCatIdSet.has(t.categoryId) && matchesFilter(t)),
+        vs.sortBy
+      );
+
+      renderToBuyColorLegend(categories, allItems, matchesFilter, orphanItems.length);
+
       const statusBar = document.getElementById('tobuy-view-status-bar');
       if (statusBar) {
         const statusParts = [];
+        if (toBuySelectedCategoryId !== 'all') {
+          const selLoc = toBuySelectedCategoryId === 'uncategorized'
+            ? { label: 'Uncategorized' }
+            : getToBuyLocationDisplay(toBuySelectedCategoryId, toBuySelectedSubcategoryId);
+          statusParts.push(`Color Filter: ${escapeHtml(selLoc.label)}`);
+        }
         if (qLower) statusParts.push(`Search: "${escapeHtml(toBuySearchQuery.trim())}"`);
         if (vs.sortBy !== 'manual') {
           const sortLabelMap = {
@@ -14008,23 +15169,19 @@ npm run dist</div>
           };
           statusParts.push(`Sorted: ${sortLabelMap[vs.sortBy] || vs.sortBy}`);
         }
-        if (vs.density === 'compact') statusParts.push('Compact rows');
-        if (vs.hideEmptyCategories) statusParts.push('Hiding empty groups');
+        if (vs.density === 'compact') statusParts.push('Compact cards');
         if (vs.hideBought) statusParts.push('Hiding bought');
-        if (!vs.showSubcategories) statusParts.push('Subcategories flattened');
-        const hiddenCount = Object.values(vs.properties || {}).filter(v => v === false).length;
-        if (hiddenCount > 0) statusParts.push(`${hiddenCount} propert${hiddenCount === 1 ? 'y' : 'ies'} hidden`);
 
         if (statusParts.length > 0) {
           statusBar.classList.remove('hidden');
           statusBar.innerHTML = `
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-              <span class="font-semibold text-blue-400">Custom View:</span>
+              <span class="font-semibold text-blue-400">Active View:</span>
               <span>${statusParts.join(' &middot; ')}</span>
             </div>
-            <button type="button" onclick="resetToBuyViewSettings()"
+            <button type="button" onclick="setToBuyCategoryFilter('all', ''); resetToBuyViewSettings();"
               class="text-xs font-semibold text-blue-400 hover:underline cursor-pointer whitespace-nowrap shrink-0">
-              Reset View
+              Reset Filter
             </button>
           `;
         } else {
@@ -14037,23 +15194,14 @@ npm run dist</div>
       if (!listContainer) return;
 
       const isBoard = toBuyViewMode === 'board';
-      listContainer.className = isBoard
-        ? 'tobuy-board-scroll flex items-start gap-3 sm:gap-4 overflow-x-auto pb-4 min-h-[260px] max-w-full snap-x snap-proximity'
-        : 'space-y-4 min-w-0';
 
-      const validCatIdSet = new Set(categories.map(c => c.id));
-      const orphanItems = sortToBuyItemsForView(
-        allItems.filter(t => !validCatIdSet.has(t.categoryId) && matchesFilter(t)),
-        vs.sortBy
-      );
-
-      if (categories.length === 0 && orphanItems.length === 0) {
+      if (allItems.length === 0) {
         listContainer.className = 'space-y-4';
         listContainer.innerHTML = `
           <div class="app-card rounded-2xl p-10 text-center space-y-3">
             <h4 class="text-base font-bold">Nothing in To Buy Yet</h4>
             <p class="text-sm max-w-md mx-auto" style="color: var(--text-secondary)">
-              Use <strong>Bulk Notepad &amp; Plan</strong> to paste all items at once, or add a category and click <strong>Add Item</strong>.
+              Add a category color above, use <strong>Bulk Notepad &amp; Plan</strong>, or click <strong>Add Item</strong> to display your Shopee-style item grid.
             </p>
           </div>
         `;
@@ -14061,331 +15209,114 @@ npm run dist</div>
         return;
       }
 
-      const colorOptionsHtml = (selectedColor) => Object.keys(TOBUY_CAT_COLOR_META).map(key =>
-        `<option value="${key}" ${key === selectedColor ? 'selected' : ''}>${key.charAt(0).toUpperCase() + key.slice(1)}</option>`
-      ).join('');
+      const pendingOrderList = sortToBuyItemsForView(allItems.filter(t => !t.checked), vs.sortBy);
+      const buyRankMap = new Map(pendingOrderList.map((item, idx) => [item.id, idx + 1]));
 
-      let renderedCategoryCount = 0;
-
-      let html = categories.map((cat, catIdx) => {
-        const colorMeta = getToBuyCategoryColorMeta(cat.color);
-        const subcats = Array.isArray(cat.subcategories) ? cat.subcategories : [];
-        const validSubIds = new Set(subcats.map(sc => sc.id));
-        const catItems = allItems.filter(t => t.categoryId === cat.id && matchesFilter(t));
-        const isEditingCat = editingToBuyCategoryIds.has(cat.id);
-
-        if ((vs.hideEmptyCategories || qLower) && catItems.length === 0 && !isEditingCat && addingSubcategoryForCatId !== cat.id) {
-          return '';
-        }
-        renderedCategoryCount++;
-
-        const ungroupedItems = sortToBuyItemsForView(
-          vs.showSubcategories
-            ? catItems.filter(t => !t.subcategoryId || !validSubIds.has(t.subcategoryId))
-            : catItems,
+      // DEFAULT MODE: Unified Shopee-Style 4-Column Item Panels labeled by Category/Subcategory Color Borders
+      if (!isBoard) {
+        const visibleItems = sortToBuyItemsForView(
+          allItems.filter(item => {
+            if (!matchesFilter(item)) return false;
+            if (toBuySelectedCategoryId === 'uncategorized') {
+              return !validCatIdSet.has(item.categoryId);
+            }
+            if (toBuySelectedCategoryId !== 'all') {
+              if (item.categoryId !== toBuySelectedCategoryId) return false;
+              if (toBuySelectedSubcategoryId && item.subcategoryId !== toBuySelectedSubcategoryId) return false;
+            }
+            return true;
+          }),
           vs.sortBy
         );
 
-        const catPendingSum = allItems
-          .filter(t => t.categoryId === cat.id && !t.checked)
-          .reduce((sum, t) => sum + (Number(t.price) || 0), 0);
-        const isFirstCat = catIdx === 0;
-        const isLastCat = catIdx === categories.length - 1;
-
-        const headerContent = isEditingCat
-          ? `
-            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-              <input id="tobuy-cat-edit-name-${cat.id}" type="text" value="${escapeHtml(cat.name)}"
-                onkeydown="if(event.key==='Enter'){event.preventDefault();saveToBuyCategoryEdit('${cat.id}');}"
-                class="flex-1 min-w-[130px] px-3 py-2 rounded-xl app-input text-sm font-bold" />
-              <select id="tobuy-cat-edit-color-${cat.id}" class="px-3 py-2 rounded-xl app-input text-sm font-semibold shrink-0">
-                ${colorOptionsHtml(cat.color)}
-              </select>
-              <button type="button" onclick="saveToBuyCategoryEdit('${cat.id}')"
-                class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-                Save
-              </button>
-              <button type="button" onclick="toggleToBuyCategoryEdit('${cat.id}')"
-                class="px-3 py-2 rounded-xl app-subcard text-sm font-medium transition cursor-pointer whitespace-nowrap shrink-0">
-                Cancel
-              </button>
-            </div>
-          `
-          : `
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <div draggable="true"
-                ondragstart="handleCategoryDragStart(event, '${cat.id}')"
-                ondragend="handleCategoryDragEnd()"
-                ontouchstart="handleCategoryTouchStart(event, '${cat.id}')"
-                ontouchmove="handleCategoryTouchMove(event)"
-                ontouchend="handleCategoryTouchEnd(event)"
-                title="Drag to reorder or drop onto middle of another category to turn into a subcategory"
-                class="tobuy-drag-handle p-1 -ml-1 rounded-lg text-slate-400 hover:text-blue-400 shrink-0 touch-none">
-                <i data-lucide="grip-vertical" class="w-4 h-4"></i>
-              </div>
-
-              <button type="button" onclick="toggleToBuyCategoryCollapse('${cat.id}')" title="Collapse or expand category"
-                class="p-1 rounded-lg text-slate-400 hover:text-blue-400 transition cursor-pointer shrink-0">
-                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 ${cat.collapsed ? '-rotate-90' : ''}"></i>
-              </button>
-
-              <span class="w-2.5 h-2.5 rounded-full ${colorMeta.dot} shrink-0"></span>
-
-              <button type="button" onclick="toggleToBuyCategoryEdit('${cat.id}')" title="Click to rename or recolor"
-                class="text-base sm:text-lg font-bold truncate text-left hover:text-blue-400 transition cursor-pointer min-w-0">
-                ${escapeHtml(cat.name)}
-              </button>
-
-              ${vs.showCategoryTotals ? `
-                <span class="text-xs sm:text-sm font-medium mono-num whitespace-nowrap shrink-0 ml-auto ${isBoard ? '' : 'md:ml-1'}" style="color: var(--text-muted)">
-                  ${catItems.length}${vs.showSubcategories && subcats.length ? ` · ${subcats.length} sub` : ''} &middot; ${formatPHP(catPendingSum)}
-                </span>
-              ` : ''}
-            </div>
-
-            <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 ${isBoard ? 'w-full pt-1 border-t border-slate-500/10' : 'w-full md:w-auto'}">
-              <button type="button" onclick="toggleAddSubcategoryRow('${cat.id}')" title="Add subcategory inside ${escapeHtml(cat.name)}"
-                class="px-2.5 py-1.5 rounded-lg hover:bg-purple-500/15 text-purple-600 dark:text-purple-300 text-xs font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0">
-                <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
-                <span>+ Sub</span>
-              </button>
-              <button type="button" onclick="quickAddToCategory('${cat.id}')" title="Add item to ${escapeHtml(cat.name)}"
-                class="px-2.5 py-1.5 rounded-lg hover:bg-blue-500/15 text-blue-500 dark:text-blue-400 text-xs font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>Add</span>
-              </button>
-              ${categories.length > 1 ? `
-                <button type="button" onclick="openToBuyMoveMenu('category', '${cat.id}', this, event)" title="Nest ${escapeHtml(cat.name)} inside another category"
-                  class="px-2 py-1.5 rounded-lg hover:bg-purple-500/15 text-slate-600 dark:text-slate-300 hover:text-purple-400 text-xs font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0">
-                  <i data-lucide="folder-input" class="w-3.5 h-3.5"></i>
-                  ${!isBoard ? '<span>Nest</span>' : ''}
-                </button>
-              ` : ''}
-              ${!isBoard ? `
-                <button type="button" onclick="moveToBuyCategoryOrder('${cat.id}', -1)" ${isFirstCat ? 'disabled' : ''} title="Move Category Up"
-                  class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-blue-400 disabled:opacity-25 transition cursor-pointer">
-                  <i data-lucide="chevron-up" class="w-4 h-4"></i>
-                </button>
-                <button type="button" onclick="moveToBuyCategoryOrder('${cat.id}', 1)" ${isLastCat ? 'disabled' : ''} title="Move Category Down"
-                  class="hidden sm:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-blue-400 disabled:opacity-25 transition cursor-pointer">
-                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                </button>
-              ` : ''}
-              <button type="button" onclick="toggleToBuyCategoryEdit('${cat.id}')" title="Edit Category"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-blue-400 transition cursor-pointer">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-              <button type="button" onclick="deleteToBuyCategory('${cat.id}')" title="Delete Category"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
+        if (visibleItems.length === 0) {
+          listContainer.className = 'space-y-4';
+          listContainer.innerHTML = `
+            <div class="app-card rounded-2xl p-8 text-center space-y-3">
+              <h4 class="text-base font-bold">No Matching Items</h4>
+              <p class="text-sm max-w-md mx-auto" style="color: var(--text-secondary)">
+                No items match your current color filter, status tab, or search.
+              </p>
+              <button type="button" onclick="setToBuyCategoryFilter('all', ''); resetToBuyViewSettings();"
+                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                Show All Items
               </button>
             </div>
           `;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
 
-        const addSubRowHtml = (!cat.collapsed && addingSubcategoryForCatId === cat.id)
-          ? `
-            <div class="p-3 rounded-xl app-subcard border border-purple-500/35 flex flex-wrap items-center gap-2 min-w-0">
-              <input id="tobuy-new-sub-input-${cat.id}" type="text" placeholder="Subcategory name (e.g. Accessories, Skincare)..."
-                onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewToBuySubcategory('${cat.id}');}"
-                class="flex-1 min-w-[150px] px-3 py-2 rounded-xl app-input text-sm font-semibold" />
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="saveNewToBuySubcategory('${cat.id}')"
-                  class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
-                  Add Sub
-                </button>
-                <button type="button" onclick="toggleAddSubcategoryRow('${cat.id}')"
-                  class="px-3 py-2 rounded-xl app-card text-xs sm:text-sm font-medium hover:text-rose-400 transition cursor-pointer whitespace-nowrap">
-                  Cancel
-                </button>
-              </div>
-            </div>
-          `
-          : '';
+        listContainer.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5 min-w-0';
+        listContainer.innerHTML = visibleItems.map(item => buildToBuyTaskCardHTML(item, visibleItems, { boardMode: false, buyRank: buyRankMap.get(item.id) || null })).join('');
+        if (openToBuyItemModalId) {
+          renderToBuyItemModal();
+        }
+        if (toBuyColorsModalOpen) {
+          renderToBuyColorsModal();
+        }
+        if (toBuyCustomizePopoverOpen) {
+          renderToBuyCustomizePopoverContent();
+        }
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
 
-        const mainItemsDropzoneHtml = cat.collapsed
-          ? ''
-          : (ungroupedItems.length > 0
-            ? `
-              <div data-tobuy-cat-id="${cat.id}" class="tobuy-category-dropzone ${isBoard ? 'space-y-2' : 'space-y-0'} min-h-[36px] transition-colors">
-                ${ungroupedItems.map(item => buildToBuyTaskCardHTML(item, ungroupedItems, { boardMode: isBoard })).join('')}
-              </div>
-            `
-            : ((!vs.showSubcategories || subcats.length === 0)
-              ? `
-                <div data-tobuy-cat-id="${cat.id}" class="tobuy-category-dropzone p-5 rounded-xl border border-dashed border-slate-500/30 text-center text-sm transition-colors" style="color: var(--text-muted)">
-                  Drag any item here or click <strong>+ Add</strong> or <strong>+ Sub</strong>.
-                </div>
-              `
-              : `
-                <div data-tobuy-cat-id="${cat.id}" class="tobuy-category-dropzone py-2 px-3 rounded-xl border border-dashed border-slate-500/25 text-xs text-center transition-colors" style="color: var(--text-muted)">
-                  Drop here for main ${escapeHtml(cat.name)}
-                </div>
-              `));
+      // BOARD MODE: Horizontal color-bordered category columns
+      listContainer.className = 'tobuy-board-scroll flex items-start gap-3 sm:gap-4 overflow-x-auto pb-4 min-h-[260px] max-w-full snap-x snap-proximity';
+      let renderedCategoryCount = 0;
 
-        const subcategoriesHtml = (cat.collapsed || !vs.showSubcategories)
-          ? ''
-          : subcats.map((sub, subIdx) => {
-              const subItems = sortToBuyItemsForView(catItems.filter(t => t.subcategoryId === sub.id), vs.sortBy);
-              const isEditingSub = editingToBuySubcategoryKeys.has(`${cat.id}::${sub.id}`);
-              if ((vs.hideEmptyCategories || qLower) && subItems.length === 0 && !isEditingSub) {
-                return '';
-              }
+      let html = categories.map(cat => {
+        if (toBuySelectedCategoryId !== 'all' && toBuySelectedCategoryId !== cat.id) return '';
+        const catHex = getToBuyCategoryHex(cat);
+        const catItems = sortToBuyItemsForView(
+          allItems.filter(t => t.categoryId === cat.id && matchesFilter(t) && (!toBuySelectedSubcategoryId || t.subcategoryId === toBuySelectedSubcategoryId)),
+          vs.sortBy
+        );
+        if ((vs.hideEmptyCategories || qLower) && catItems.length === 0) return '';
+        renderedCategoryCount++;
 
-              const subPendingSum = allItems
-                .filter(t => t.categoryId === cat.id && t.subcategoryId === sub.id && !t.checked)
-                .reduce((sum, t) => sum + (Number(t.price) || 0), 0);
-              const isFirstSub = subIdx === 0;
-              const isLastSub = subIdx === subcats.length - 1;
-
-              const subHeaderHtml = isEditingSub
-                ? `
-                  <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-                    <input id="tobuy-sub-edit-name-${sub.id}" type="text" value="${escapeHtml(sub.name)}"
-                      onkeydown="if(event.key==='Enter'){event.preventDefault();saveToBuySubcategoryEdit('${cat.id}','${sub.id}');}"
-                      class="flex-1 min-w-[120px] px-3 py-1.5 rounded-xl app-input text-sm font-bold" />
-                    <button type="button" onclick="saveToBuySubcategoryEdit('${cat.id}','${sub.id}')"
-                      class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap">
-                      Save
-                    </button>
-                    <button type="button" onclick="toggleToBuySubcategoryEdit('${cat.id}','${sub.id}')"
-                      class="px-2.5 py-1.5 rounded-xl app-card text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap">
-                      Cancel
-                    </button>
-                  </div>
-                `
-                : `
-                  <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                    <div draggable="true"
-                      ondragstart="handleSubcategoryDragStart(event, '${cat.id}', '${sub.id}')"
-                      ondragend="handleSubcategoryDragEnd(event)"
-                      ontouchstart="handleSubcategoryTouchStart(event, '${cat.id}', '${sub.id}')"
-                      ontouchmove="handleSubcategoryTouchMove(event)"
-                      ontouchend="handleSubcategoryTouchEnd(event)"
-                      title="Drag to reorder, move to another category, or drop at top to make main category"
-                      class="tobuy-drag-handle p-0.5 -ml-1 rounded text-slate-400 hover:text-purple-400 shrink-0 touch-none">
-                      <i data-lucide="grip-vertical" class="w-4 h-4"></i>
-                    </div>
-                    <button type="button" onclick="toggleToBuySubcategoryCollapse('${cat.id}','${sub.id}')" title="Collapse or expand subcategory"
-                      class="p-0.5 rounded text-slate-400 hover:text-purple-400 transition cursor-pointer shrink-0">
-                      <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 ${sub.collapsed ? '-rotate-90' : ''}"></i>
-                    </button>
-                    <button type="button" onclick="toggleToBuySubcategoryEdit('${cat.id}','${sub.id}')" title="Click to rename subcategory"
-                      class="text-sm sm:text-[15px] font-semibold truncate text-left hover:text-purple-400 transition cursor-pointer min-w-0">
-                      ${escapeHtml(sub.name)}
-                    </button>
-                    ${vs.showCategoryTotals ? `
-                      <span class="text-xs font-medium mono-num whitespace-nowrap shrink-0 ml-auto ${isBoard ? '' : 'sm:ml-1'}" style="color: var(--text-muted)">
-                        ${subItems.length} &middot; ${formatPHP(subPendingSum)}
-                      </span>
-                    ` : ''}
-                  </div>
-
-                  <div class="flex flex-wrap items-center justify-end gap-1 shrink-0 ${isBoard ? 'w-full' : 'w-full sm:w-auto'}">
-                    <button type="button" onclick="quickAddToSubcategory('${cat.id}','${sub.id}')" title="Add item to ${escapeHtml(sub.name)}"
-                      class="px-2 py-1 rounded-lg hover:bg-purple-500/15 text-purple-600 dark:text-purple-300 text-xs font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0">
-                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                      <span>Add</span>
-                    </button>
-                    <button type="button" onclick="openToBuyMoveMenu('subcategory', '${cat.id}', this, event, '${sub.id}')" title="Move or promote subcategory"
-                      class="px-2 py-1 rounded-lg hover:bg-purple-500/15 text-slate-600 dark:text-slate-300 hover:text-purple-400 text-xs font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0">
-                      <i data-lucide="folder-input" class="w-3.5 h-3.5"></i>
-                    </button>
-                    ${!isBoard ? `
-                      <button type="button" onclick="moveToBuySubcategoryOrder('${cat.id}','${sub.id}',-1)" ${isFirstSub ? 'disabled' : ''} title="Move Subcategory Up"
-                        class="hidden sm:inline-flex p-1 rounded text-slate-400 hover:text-purple-400 disabled:opacity-25 transition cursor-pointer">
-                        <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
-                      </button>
-                      <button type="button" onclick="moveToBuySubcategoryOrder('${cat.id}','${sub.id}',1)" ${isLastSub ? 'disabled' : ''} title="Move Subcategory Down"
-                        class="hidden sm:inline-flex p-1 rounded text-slate-400 hover:text-purple-400 disabled:opacity-25 transition cursor-pointer">
-                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
-                      </button>
-                    ` : ''}
-                    <button type="button" onclick="toggleToBuySubcategoryEdit('${cat.id}','${sub.id}')" title="Rename Subcategory"
-                      class="p-1.5 rounded text-slate-400 hover:text-purple-400 transition cursor-pointer">
-                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                    </button>
-                    <button type="button" onclick="deleteToBuySubcategory('${cat.id}','${sub.id}')" title="Delete Subcategory"
-                      class="p-1.5 rounded text-slate-400 hover:text-rose-400 transition cursor-pointer">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                `;
-
-              const subBodyHtml = sub.collapsed
-                ? ''
-                : `
-                  <div data-tobuy-sub-zone="${sub.id}" class="tobuy-subcategory-dropzone ${isBoard ? 'space-y-2' : 'space-y-0'} pt-1 min-h-[32px] transition-colors">
-                    ${subItems.length === 0
-                      ? `<div class="p-3 rounded-xl border border-dashed border-purple-500/25 text-center text-xs" style="color: var(--text-muted)">
-                           Drag items here or click <strong>+ Add</strong>.
-                         </div>`
-                      : subItems.map(item => buildToBuyTaskCardHTML(item, subItems, { boardMode: isBoard })).join('')}
-                  </div>
-                `;
-
-              return `
-                <div data-tobuy-sub-panel="${sub.id}" data-tobuy-cat-id="${cat.id}"
-                  ondragover="handleSubcategoryContainerDragOver(event, '${cat.id}', '${sub.id}')"
-                  ondragleave="handleSubcategoryContainerDragLeave(event, '${sub.id}')"
-                  ondrop="handleSubcategoryContainerDrop(event, '${cat.id}', '${sub.id}')"
-                  class="tobuy-subcategory-panel ${isBoard ? 'pl-2.5 ml-0.5' : 'pl-2.5 sm:pl-4 ml-0.5 sm:ml-1.5'} border-l border-purple-500/30 space-y-1.5 py-1 min-w-0">
-                  <div class="flex flex-col ${isBoard ? '' : 'sm:flex-row sm:items-center'} justify-between gap-1.5 pb-1.5 border-b app-divider min-w-0">
-                    ${subHeaderHtml}
-                  </div>
-                  ${subBodyHtml}
-                </div>
-              `;
-            }).join('');
-
-        const panelClasses = isBoard
-          ? 'tobuy-category-panel app-card rounded-2xl p-3.5 sm:p-4 space-y-3 w-[min(86vw,340px)] sm:w-[350px] shrink-0 snap-start overflow-hidden'
-          : 'tobuy-category-panel app-card rounded-2xl p-3.5 sm:p-5 space-y-3 sm:space-y-3.5 min-w-0 overflow-hidden';
+        const catPendingSum = catItems.filter(t => !t.checked).reduce((sum, t) => sum + (Number(t.price) || 0), 0);
 
         return `
           <div data-tobuy-cat-panel="${cat.id}"
             ondragover="handleCategoryContainerDragOver(event, '${cat.id}')"
             ondragleave="handleCategoryContainerDragLeave(event, '${cat.id}')"
             ondrop="handleCategoryContainerDrop(event, '${cat.id}')"
-            class="${panelClasses}">
-
-            <div class="flex ${isBoard ? 'flex-col' : 'flex-col md:flex-row md:items-center'} justify-between gap-2 pb-3 border-b app-divider min-w-0">
-              ${headerContent}
-            </div>
-
-            <div class="tobuy-cat-nest-hint items-center justify-center gap-2 rounded-xl border border-dashed border-purple-400/60 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-300">
-              <i data-lucide="corner-down-right" class="w-4 h-4 shrink-0"></i>
-              <span>Drop here to put inside &ldquo;${escapeHtml(cat.name)}&rdquo; as a subcategory</span>
-            </div>
-
-            ${cat.collapsed ? '' : `
-              <div class="space-y-3 min-w-0">
-                ${addSubRowHtml}
-                ${mainItemsDropzoneHtml}
-                ${subcategoriesHtml}
+            style="border: 2px solid ${catHex}"
+            class="tobuy-category-panel app-card rounded-2xl p-3.5 sm:p-4 space-y-3 w-[min(86vw,340px)] sm:w-[350px] shrink-0 snap-start overflow-hidden">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b app-divider min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${catHex}"></span>
+                <span class="text-sm sm:text-base font-bold truncate">${escapeHtml(cat.name)}</span>
+                <span class="text-xs font-medium mono-num shrink-0" style="color: var(--text-muted)">${catItems.length} &middot; ${formatPHP(catPendingSum)}</span>
               </div>
-            `}
+              <button type="button" onclick="quickAddToCategory('${cat.id}')" title="Add item to ${escapeHtml(cat.name)}"
+                class="p-1.5 rounded-lg hover:bg-blue-500/15 text-blue-400 transition cursor-pointer shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div data-tobuy-cat-id="${cat.id}" class="tobuy-category-dropzone space-y-2 min-h-[48px]">
+              ${catItems.length === 0
+                ? `<div class="p-4 rounded-xl border border-dashed border-slate-500/25 text-center text-xs" style="color: var(--text-muted)">Drag items here</div>`
+                : catItems.map(item => buildToBuyTaskCardHTML(item, catItems, { boardMode: true, buyRank: buyRankMap.get(item.id) || null })).join('')}
+            </div>
           </div>
         `;
       }).join('');
 
-      if (orphanItems.length > 0) {
-        const orphanClasses = isBoard
-          ? 'tobuy-category-panel app-card rounded-2xl p-3.5 sm:p-4 space-y-3 w-[min(86vw,340px)] sm:w-[350px] shrink-0 snap-start overflow-hidden'
-          : 'tobuy-category-panel app-card rounded-2xl p-3.5 sm:p-5 space-y-3 min-w-0 overflow-hidden';
+      if (orphanItems.length > 0 && (toBuySelectedCategoryId === 'all' || toBuySelectedCategoryId === 'uncategorized')) {
         html += `
           <div data-tobuy-cat-panel="uncategorized"
             ondragover="handleCategoryContainerDragOver(event, 'uncategorized')"
             ondragleave="handleCategoryContainerDragLeave(event, 'uncategorized')"
             ondrop="handleCategoryContainerDrop(event, 'uncategorized')"
-            class="${orphanClasses}">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b app-divider">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-base sm:text-lg font-bold truncate">Uncategorized</span>
-                ${vs.showCategoryTotals ? `<span class="text-xs sm:text-sm font-medium mono-num" style="color: var(--text-muted)">${orphanItems.length}</span>` : ''}
-              </div>
+            class="tobuy-category-panel app-card rounded-2xl p-3.5 sm:p-4 space-y-3 w-[min(86vw,340px)] sm:w-[350px] shrink-0 snap-start overflow-hidden">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b app-divider">
+              <span class="text-sm sm:text-base font-bold truncate">Uncategorized (${orphanItems.length})</span>
             </div>
-            <div data-tobuy-cat-id="uncategorized" class="tobuy-category-dropzone ${isBoard ? 'space-y-2' : 'space-y-0'} min-h-[40px]">
-              ${orphanItems.map(item => buildToBuyTaskCardHTML(item, orphanItems, { boardMode: isBoard })).join('')}
+            <div data-tobuy-cat-id="uncategorized" class="tobuy-category-dropzone space-y-2 min-h-[48px]">
+              ${orphanItems.map(item => buildToBuyTaskCardHTML(item, orphanItems, { boardMode: true, buyRank: buyRankMap.get(item.id) || null })).join('')}
             </div>
           </div>
         `;
@@ -14396,20 +15327,22 @@ npm run dist</div>
         listContainer.innerHTML = `
           <div class="app-card rounded-2xl p-8 text-center space-y-3">
             <h4 class="text-base font-bold">No Matching Items</h4>
-            <p class="text-sm max-w-md mx-auto" style="color: var(--text-secondary)">
-              No items match your current filter or Customize settings.
-            </p>
-            <button type="button" onclick="resetToBuyViewSettings()"
+            <button type="button" onclick="setToBuyCategoryFilter('all', ''); resetToBuyViewSettings();"
               class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
-              Reset View Filters
+              Reset Filter
             </button>
           </div>
         `;
-        if (window.lucide) lucide.createIcons();
-        return;
+      } else {
+        listContainer.innerHTML = html;
       }
 
-      listContainer.innerHTML = html;
+      if (openToBuyItemModalId) {
+        renderToBuyItemModal();
+      }
+      if (toBuyColorsModalOpen) {
+        renderToBuyColorsModal();
+      }
       if (toBuyCustomizePopoverOpen) {
         renderToBuyCustomizePopoverContent();
       }
@@ -14432,8 +15365,13 @@ npm run dist</div>
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (toBuyMovePopover.open) closeToBuyMoveMenu();
+        if (toBuyMovePopover.open) {
+          closeToBuyMoveMenu();
+          return;
+        }
         if (toBuyCustomizePopoverOpen) closeToBuyCustomizeMenu();
+        if (toBuyColorsModalOpen) closeToBuyColorsModal();
+        if (openToBuyItemModalId) closeToBuyItemModal();
         const missionModal = document.getElementById('mission-completed-modal');
         if (missionModal && !missionModal.classList.contains('hidden')) {
           closeMissionModal(false);
