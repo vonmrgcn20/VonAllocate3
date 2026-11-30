@@ -1883,6 +1883,9 @@
           </div>
         </div>
 
+        <!-- Selected Category Total Strip (Top of Active View) -->
+        <div id="goals-active-category-summary" class="min-w-0"></div>
+
         <!-- Responsive 4-Column Shopee-Style Vault Cards Grid -->
         <div id="goals-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-stretch min-w-0"></div>
       </section>
@@ -2277,6 +2280,9 @@
           class="hidden tobuy-promote-dropzone rounded-2xl border-2 border-dashed border-purple-500/40 bg-purple-500/5 px-4 py-3 text-center text-sm font-semibold text-purple-300 transition">
           Drop subcategory here to promote it to a main Category
         </div>
+
+        <!-- Selected Category Total Strip (Top of Active View) -->
+        <div id="tobuy-active-category-summary" class="min-w-0"></div>
 
         <!-- Shopee-Style Item Panels Grid (or Board Columns) -->
         <div id="tobuy-cards-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5 min-w-0"></div>
@@ -4431,10 +4437,17 @@ npm run dist</div>
       const meta = getDraftListMeta(kind);
       const next = [...meta.images];
       if (idx < 0 || idx >= next.length) return;
+      const prevBanner = Number.isFinite(Number(meta.bannerIndex)) ? Number(meta.bannerIndex) : 0;
       next.splice(idx, 1);
       meta.setImages(next);
-      if (meta.bannerIndex >= next.length) {
-        meta.setBannerIndex(Math.max(0, next.length - 1));
+      if (next.length === 0) {
+        meta.setBannerIndex(0);
+      } else if (idx < prevBanner) {
+        meta.setBannerIndex(Math.max(0, prevBanner - 1));
+      } else if (idx === prevBanner) {
+        meta.setBannerIndex(Math.min(idx, next.length - 1));
+      } else {
+        meta.setBannerIndex(Math.min(prevBanner, next.length - 1));
       }
       renderDraftImagesStrip(kind);
     }
@@ -4583,14 +4596,36 @@ npm run dist</div>
       if (!entity) return;
       syncEntityImagesState(entity);
       if (idx < 0 || idx >= entity.images.length) return;
+
+      const prevBanner = Number.isFinite(Number(entity.bannerImageIndex)) ? Number(entity.bannerImageIndex) : 0;
+      const prevModalIdx = Number.isFinite(Number(modalActiveImageIndex)) ? Number(modalActiveImageIndex) : 0;
+
       entity.images.splice(idx, 1);
-      if (entity.bannerImageIndex >= entity.images.length) {
-        entity.bannerImageIndex = Math.max(0, entity.images.length - 1);
+      // Clear legacy imageUrl BEFORE normalizing so a deleted banner photo is never re-added
+      entity.imageUrl = '';
+
+      if (entity.images.length === 0) {
+        entity.bannerImageIndex = 0;
+        modalActiveImageIndex = 0;
+        modalBannerAdjustMode = false;
+      } else {
+        if (idx < prevBanner) {
+          entity.bannerImageIndex = Math.max(0, prevBanner - 1);
+        } else if (idx === prevBanner) {
+          entity.bannerImageIndex = Math.min(idx, entity.images.length - 1);
+        } else {
+          entity.bannerImageIndex = Math.min(prevBanner, entity.images.length - 1);
+        }
+
+        if (idx < prevModalIdx) {
+          modalActiveImageIndex = Math.max(0, prevModalIdx - 1);
+        } else if (idx === prevModalIdx) {
+          modalActiveImageIndex = Math.min(idx, entity.images.length - 1);
+        } else {
+          modalActiveImageIndex = Math.min(prevModalIdx, entity.images.length - 1);
+        }
       }
-      if (modalActiveImageIndex >= entity.images.length) {
-        modalActiveImageIndex = Math.max(0, entity.images.length - 1);
-      }
-      if (entity.images.length === 0) modalBannerAdjustMode = false;
+
       syncEntityImagesCrossPage(targetType, entity);
       persistUserData(true);
       renderToBuyPage();
@@ -4935,10 +4970,16 @@ npm run dist</div>
               onerror="this.style.opacity='0.25'"
               class="w-full h-full object-cover" />
             ${isBanner ? `
-              <span class="absolute bottom-0.5 left-0.5 px-1 py-0.5 rounded bg-black/75 text-white text-[8px] font-bold leading-none">
+              <span class="absolute bottom-0.5 left-0.5 px-1 py-0.5 rounded bg-black/75 text-white text-[8px] font-bold leading-none pointer-events-none">
                 Banner
               </span>
             ` : ''}
+            <button type="button"
+              onclick="event.stopPropagation(); removePanelImageAt('${escapeHtml(targetType)}', '${escapeHtml(targetId)}', ${idx})"
+              title="${isBanner ? 'Remove banner photo' : 'Remove photo'}"
+              class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/75 hover:bg-rose-500 text-white flex items-center justify-center transition cursor-pointer">
+              <i data-lucide="x" class="w-2.5 h-2.5"></i>
+            </button>
           </div>
         `;
       }).join('');
@@ -10723,6 +10764,51 @@ npm run dist</div>
           if (sortMode === 'highest') return mb.target - ma.target;
           return (b.createdAt || 0) - (a.createdAt || 0);
         });
+      }
+
+      const activeCategorySummaryEl = document.getElementById('goals-active-category-summary');
+      if (activeCategorySummaryEl) {
+        const selLabel = goalsActiveFilter === 'All'
+          ? (goalsViewMode === 'active-vault' ? 'All Active Vaults' : 'All Categories')
+          : goalsActiveFilter;
+        const selHex = goalsActiveFilter === 'All'
+          ? '#3b82f6'
+          : (goalsActiveFilter === 'Achieved' ? '#10b981' : getGoalCategoryHex(goalsActiveFilter));
+        const viewMetrics = list.map(g => ({ g, m: calculateGoalMetrics(g) }));
+        const sumTarget = viewMetrics.reduce((s, x) => s + x.m.target, 0);
+        const sumSaved = viewMetrics.reduce((s, x) => s + x.m.saved, 0);
+        const sumRemaining = viewMetrics.reduce((s, x) => s + x.m.remaining, 0);
+        const sumWeekly = viewMetrics.reduce((s, x) => s + ((x.g.allocateWeekly && x.m.hasDeadline && !x.m.isAchieved) ? x.m.weeklyNeeded : 0), 0);
+
+        activeCategorySummaryEl.innerHTML = `
+          <div class="app-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 min-w-0"
+            style="border-left: 3px solid ${selHex};">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${selHex}"></span>
+              <span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(selLabel)}</span>
+              ${goalsViewMode === 'active-vault' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-400 whitespace-nowrap">Active Vault</span>` : ''}
+              <span class="text-xs mono-num whitespace-nowrap" style="color: var(--text-muted)">&middot; ${list.length} item${list.length === 1 ? '' : 's'}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm min-w-0">
+              <span class="whitespace-nowrap" style="color: var(--text-secondary)">
+                Total <strong class="mono-num font-bold" style="color: var(--text-primary)">${formatPHP(sumTarget)}</strong>
+              </span>
+              <span class="whitespace-nowrap" style="color: var(--text-secondary)">
+                Saved <strong class="mono-num font-bold text-emerald-400">${formatPHP(sumSaved)}</strong>
+              </span>
+              ${sumRemaining > 0 ? `
+                <span class="whitespace-nowrap" style="color: var(--text-secondary)">
+                  Left <strong class="mono-num font-bold" style="color: ${selHex}">${formatPHP(sumRemaining)}</strong>
+                </span>
+              ` : ''}
+              ${sumWeekly > 0 ? `
+                <span class="whitespace-nowrap" style="color: var(--text-secondary)">
+                  Weekly <strong class="mono-num font-bold text-purple-400">${formatPHP(sumWeekly)}/wk</strong>
+                </span>
+              ` : ''}
+            </div>
+          </div>
+        `;
       }
 
       const grid = document.getElementById('goals-cards-grid');
@@ -17145,12 +17231,14 @@ npm run dist</div>
         }
       }
 
+      const activeCatSummaryEl = document.getElementById('tobuy-active-category-summary');
       const listContainer = document.getElementById('tobuy-cards-list');
       if (!listContainer) return;
 
       const isBoard = toBuyViewMode === 'board';
 
       if (allItems.length === 0) {
+        if (activeCatSummaryEl) activeCatSummaryEl.innerHTML = '';
         listContainer.className = 'space-y-4';
         listContainer.innerHTML = `
           <div class="app-card rounded-2xl p-10 text-center space-y-3">
@@ -17162,6 +17250,57 @@ npm run dist</div>
         `;
         if (window.lucide) lucide.createIcons();
         return;
+      }
+
+      // Compute active view's selected category items & totals (shown at top of active view)
+      const activeSummaryItems = allItems.filter(item => {
+        if (!matchesFilter(item)) return false;
+        if (toBuySelectedCategoryId === 'uncategorized') {
+          return !validCatIdSet.has(item.categoryId);
+        }
+        if (toBuySelectedCategoryId !== 'all') {
+          if (item.categoryId !== toBuySelectedCategoryId) return false;
+          if (toBuySelectedSubcategoryId && item.subcategoryId !== toBuySelectedSubcategoryId) return false;
+        }
+        return true;
+      });
+      if (activeCatSummaryEl) {
+        const selLoc = toBuySelectedCategoryId === 'all'
+          ? { label: 'All Categories', hex: '#3b82f6' }
+          : (toBuySelectedCategoryId === 'uncategorized'
+              ? { label: 'Other / Uncategorized', hex: '#94a3b8' }
+              : getToBuyLocationDisplay(toBuySelectedCategoryId, toBuySelectedSubcategoryId));
+        const activeFilterLabelMap = { All: '', Pending: 'To Buy', Synced: 'In Vault', Bought: 'Bought' };
+        const activeStatusTag = activeFilterLabelMap[toBuyActiveFilter] || '';
+        const selectedTotal = activeSummaryItems.reduce((sum, t) => sum + (Number(t.price) || 0), 0);
+        const selectedPendingTotal = activeSummaryItems.filter(t => !t.checked).reduce((sum, t) => sum + (Number(t.price) || 0), 0);
+        const selectedBoughtTotal = activeSummaryItems.filter(t => t.checked).reduce((sum, t) => sum + (Number(t.price) || 0), 0);
+        const showSplit = toBuyActiveFilter === 'All' && selectedPendingTotal > 0 && selectedBoughtTotal > 0;
+
+        activeCatSummaryEl.innerHTML = `
+          <div class="app-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 min-w-0"
+            style="border-left: 3px solid ${selLoc.hex};">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${selLoc.hex}"></span>
+              <span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(selLoc.label)}</span>
+              ${activeStatusTag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md app-subcard whitespace-nowrap" style="color: var(--text-secondary)">${escapeHtml(activeStatusTag)}</span>` : ''}
+              <span class="text-xs mono-num whitespace-nowrap" style="color: var(--text-muted)">&middot; ${activeSummaryItems.length} item${activeSummaryItems.length === 1 ? '' : 's'}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm min-w-0">
+              <span class="whitespace-nowrap" style="color: var(--text-secondary)">
+                Category Total <strong class="mono-num font-bold text-sm sm:text-base" style="color: ${selLoc.hex}">${formatPHP(selectedTotal)}</strong>
+              </span>
+              ${showSplit ? `
+                <span class="text-xs whitespace-nowrap" style="color: var(--text-muted)">
+                  Pending <strong class="mono-num font-semibold" style="color: var(--text-primary)">${formatPHP(selectedPendingTotal)}</strong>
+                </span>
+                <span class="text-xs whitespace-nowrap" style="color: var(--text-muted)">
+                  Bought <strong class="mono-num font-semibold text-emerald-400">${formatPHP(selectedBoughtTotal)}</strong>
+                </span>
+              ` : ''}
+            </div>
+          </div>
+        `;
       }
 
       const pendingOrderList = sortToBuyItemsForView(allItems.filter(t => !t.checked), vs.sortBy);
