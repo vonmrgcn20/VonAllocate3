@@ -769,6 +769,21 @@
             <span id="workspace-signin-label">Log In &amp; Sync Live</span>
           </button>
         </form>
+
+        <div class="relative flex items-center py-0.5">
+          <div class="flex-1 border-t app-divider"></div>
+          <span class="px-2.5 text-[10px] font-semibold uppercase tracking-wider" style="color: var(--text-muted)">or</span>
+          <div class="flex-1 border-t app-divider"></div>
+        </div>
+
+        <button type="button" id="auth-guest-btn" onclick="startWithoutAccount()"
+          class="w-full py-2.5 px-4 rounded-xl app-subcard hover:border-blue-500/40 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="sparkles" class="w-4 h-4 text-blue-400 shrink-0"></i>
+          <span>Continue Without Account (Start Blank)</span>
+        </button>
+        <p class="text-[11px] text-center leading-relaxed" style="color: var(--text-muted)">
+          No banks preloaded &bull; Manual Weekly/Monthly income &bull; Empty lists
+        </p>
       </div>
     </div>
   </div>
@@ -800,7 +815,7 @@
               </div>
               <div class="min-w-0">
                 <div class="font-bold text-sm leading-tight truncate">Von Allocator</div>
-                <div class="text-[10px] truncate" style="color: var(--text-secondary)">Budget for Vhon</div>
+                <div id="sidebar-brand-sub" class="text-[10px] truncate" style="color: var(--text-secondary)">Budget Planner</div>
               </div>
             </div>
             <button type="button" id="sidebar-collapse-btn" onclick="event.stopPropagation(); setSidebarCollapsed(true)" title="Collapse Sidebar"
@@ -880,10 +895,10 @@
           </div>
         </div>
 
-        <button type="button" onclick="logout()" title="Log Out"
+        <button type="button" id="sidebar-logout-btn" onclick="logout()" title="Log Out"
           class="sidebar-footer-btn w-full flex items-center justify-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition cursor-pointer">
-          <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
-          <span class="sidebar-label hidden whitespace-nowrap">Log Out</span>
+          <i id="sidebar-logout-icon" data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+          <span id="sidebar-logout-label" class="sidebar-label hidden whitespace-nowrap">Log Out</span>
         </button>
       </div>
     </aside>
@@ -1109,34 +1124,50 @@
         <!-- 2. CLEAN TOP ROW: BASE WEEKLY INCOME + PAYCHECK CALENDAR -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start min-w-0">
 
-          <!-- BASE WEEKLY INCOME (5 cols) -->
-          <div class="lg:col-span-5 app-card rounded-2xl p-4 sm:p-6 space-y-5 min-w-0">
+          <!-- BASE INCOME (5 cols: Weekly / Monthly Toggle) -->
+          <div class="lg:col-span-5 app-card rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
             <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
               <div class="min-w-0">
-                <h3 class="text-sm font-bold truncate">Base Weekly Income</h3>
-                <p class="text-xs mt-0.5" style="color: var(--text-secondary)">Select sources or type an amount</p>
+                <h3 id="base-income-card-title" class="text-sm font-bold truncate">Base Weekly Income</h3>
+                <p id="base-income-card-subtitle" class="text-xs mt-0.5" style="color: var(--text-secondary)">Enter your weekly income manually</p>
               </div>
-              <span id="buffer-active-badge" class="hidden px-2.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-400 text-[11px] font-bold mono-num whitespace-nowrap shrink-0">
-                +₱0 buffer
-              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="grid grid-cols-2 gap-0.5 p-0.5 rounded-xl app-subcard shrink-0" role="group" aria-label="Income Cycle">
+                  <button type="button" id="income-cycle-toggle-weekly" onclick="setIncomeCycleMode('weekly')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer">
+                    Weekly
+                  </button>
+                  <button type="button" id="income-cycle-toggle-monthly" onclick="setIncomeCycleMode('monthly')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold opacity-75 hover:opacity-100 transition cursor-pointer">
+                    Monthly
+                  </button>
+                </div>
+                <span id="buffer-active-badge" class="hidden px-2.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-400 text-[11px] font-bold mono-num whitespace-nowrap shrink-0">
+                  +₱0 buffer
+                </span>
+              </div>
             </div>
 
-            <!-- Preset Chips -->
+            <!-- Preset Chips (Hidden in Clean/No-Account or Monthly mode) -->
             <div class="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-2 min-w-0" id="income-preset-buttons"></div>
 
             <!-- Large Clear Income Input -->
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
-                <label class="text-[11px] font-semibold truncate" style="color: var(--text-secondary)">Total Base Amount</label>
+                <label id="base-income-input-label" for="base-income-box" class="text-[11px] font-semibold truncate" style="color: var(--text-secondary)">Total Weekly Amount</label>
                 <span id="week-saved-badge" class="text-[11px] font-semibold text-amber-400 whitespace-nowrap shrink-0">Not Saved</span>
               </div>
               <div class="relative">
                 <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-blue-400">₱</span>
-                <input id="base-income-box" type="text" inputmode="decimal" value="1300"
+                <input id="base-income-box" type="text" inputmode="decimal" value="" placeholder="0.00"
                   oninput="handleBaseIncomeBoxInput()"
                   onblur="finalizeBaseIncomeBox()"
                   onkeydown="if(event.key==='Enter'){this.blur();}"
                   class="w-full pl-9 pr-4 py-3 rounded-xl app-input text-right text-xl font-extrabold text-blue-400 mono-num" />
+              </div>
+              <div id="monthly-income-breakdown-row" class="hidden mt-2 px-3 py-2 rounded-xl app-subcard flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span style="color: var(--text-secondary)">Weekly Budget (&divide; 4 weeks):</span>
+                <strong id="monthly-to-weekly-display" class="text-emerald-400 mono-num">₱0.00 / wk</strong>
               </div>
             </div>
 
@@ -1144,7 +1175,7 @@
             <div class="pt-3 border-t app-divider space-y-2 min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-medium truncate" style="color: var(--text-muted)">Saved Weeks</span>
-                <span id="base-income-total-display" class="text-xs font-bold text-blue-400 mono-num whitespace-nowrap shrink-0">₱1,300.00</span>
+                <span id="base-income-total-display" class="text-xs font-bold text-blue-400 mono-num whitespace-nowrap shrink-0">₱0.00 / wk</span>
               </div>
               <div id="allocation-saved-weeks-bar" class="flex flex-wrap gap-1.5"></div>
             </div>
@@ -1245,9 +1276,16 @@
 
                   <!-- Priority #1 Active Debts -->
                   <div class="pt-2 border-t app-divider space-y-1">
-                    <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-amber-400 pb-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-amber-400 pb-1">
                       <span class="truncate">Priority Debts</span>
-                      <span id="debt-priority-bank-pill" class="px-2 py-0.5 rounded-md pill-shopeepay text-[10px] truncate max-w-[110px]">ShopeePay</span>
+                      <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                        <select id="alloc-debt-bank-select" onchange="updateDebtBank(this.value)" title="Change Priority Debts Bank Allocation"
+                          class="px-2 py-0.5 rounded-lg app-input text-[10px] font-bold max-w-[130px] cursor-pointer"></select>
+                        <button type="button" id="alloc-debt-add-bank-btn" onclick="openSetupBanksSection()" title="Add Bank in Setup"
+                          class="hidden px-2 py-0.5 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 text-[10px] font-bold whitespace-nowrap cursor-pointer">
+                          + Bank
+                        </button>
+                      </div>
                     </div>
 
                     <div class="py-2 flex flex-wrap items-center justify-between gap-2 min-w-0">
@@ -1391,7 +1429,15 @@
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-sm font-bold">Priority #1 Debts</h3>
                 <span aria-hidden="true" class="text-xs" style="color: var(--text-muted)">&middot;</span>
-                <span id="debts-overview-wallet" class="px-2 py-0.5 rounded-md text-[10px] font-bold pill-shopeepay truncate max-w-[120px]">ShopeePay</span>
+                <label class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[11px] font-semibold whitespace-nowrap" style="color: var(--text-secondary)">Bank:</span>
+                  <select id="debts-wallet-select" onchange="updateDebtBank(this.value)" title="Change Debts Bank Allocation"
+                    class="px-2.5 py-1 rounded-lg app-input text-[11px] font-bold max-w-[155px] min-w-0 cursor-pointer"></select>
+                </label>
+                <button type="button" id="debts-add-bank-shortcut" onclick="openSetupBanksSection()"
+                  class="hidden px-2 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 text-[10px] font-bold whitespace-nowrap cursor-pointer">
+                  + Add Bank
+                </button>
               </div>
               <p class="text-xs mt-0.5 break-words" style="color: var(--text-secondary)">
                 Weekly deductions lock before fixed bills &amp; variable spending, synced live with Saved &amp; QRPh.
@@ -1443,7 +1489,7 @@
               </div>
 
               <form id="add-debt-form" onsubmit="handleAddAdvanceDebt(event)" class="space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
                   <div class="min-w-0">
                     <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Platform</label>
                     <select id="new-debt-provider" onchange="updateNewDebtPreview()"
@@ -1451,6 +1497,11 @@
                       <option value="SPaylater">SPaylater</option>
                       <option value="SLoan">SLoan</option>
                     </select>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Bank / Wallet</label>
+                    <select id="new-debt-bank"
+                      class="w-full px-2.5 py-2 rounded-xl app-input text-xs font-semibold"></select>
                   </div>
                   <div class="min-w-0">
                     <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Bill Label</label>
@@ -1477,13 +1528,13 @@
                   </div>
                   <div class="min-w-0">
                     <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Start Date</label>
-                    <input id="new-debt-start" type="date" value="2026-11-16"
+                    <input id="new-debt-start" type="date" value=""
                       onchange="updateNewDebtPreview()"
                       class="w-full px-2.5 py-2 rounded-xl app-input text-xs font-semibold" />
                   </div>
                   <div class="min-w-0">
                     <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Due Date</label>
-                    <input id="new-debt-due" type="date" value="2026-12-05"
+                    <input id="new-debt-due" type="date" value=""
                       onchange="updateNewDebtPreview()"
                       class="w-full px-2.5 py-2 rounded-xl app-input text-xs font-semibold" />
                   </div>
@@ -1870,7 +1921,13 @@
             </button>
           </div>
 
-          <div class="flex items-center justify-end gap-2 shrink-0">
+          <div class="flex items-center justify-end gap-2 shrink-0 flex-wrap">
+            <button type="button" id="goals-select-toggle-btn" onclick="toggleGoalSelectMode()"
+              title="Select items to calculate subtotal"
+              class="px-2.5 py-1.5 rounded-xl app-subcard hover:border-purple-500/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
+              <i data-lucide="check-square" class="w-3.5 h-3.5 text-purple-400"></i>
+              <span id="goals-select-toggle-label">Select</span>
+            </button>
             <span class="text-[11px] font-semibold" style="color: var(--text-muted)">Sort:</span>
             <select id="goals-sort-select" onchange="renderGoalsPage()"
               class="px-2.5 py-1.5 rounded-xl app-input text-xs font-semibold">
@@ -1888,6 +1945,24 @@
 
         <!-- Responsive 4-Column Shopee-Style Vault Cards Grid -->
         <div id="goals-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-stretch min-w-0"></div>
+
+        <!-- Sticky Selection Subtotal Bar (Goals) -->
+        <div id="goals-bulk-action-bar" class="hidden sticky bottom-20 md:bottom-6 z-25 app-card rounded-2xl p-3 sm:p-4 shadow-2xl border border-purple-500/40 flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200" style="background: var(--bg-surface)">
+          <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+            <span id="goals-bulk-count-badge" class="px-2.5 py-1 rounded-xl bg-purple-600 text-white text-xs font-bold mono-num whitespace-nowrap">0 selected</span>
+            <div id="goals-bulk-subtotal-wrap" class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="goals-bulk-select-visible-btn" onclick="selectVisibleGoals()"
+              class="px-3 py-2 rounded-xl app-subcard hover:border-purple-500/40 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+              Select Visible
+            </button>
+            <button type="button" onclick="clearGoalSelection()"
+              class="px-3 py-2 rounded-xl app-subcard text-xs font-semibold hover:text-rose-400 transition cursor-pointer whitespace-nowrap">
+              <span id="goals-bulk-clear-label">Clear</span>
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== PAGE: TO BUY (MINIMALIST NOTION-STYLE WORKSPACE) ==================== -->
@@ -2256,6 +2331,13 @@
                 </button>
               </div>
 
+              <button type="button" id="tobuy-select-toggle-btn" onclick="toggleToBuySelectMode()"
+                title="Select items to see subtotal, move, or delete"
+                class="px-3 py-2 rounded-xl app-card hover:border-blue-500/40 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
+                <i data-lucide="check-square" class="w-4 h-4 text-blue-400"></i>
+                <span id="tobuy-select-toggle-label">Select</span>
+              </button>
+
               <button type="button" id="tobuy-customize-btn" onclick="openToBuyCustomizeMenu(this, event)"
                 title="Customize properties, sort, and layout"
                 class="px-3 py-2 rounded-xl app-card hover:border-blue-500/40 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
@@ -2289,24 +2371,28 @@
 
         <!-- Sticky Bulk Selection Action Bar -->
         <div id="tobuy-bulk-action-bar" class="hidden sticky bottom-20 md:bottom-6 z-25 app-card rounded-2xl p-3 sm:p-4 shadow-2xl border border-blue-500/40 flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200" style="background: var(--bg-surface)">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span id="tobuy-bulk-count-badge" class="px-2.5 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold mono-num">0 selected</span>
-            <span class="text-xs font-semibold truncate" style="color: var(--text-secondary)">Drag any selected item to a category/subgroup or move/delete here</span>
+          <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+            <span id="tobuy-bulk-count-badge" class="px-2.5 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold mono-num whitespace-nowrap">0 selected</span>
+            <div id="tobuy-bulk-subtotal-wrap" class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0"></div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openToBuyMoveMenu('bulk', '', this, event)"
+            <button type="button" id="tobuy-bulk-select-visible-btn" onclick="selectVisibleToBuyItems()"
+              class="px-3 py-2 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+              Select Visible
+            </button>
+            <button type="button" id="tobuy-bulk-move-btn" onclick="openToBuyMoveMenu('bulk', '', this, event)"
               class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
               <i data-lucide="folder-input" class="w-4 h-4"></i>
               <span>Move Selected...</span>
             </button>
-            <button type="button" onclick="bulkDeleteToBuySelected()"
+            <button type="button" id="tobuy-bulk-delete-btn" onclick="bulkDeleteToBuySelected()"
               class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
               <span>Delete Selected</span>
             </button>
             <button type="button" onclick="clearToBuySelection()"
               class="px-3 py-2 rounded-xl app-subcard text-xs font-semibold hover:text-rose-400 transition cursor-pointer whitespace-nowrap">
-              Clear
+              <span id="tobuy-bulk-clear-label">Clear</span>
             </button>
           </div>
         </div>
@@ -3433,7 +3519,9 @@ npm run dist</div>
     const COOKIE_WORKSPACE_KEY = 'von_allocator_workspace_v6';
     const COOKIE_THEME_KEY = 'von_allocator_theme_v4';
     const LOCAL_BACKUP_STORAGE_KEY = 'von_allocator_cache_v5';
+    const LOCAL_GUEST_STORAGE_KEY = 'von_allocator_guest_clean_v1';
     const DEMO_WORKSPACE_ID = 'von';
+    const GUEST_WORKSPACE_ID = '__guest__';
     const DEVICE_CLIENT_ID = 'dev_' + Math.random().toString(36).slice(2, 11);
     const CURRENT_ALLOCATION_SCHEMA_VERSION = '2026-11-24-catfood-banks-v1';
 
@@ -3732,8 +3820,83 @@ npm run dist</div>
       { key: 'sprout', label: 'Sprout', amount: 500 }
     ];
 
+    function createCleanVariableCategories() {
+      return [
+        { id: 'food', name: 'Food', pct: 50, bank: '', dotColor: 'bg-orange-400', extraTextColor: 'text-orange-400' },
+        { id: 'personal', name: 'Personal', pct: 20, bank: '', dotColor: 'bg-purple-400', extraTextColor: 'text-purple-400' },
+        { id: 'cash_hold', name: 'Cash Hold', pct: 10, bank: '', dotColor: 'bg-emerald-400', extraTextColor: 'text-emerald-400' },
+        { id: 'sports', name: 'Sports', pct: 5, bank: '', dotColor: 'bg-blue-400', extraTextColor: 'text-blue-400' },
+        { id: 'school', name: 'School', pct: 5, bank: '', dotColor: 'bg-amber-400', extraTextColor: 'text-amber-400' },
+        { id: 'wants', name: 'Wants', pct: 10, bank: '', dotColor: 'bg-pink-400', extraTextColor: 'text-pink-400' }
+      ];
+    }
+
+    function createCleanBlankAppState() {
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const dayOfWeek = (now.getDay() + 6) % 7;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+      const nextMon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 7);
+      const nextSun = new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate() + 6);
+      const toIso = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+
+      const cleanVars = createCleanVariableCategories();
+      return {
+        accountProfileMode: 'clean',
+        showIncomePresets: false,
+        incomeCycleMode: 'weekly',
+        monthlyIncomeExpr: '',
+        monthlyIncomeValue: 0,
+        bankAllocationSchemaVersion: CURRENT_ALLOCATION_SCHEMA_VERSION,
+        calYear: now.getFullYear(),
+        calMonth: now.getMonth(),
+        selectedDate: todayIso,
+        incomeStartDate: todayIso,
+        incomeEndDate: todayIso,
+        targetStartDate: toIso(nextMon),
+        targetEndDate: toIso(nextSun),
+        activeIncomePresets: {
+          allowance: false,
+          kuya: false,
+          sprout: false
+        },
+        baseIncomeExpr: '',
+        baseIncomeValue: 0,
+        bufferTopUpValue: 0,
+        extraIncomeExpr: '',
+        extraIncomeValue: 0,
+        minDailyFood: 60,
+        tightWeekModeActive: false,
+        tightWeekBackup: null,
+        debtBank: '',
+        spaylaterWeekly: 0,
+        sloanWeekly: 0,
+        spaylaterLocked: false,
+        sloanLocked: false,
+        banks: [],
+        bankQrProfiles: {},
+        fixedItems: [],
+        variableCategories: JSON.parse(JSON.stringify(cleanVars)),
+        masterFixedItems: [],
+        masterVariableCategories: JSON.parse(JSON.stringify(cleanVars)),
+        debts: [],
+        goals: [],
+        toBuyCategories: [],
+        toBuyItems: [],
+        toBuyViewSettings: normalizeToBuyViewSettings(readLocalToBuyViewSettings() || DEFAULT_TOBUY_VIEW_SETTINGS),
+        savedAllocations: [],
+        activityLog: [],
+        syncRevision: 1
+      };
+    }
+
     function createDefaultAppState() {
       return {
+        accountProfileMode: 'demo',
+        showIncomePresets: true,
+        incomeCycleMode: 'weekly',
+        monthlyIncomeExpr: '',
+        monthlyIncomeValue: 0,
         bankAllocationSchemaVersion: CURRENT_ALLOCATION_SCHEMA_VERSION,
         calYear: 2026,
         calMonth: 10,
@@ -3790,7 +3953,7 @@ npm run dist</div>
       };
     }
 
-    let appState = createDefaultAppState();
+    let appState = createCleanBlankAppState();
 
     // ==================== COLLAPSIBLE ALLOCATE DROPDOWNS ====================
     function toggleAllocDropdown(key) {
@@ -5176,6 +5339,11 @@ npm run dist</div>
 
     // ==================== QRPH MODAL & TRANSFER QUEUE LOGIC ====================
     function openQrPhTransferQueue(startBankName = null, targetWeekId = null) {
+      autoLockDueStartDateDebts({ notify: false, triggerPersist: hasCompletedInitialLoad });
+      const syncChanged = syncAllDebtsPaidStateIntoSavedAllocations();
+      if (syncChanged && hasCompletedInitialLoad) {
+        persistUserData();
+      }
       const weekId = targetWeekId || getActiveTargetWeekId();
       let snap = (appState.savedAllocations || []).find(s => s.id === weekId);
       if (!snap && (appState.savedAllocations || []).length > 0) {
@@ -5195,6 +5363,11 @@ npm run dist</div>
           allSettled: false,
           items: []
         }));
+      }
+      if (queue.length === 0 && !startBankName) {
+        showToast('No banks set up yet — add a wallet in Setup to link QRPh!');
+        openSetupBanksSection();
+        return;
       }
 
       let idx = 0;
@@ -6155,17 +6328,34 @@ npm run dist</div>
 
     function saveLocalShadowCache(dirtyFlag) {
       try {
+        const isGuest = currentUser === GUEST_WORKSPACE_ID;
         const payload = {
-          workspaceId: currentUser || DEMO_WORKSPACE_ID,
-          displayName: currentDisplayName || 'Vhon',
+          workspaceId: currentUser || GUEST_WORKSPACE_ID,
+          displayName: currentDisplayName || (isGuest ? 'No Account' : 'Vhon'),
           syncRevision: Math.max(1, Number(appState.syncRevision) || 1),
           dirty: !!dirtyFlag,
           updatedAt: Date.now(),
           state: buildSanitizedBudgetMap(appState)
         };
-        localStorage.setItem(LOCAL_BACKUP_STORAGE_KEY, JSON.stringify(payload));
+        if (isGuest) {
+          localStorage.setItem(LOCAL_GUEST_STORAGE_KEY, JSON.stringify(payload));
+        } else {
+          localStorage.setItem(LOCAL_BACKUP_STORAGE_KEY, JSON.stringify(payload));
+        }
       } catch (_e) {
         // Ignore storage quota errors cleanly
+      }
+    }
+
+    function readLocalGuestState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_GUEST_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !parsed.state) return null;
+        return parsed;
+      } catch (_e) {
+        return null;
       }
     }
 
@@ -6193,10 +6383,10 @@ npm run dist</div>
 
       if (authMode === 'signup') {
         if (heading) heading.textContent = 'Create Your Account';
-        if (subheading) subheading.textContent = 'Sign up with a username to start syncing your budget live in the cloud.';
+        if (subheading) subheading.textContent = 'Start completely blank (no banks or preset items) and sync live to the cloud.';
         if (userInput) userInput.placeholder = 'Choose a username (letters/numbers)';
         if (submitIcon) submitIcon.setAttribute('data-lucide', 'user-plus');
-        if (submitLabel) submitLabel.textContent = 'Create Account & Sync Live';
+        if (submitLabel) submitLabel.textContent = 'Create Blank Account & Sync';
       } else {
         if (heading) heading.textContent = 'Welcome Back';
         if (subheading) subheading.textContent = 'Log in with your username to sync all budget changes live across devices.';
@@ -6225,7 +6415,7 @@ npm run dist</div>
         return;
       }
 
-      if (cleanId === DEMO_WORKSPACE_ID) {
+      if (cleanId === DEMO_WORKSPACE_ID || cleanId === 'guest') {
         showAuthError(authMode === 'signup'
           ? 'That username is reserved. Please choose another username.'
           : 'Please enter your personal username.');
@@ -6274,21 +6464,60 @@ npm run dist</div>
       }
     }
 
+    async function startWithoutAccount() {
+      hideAuthError();
+      if (unsubscribeUserSnapshot) {
+        unsubscribeUserSnapshot();
+        unsubscribeUserSnapshot = null;
+      }
+      hasRemoteWorkspaceDoc = false;
+      hasPendingCloudPush = false;
+      currentUser = GUEST_WORKSPACE_ID;
+      currentDisplayName = 'No Account';
+      setCookie(COOKIE_WORKSPACE_KEY, JSON.stringify({ id: GUEST_WORKSPACE_ID, name: 'No Account' }), 365);
+
+      const savedGuest = readLocalGuestState();
+      if (savedGuest && savedGuest.state) {
+        appState = normalizeAppState({ ...savedGuest.state, accountProfileMode: 'clean' });
+      } else {
+        appState = createCleanBlankAppState();
+      }
+
+      hasCompletedInitialLoad = true;
+      lastAppliedSyncRevision = Math.max(1, Number(appState.syncRevision) || 1);
+      saveLocalShadowCache(false);
+      applySessionShellUI('No Account (Local)', true);
+      updateFirebaseStatusUI('local', 'No Account (Local)');
+      renderAll();
+      navigateTo('allocation');
+      if (window.lucide) lucide.createIcons();
+      showToast('Clean workspace ready — no banks or preset items loaded.');
+    }
+
     async function loginWithDemoAccount() {
       hideAuthError();
       await openWorkspaceAndAutoSync(DEMO_WORKSPACE_ID, 'Vhon (Demo)');
     }
 
-    function applySessionShellUI(displayName) {
-      const label = (displayName || 'Vhon').trim() || 'Vhon';
+    function applySessionShellUI(displayName, isGuest = false) {
+      const label = (displayName || 'User').trim() || 'User';
       const userEl = document.getElementById('user-display-name');
       const avatarEl = document.getElementById('user-avatar');
       const drawerUser = document.getElementById('mobile-drawer-username');
       const drawerAvatar = document.getElementById('mobile-drawer-avatar');
+      const liveSub = document.getElementById('sidebar-live-sub');
+      const brandSub = document.getElementById('sidebar-brand-sub');
+      const logoutLabel = document.getElementById('sidebar-logout-label');
+      const logoutBtn = document.getElementById('sidebar-logout-btn');
+
       if (userEl) userEl.textContent = label;
-      if (avatarEl) avatarEl.textContent = label.charAt(0).toUpperCase();
+      if (avatarEl) avatarEl.textContent = isGuest ? 'G' : label.charAt(0).toUpperCase();
       if (drawerUser) drawerUser.textContent = label;
-      if (drawerAvatar) drawerAvatar.textContent = label.charAt(0).toUpperCase();
+      if (drawerAvatar) drawerAvatar.textContent = isGuest ? 'G' : label.charAt(0).toUpperCase();
+      if (liveSub) liveSub.textContent = isGuest ? 'Local Browser Only' : 'Firebase Cloud';
+      if (brandSub) brandSub.textContent = currentUser === DEMO_WORKSPACE_ID ? 'Budget for Vhon' : 'Personal Budget';
+      if (logoutLabel) logoutLabel.textContent = isGuest ? 'Sign Up / Log In' : 'Log Out';
+      if (logoutBtn) logoutBtn.title = isGuest ? 'Sign Up or Log In' : 'Log Out';
 
       const authView = document.getElementById('auth-view');
       const appShell = document.getElementById('app-shell');
@@ -6298,18 +6527,23 @@ npm run dist</div>
     }
 
     async function openWorkspaceAndAutoSync(workspaceId, displayName) {
+      if (workspaceId === GUEST_WORKSPACE_ID) {
+        await startWithoutAccount();
+        return;
+      }
+
       const cleanId = sanitizeWorkspaceId(workspaceId);
       if (!cleanId || cleanId.length < 2) {
         showAuthError('Invalid workspace name.');
         return;
       }
 
-      const safeLabel = (displayName || cleanId).trim().slice(0, 80) || 'Vhon';
+      const safeLabel = (displayName || cleanId).trim().slice(0, 80) || 'User';
       setCookie(COOKIE_WORKSPACE_KEY, JSON.stringify({ id: cleanId, name: safeLabel }), 365);
 
       if (currentUser === cleanId && hasCompletedInitialLoad) {
         currentDisplayName = safeLabel;
-        applySessionShellUI(safeLabel);
+        applySessionShellUI(safeLabel, false);
         if (hasPendingCloudPush) {
           await pushAppStateToFirebase(cleanId);
         }
@@ -6318,7 +6552,7 @@ npm run dist</div>
 
       currentUser = cleanId;
       currentDisplayName = safeLabel;
-      applySessionShellUI(safeLabel);
+      applySessionShellUI(safeLabel, false);
       updateFirebaseStatusUI('syncing', 'Syncing Cloud...');
 
       await loadUserDataAndAttachRealtime(cleanId, safeLabel);
@@ -6331,7 +6565,7 @@ npm run dist</div>
         clearTimeout(cloudSyncDebounceTimer);
         cloudSyncDebounceTimer = null;
       }
-      if (hasPendingCloudPush && currentUser) {
+      if (hasPendingCloudPush && currentUser && currentUser !== GUEST_WORKSPACE_ID) {
         await pushAppStateToFirebase(currentUser);
       }
       if (unsubscribeUserSnapshot) {
@@ -6342,7 +6576,7 @@ npm run dist</div>
       hasRemoteWorkspaceDoc = false;
       hasPendingCloudPush = false;
       currentUser = null;
-      currentDisplayName = 'Vhon';
+      currentDisplayName = 'User';
       lastAppliedSyncRevision = -1;
       hasCompletedInitialLoad = false;
 
@@ -6358,7 +6592,8 @@ npm run dist</div>
     async function loadUserDataAndAttachRealtime(workspaceId, displayName) {
       hasCompletedInitialLoad = false;
       hasRemoteWorkspaceDoc = false;
-      appState = createDefaultAppState();
+      const isDemoWorkspace = workspaceId === DEMO_WORKSPACE_ID;
+      appState = isDemoWorkspace ? createDefaultAppState() : createCleanBlankAppState();
 
       const cloudOk = await initRealtimeFirebase();
       const bridge = window.__firebaseBridge;
@@ -6506,33 +6741,77 @@ npm run dist</div>
     }
 
     function normalizeAppState(parsed) {
-      const def = createDefaultAppState();
-      const merged = { ...def, ...parsed };
+      const p = (parsed && typeof parsed === 'object') ? parsed : {};
+      const explicitClean = p.accountProfileMode === 'clean';
+      const inferredClean = !explicitClean &&
+        p.accountProfileMode !== 'demo' &&
+        (currentUser === GUEST_WORKSPACE_ID || (currentUser && currentUser !== DEMO_WORKSPACE_ID && Array.isArray(p.banks) && p.banks.length === 0));
+      const isCleanMode = explicitClean || inferredClean;
 
-      if (!Array.isArray(merged.banks) || merged.banks.length === 0) {
-        merged.banks = JSON.parse(JSON.stringify(DEFAULT_BANKS));
+      const def = isCleanMode ? createCleanBlankAppState() : createDefaultAppState();
+      const merged = { ...def, ...p };
+      merged.accountProfileMode = isCleanMode ? 'clean' : 'demo';
+      merged.showIncomePresets = isCleanMode ? false : (p.showIncomePresets !== false);
+      merged.incomeCycleMode = merged.incomeCycleMode === 'monthly' ? 'monthly' : 'weekly';
+      merged.monthlyIncomeValue = Math.max(0, Number(merged.monthlyIncomeValue) || 0);
+      merged.monthlyIncomeExpr = merged.monthlyIncomeExpr !== undefined && merged.monthlyIncomeExpr !== null
+        ? String(merged.monthlyIncomeExpr)
+        : (merged.monthlyIncomeValue > 0 ? String(merged.monthlyIncomeValue) : '');
+      if (merged.incomeCycleMode === 'monthly' && merged.monthlyIncomeValue > 0) {
+        merged.baseIncomeValue = Number((merged.monthlyIncomeValue / 4).toFixed(2));
+        merged.baseIncomeExpr = String(merged.baseIncomeValue);
+      } else if (isCleanMode && (p.baseIncomeValue === undefined || p.baseIncomeValue === null)) {
+        merged.baseIncomeValue = 0;
+        merged.baseIncomeExpr = '';
+      }
+
+      if (Array.isArray(p.banks)) {
+        merged.banks = p.banks
+          .filter(b => b && typeof b === 'object' && String(b.name || '').trim())
+          .map(b => ({ name: String(b.name).trim(), pillClass: b.pillClass || 'pill-blue' }));
       } else {
-        DEFAULT_BANKS.forEach(db => {
-          if (!merged.banks.some(b => b.name.toLowerCase() === db.name.toLowerCase())) {
-            merged.banks.push({ ...db });
-          }
-        });
+        merged.banks = isCleanMode ? [] : JSON.parse(JSON.stringify(DEFAULT_BANKS));
       }
 
       if (!merged.bankQrProfiles || typeof merged.bankQrProfiles !== 'object') {
         merged.bankQrProfiles = {};
       }
-      if (!Array.isArray(merged.fixedItems)) merged.fixedItems = JSON.parse(JSON.stringify(DEFAULT_FIXED_ITEMS));
-      if (!Array.isArray(merged.variableCategories)) merged.variableCategories = JSON.parse(JSON.stringify(DEFAULT_VARIABLE_CATEGORIES));
-      if (!Array.isArray(merged.masterFixedItems)) merged.masterFixedItems = JSON.parse(JSON.stringify(merged.fixedItems));
-      if (!Array.isArray(merged.masterVariableCategories)) merged.masterVariableCategories = JSON.parse(JSON.stringify(merged.variableCategories));
+      if (!Array.isArray(merged.fixedItems)) {
+        merged.fixedItems = isCleanMode ? [] : JSON.parse(JSON.stringify(DEFAULT_FIXED_ITEMS));
+      }
+      if (!Array.isArray(merged.variableCategories)) {
+        merged.variableCategories = isCleanMode ? createCleanVariableCategories() : JSON.parse(JSON.stringify(DEFAULT_VARIABLE_CATEGORIES));
+      }
+      if (!Array.isArray(merged.masterFixedItems)) {
+        merged.masterFixedItems = JSON.parse(JSON.stringify(merged.fixedItems));
+      }
+      if (!Array.isArray(merged.masterVariableCategories)) {
+        merged.masterVariableCategories = JSON.parse(JSON.stringify(merged.variableCategories));
+      }
       if (!Array.isArray(merged.debts)) merged.debts = [];
-      merged.debts = merged.debts.map(d => ({
-        ...d,
-        paidWeeks: (d.paidWeeks && typeof d.paidWeeks === 'object') ? d.paidWeeks : {}
-      }));
+      const todayIsoForDebts = getLocalTodayISO();
+      merged.debts = merged.debts.map(d => {
+        const nextDebt = {
+          ...d,
+          bank: typeof d.bank === 'string' ? d.bank : '',
+          paidWeeks: (d.paidWeeks && typeof d.paidWeeks === 'object') ? d.paidWeeks : {}
+        };
+        if (
+          !nextDebt.paid &&
+          !nextDebt.locked &&
+          nextDebt.startDate &&
+          nextDebt.startDate > todayIsoForDebts &&
+          nextDebt.manuallyUnlockedOn === undefined &&
+          nextDebt.autoLockOnStart === undefined
+        ) {
+          nextDebt.autoLockOnStart = true;
+        }
+        return nextDebt;
+      });
 
-      if (!Array.isArray(merged.goals)) merged.goals = JSON.parse(JSON.stringify(DEFAULT_GOALS));
+      if (!Array.isArray(merged.goals)) {
+        merged.goals = isCleanMode ? [] : JSON.parse(JSON.stringify(DEFAULT_GOALS));
+      }
       merged.goals = merged.goals.map(g => {
         const copy = { ...g };
         syncEntityImagesState(copy);
@@ -6614,13 +6893,14 @@ npm run dist</div>
       if (merged.minDailyFood === undefined || merged.minDailyFood === null) merged.minDailyFood = 60;
       if (merged.bufferTopUpValue === undefined || merged.bufferTopUpValue === null) merged.bufferTopUpValue = 0;
 
-      // Ensure Cat food & canonical bank assignments are present on upgrade
+      // Ensure Cat food & canonical bank assignments only for Vhon demo/legacy accounts (never clean/new accounts)
       let needsSchemaPersist = false;
-      if (merged.bankAllocationSchemaVersion !== CURRENT_ALLOCATION_SCHEMA_VERSION) {
+      if (isCleanMode) {
+        merged.bankAllocationSchemaVersion = CURRENT_ALLOCATION_SCHEMA_VERSION;
+      } else if (merged.bankAllocationSchemaVersion !== CURRENT_ALLOCATION_SCHEMA_VERSION) {
         needsSchemaPersist = true;
         merged.bankAllocationSchemaVersion = CURRENT_ALLOCATION_SCHEMA_VERSION;
 
-        // Add Cat food if missing
         const hasCatFood = merged.fixedItems.some(f => String(f.name || '').trim().toLowerCase() === 'cat food');
         if (!hasCatFood) {
           merged.fixedItems.push({
@@ -6652,8 +6932,9 @@ npm run dist</div>
         merged.masterVariableCategories = applyCanonicalBankAssignments(merged.masterVariableCategories, VARIABLE_BANK_ASSIGNMENTS).list;
       }
 
+      const fallbackDate = getLocalTodayISO();
       if (!merged.incomeStartDate) {
-        merged.incomeStartDate = merged.selectedDate || '2026-11-16';
+        merged.incomeStartDate = merged.selectedDate || (isCleanMode ? fallbackDate : '2026-11-16');
       }
       if (!merged.incomeEndDate) {
         merged.incomeEndDate = merged.incomeStartDate;
@@ -6968,6 +7249,7 @@ npm run dist</div>
     }
 
     async function pushAppStateToFirebase(workspaceId) {
+      if (!workspaceId || workspaceId === GUEST_WORKSPACE_ID) return false;
       if (activeCloudPushPromise) {
         pendingCloudPushWorkspaceId = workspaceId;
         return await activeCloudPushPromise;
@@ -6993,6 +7275,13 @@ npm run dist</div>
 
       appState.syncRevision = Math.max(1, (Number(appState.syncRevision) || 0) + 1);
       lastAppliedSyncRevision = appState.syncRevision;
+
+      if (currentUser === GUEST_WORKSPACE_ID) {
+        hasPendingCloudPush = false;
+        saveLocalShadowCache(false);
+        return;
+      }
+
       hasPendingCloudPush = true;
       saveLocalShadowCache(true);
 
@@ -7008,6 +7297,11 @@ npm run dist</div>
 
     async function pullAndSyncFromFirebaseLive(silent = false) {
       if (!currentUser) return;
+      if (currentUser === GUEST_WORKSPACE_ID) {
+        updateFirebaseStatusUI('local', 'No Account (Local)');
+        if (!silent) showToast('Using Local No-Account mode. Sign up anytime to sync live to the cloud.');
+        return;
+      }
 
       const ok = await initRealtimeFirebase();
       const bridge = window.__firebaseBridge;
@@ -7203,8 +7497,58 @@ npm run dist</div>
       }
     }
 
+    function getBankDisplayName(bankName) {
+      const clean = String(bankName || '').trim();
+      return clean || 'Unassigned';
+    }
+
+    function getDefaultAssignedBank(preferred = '') {
+      const banks = Array.isArray(appState?.banks) ? appState.banks : [];
+      if (banks.length === 0) return '';
+      if (preferred) {
+        const match = banks.find(b => b.name.toLowerCase() === String(preferred).toLowerCase());
+        if (match) return match.name;
+      }
+      return banks[0].name;
+    }
+
+    function getEffectiveDefaultDebtBank(stateObj = appState) {
+      const explicit = stateObj && typeof stateObj.debtBank === 'string' ? stateObj.debtBank.trim() : '';
+      if (explicit) return explicit;
+      if (stateObj && stateObj.accountProfileMode === 'clean') return '';
+      const banks = Array.isArray(stateObj?.banks) ? stateObj.banks : [];
+      if (banks.length === 0) return '';
+      const sp = banks.find(b => b.name.toLowerCase() === 'shopeepay');
+      return sp ? sp.name : (banks[0] ? banks[0].name : '');
+    }
+
+    function buildBankSelectOptionsHtml(selectedBank, { includeUnassigned = true, unassignedLabel = 'Unassigned', inheritLabel = '' } = {}) {
+      const banks = Array.isArray(appState?.banks) ? appState.banks : [];
+      const cur = String(selectedBank || '').trim();
+      let html = '';
+
+      if (inheritLabel) {
+        html += `<option value="" ${cur === '' ? 'selected' : ''}>${escapeHtml(inheritLabel)}</option>`;
+      } else if (includeUnassigned || banks.length === 0 || cur === '') {
+        html += `<option value="" ${cur === '' ? 'selected' : ''}>${escapeHtml(banks.length === 0 ? 'No bank (Unassigned)' : unassignedLabel)}</option>`;
+      }
+
+      banks.forEach(b => {
+        html += `<option value="${escapeHtml(b.name)}" ${b.name === cur ? 'selected' : ''}>${escapeHtml(b.name)}</option>`;
+      });
+
+      if (cur && !banks.some(b => b.name === cur)) {
+        html += `<option value="${escapeHtml(cur)}" selected>${escapeHtml(cur)}</option>`;
+      }
+      return html;
+    }
+
     function getBankPillClass(bankName) {
-      const found = (appState.banks || []).find(b => b.name.toLowerCase() === String(bankName || '').toLowerCase());
+      const clean = String(bankName || '').trim();
+      if (!clean || clean.toLowerCase() === 'unassigned') {
+        return 'bg-slate-500/15 text-slate-300 border border-slate-500/25';
+      }
+      const found = (appState.banks || []).find(b => b.name.toLowerCase() === clean.toLowerCase());
       return found ? found.pillClass : 'pill-blue';
     }
 
@@ -7721,10 +8065,100 @@ npm run dist</div>
       return Number((Number(appState.extraIncomeValue) || 0).toFixed(2));
     }
 
+    function getIncomeCycleMode() {
+      return appState && appState.incomeCycleMode === 'monthly' ? 'monthly' : 'weekly';
+    }
+
+    function syncBaseIncomeModeUI() {
+      const mode = getIncomeCycleMode();
+      const isMonthly = mode === 'monthly';
+      const titleEl = document.getElementById('base-income-card-title');
+      const subEl = document.getElementById('base-income-card-subtitle');
+      const inputLblEl = document.getElementById('base-income-input-label');
+      const weeklyBtn = document.getElementById('income-cycle-toggle-weekly');
+      const monthlyBtn = document.getElementById('income-cycle-toggle-monthly');
+      const breakdownRow = document.getElementById('monthly-income-breakdown-row');
+      const weeklyEquivEl = document.getElementById('monthly-to-weekly-display');
+      const presetsWrap = document.getElementById('income-preset-buttons');
+
+      const activeBtnCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer';
+      const idleBtnCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold opacity-75 hover:opacity-100 transition cursor-pointer';
+      if (weeklyBtn) weeklyBtn.className = isMonthly ? idleBtnCls : activeBtnCls;
+      if (monthlyBtn) monthlyBtn.className = isMonthly ? activeBtnCls : idleBtnCls;
+
+      const showPresets = appState.showIncomePresets !== false && appState.accountProfileMode !== 'clean' && !isMonthly;
+      if (presetsWrap) presetsWrap.classList.toggle('hidden', !showPresets);
+
+      if (titleEl) titleEl.textContent = isMonthly ? 'Base Monthly Income' : 'Base Weekly Income';
+      if (subEl) {
+        subEl.textContent = isMonthly
+          ? 'Monthly income divided into 4 weekly budgets'
+          : (showPresets ? 'Select sources or type an amount' : 'Enter your weekly income manually');
+      }
+      if (inputLblEl) inputLblEl.textContent = isMonthly ? 'Total Monthly Amount' : 'Total Weekly Amount';
+
+      if (breakdownRow) breakdownRow.classList.toggle('hidden', !isMonthly);
+      if (weeklyEquivEl) {
+        const weeklyBudget = Number(appState.baseIncomeValue) || 0;
+        const buf = Number(appState.bufferTopUpValue) || 0;
+        weeklyEquivEl.textContent = buf > 0
+          ? `${formatPHP(weeklyBudget)} + ${formatPHP(buf)} buffer / wk`
+          : `${formatPHP(weeklyBudget)} / wk`;
+      }
+    }
+
+    function setIncomeCycleMode(mode) {
+      const nextMode = mode === 'monthly' ? 'monthly' : 'weekly';
+      if (getIncomeCycleMode() === nextMode) {
+        syncBaseIncomeModeUI();
+        return;
+      }
+
+      if (nextMode === 'monthly') {
+        const curWeekly = Math.max(0, Number(appState.baseIncomeValue) || 0);
+        if ((Number(appState.monthlyIncomeValue) || 0) <= 0 && curWeekly > 0) {
+          const calcMonthly = Number((curWeekly * 4).toFixed(2));
+          appState.monthlyIncomeValue = calcMonthly;
+          appState.monthlyIncomeExpr = String(calcMonthly);
+        } else {
+          const mVal = Math.max(0, Number(appState.monthlyIncomeValue) || 0);
+          appState.baseIncomeValue = Number((mVal / 4).toFixed(2));
+          appState.baseIncomeExpr = appState.baseIncomeValue > 0 ? String(appState.baseIncomeValue) : '';
+        }
+      } else {
+        const curMonthly = Math.max(0, Number(appState.monthlyIncomeValue) || 0);
+        if (curMonthly > 0) {
+          appState.baseIncomeValue = Number((curMonthly / 4).toFixed(2));
+        }
+        appState.baseIncomeExpr = appState.baseIncomeValue > 0 ? String(appState.baseIncomeValue) : '';
+      }
+
+      appState.incomeCycleMode = nextMode;
+      const box = document.getElementById('base-income-box');
+      if (box) {
+        box.value = nextMode === 'monthly'
+          ? (appState.monthlyIncomeExpr || (appState.monthlyIncomeValue > 0 ? String(appState.monthlyIncomeValue) : ''))
+          : (appState.baseIncomeExpr || (appState.baseIncomeValue > 0 ? String(appState.baseIncomeValue) : ''));
+      }
+
+      renderIncomePresets();
+      renderAllocationPage(true);
+      persistUserData();
+      showToast(nextMode === 'monthly' ? 'Switched base income to Monthly (÷ 4 weeks).' : 'Switched base income to Weekly.');
+    }
+
     function renderIncomePresets() {
       const container = document.getElementById('income-preset-buttons');
       if (!container) return;
 
+      const showPresets = appState.showIncomePresets !== false && appState.accountProfileMode !== 'clean' && getIncomeCycleMode() !== 'monthly';
+      if (!showPresets) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
       container.innerHTML = INCOME_PRESETS.map(p => {
         const isActive = !!appState.activeIncomePresets[p.key];
         const cls = isActive
@@ -7741,10 +8175,13 @@ npm run dist</div>
     }
 
     function toggleIncomePreset(key) {
+      appState.incomeCycleMode = 'weekly';
       appState.activeIncomePresets[key] = !appState.activeIncomePresets[key];
       const sum = INCOME_PRESETS.reduce((acc, p) => acc + (appState.activeIncomePresets[p.key] ? p.amount : 0), 0);
       appState.baseIncomeExpr = String(sum);
       appState.baseIncomeValue = sum;
+      appState.monthlyIncomeValue = Number((sum * 4).toFixed(2));
+      appState.monthlyIncomeExpr = sum > 0 ? String(appState.monthlyIncomeValue) : '';
       appState.bufferTopUpValue = 0;
 
       const box = document.getElementById('base-income-box');
@@ -7758,9 +8195,22 @@ npm run dist</div>
 
     function handleBaseIncomeBoxInput() {
       const box = document.getElementById('base-income-box');
-      const raw = box.value;
-      appState.baseIncomeExpr = raw;
-      appState.baseIncomeValue = evaluateMathExpression(raw);
+      const raw = box ? box.value : '';
+      const mode = getIncomeCycleMode();
+
+      if (mode === 'monthly') {
+        const monthlyVal = Math.max(0, evaluateMathExpression(raw));
+        appState.monthlyIncomeExpr = raw;
+        appState.monthlyIncomeValue = monthlyVal;
+        appState.baseIncomeValue = Number((monthlyVal / 4).toFixed(2));
+        appState.baseIncomeExpr = appState.baseIncomeValue > 0 ? String(appState.baseIncomeValue) : '';
+      } else {
+        const weeklyVal = Math.max(0, evaluateMathExpression(raw));
+        appState.baseIncomeExpr = raw;
+        appState.baseIncomeValue = weeklyVal;
+        appState.monthlyIncomeValue = Number((weeklyVal * 4).toFixed(2));
+        appState.monthlyIncomeExpr = weeklyVal > 0 ? String(appState.monthlyIncomeValue) : '';
+      }
 
       INCOME_PRESETS.forEach(p => {
         appState.activeIncomePresets[p.key] = false;
@@ -7773,10 +8223,23 @@ npm run dist</div>
 
     function finalizeBaseIncomeBox() {
       const box = document.getElementById('base-income-box');
-      const val = evaluateMathExpression(box.value);
-      appState.baseIncomeValue = val;
-      appState.baseIncomeExpr = String(val);
-      box.value = val ? String(val) : '0';
+      if (!box) return;
+      const mode = getIncomeCycleMode();
+      const val = Math.max(0, evaluateMathExpression(box.value));
+
+      if (mode === 'monthly') {
+        appState.monthlyIncomeValue = val;
+        appState.monthlyIncomeExpr = val > 0 ? String(val) : '';
+        appState.baseIncomeValue = Number((val / 4).toFixed(2));
+        appState.baseIncomeExpr = appState.baseIncomeValue > 0 ? String(appState.baseIncomeValue) : '';
+        box.value = val > 0 ? String(val) : '';
+      } else {
+        appState.baseIncomeValue = val;
+        appState.baseIncomeExpr = val > 0 ? String(val) : '';
+        appState.monthlyIncomeValue = Number((val * 4).toFixed(2));
+        appState.monthlyIncomeExpr = val > 0 ? String(appState.monthlyIncomeValue) : '';
+        box.value = val > 0 ? String(val) : '';
+      }
       renderAllocationPage(true);
       persistUserData();
     }
@@ -7855,7 +8318,7 @@ npm run dist</div>
         .reduce((sum, g) => sum + (Number(g.savedAmount) || 0), 0);
 
       const savedWeeksHold = (appState.savedAllocations || []).reduce((sum, snap) => {
-        const rem = Math.max(0, (Number(snap.baseIncomeValue) || 0) - ((Number(snap.fixedTotal) || 0) + (Number(snap.spaylaterWeekly) || 0) + (Number(snap.sloanWeekly) || 0)));
+        const rem = Math.max(0, (Number(snap.baseIncomeValue) || 0) - (Number(snap.fixedTotal) || 0));
         const holdCat = (snap.variableCategories || []).find(c => c.id === 'cash_hold' || c.name.toLowerCase() === 'cash hold');
         if (!holdCat) return sum;
         return sum + (rem * ((Number(holdCat.pct) || 0) / 100));
@@ -8014,7 +8477,14 @@ npm run dist</div>
       const bufferActiveBadge = document.getElementById('buffer-active-badge');
       const baseTotalDisplay = document.getElementById('base-income-total-display');
 
-      if (baseTotalDisplay) baseTotalDisplay.textContent = formatPHP(h.income);
+      if (baseTotalDisplay) {
+        if (getIncomeCycleMode() === 'monthly') {
+          const mVal = Number(appState.monthlyIncomeValue) || 0;
+          baseTotalDisplay.textContent = `${formatPHP(mVal)}/mo → ${formatPHP(h.income)}/wk`;
+        } else {
+          baseTotalDisplay.textContent = `${formatPHP(h.income)} / wk`;
+        }
+      }
       if (bufferActiveBadge) {
         if ((Number(appState.bufferTopUpValue) || 0) > 0) {
           bufferActiveBadge.textContent = `+${formatPHP(appState.bufferTopUpValue)} buffer`;
@@ -8208,12 +8678,18 @@ npm run dist</div>
     }
 
     function renderAllocationPage(skipInputOverwrite = false) {
+      autoLockDueStartDateDebts({ notify: false, triggerPersist: hasCompletedInitialLoad });
       recalculateDebtsWeekly(false);
 
+      const mode = getIncomeCycleMode();
       if (!skipInputOverwrite) {
         const baseBox = document.getElementById('base-income-box');
         if (baseBox && document.activeElement !== baseBox) {
-          baseBox.value = appState.baseIncomeExpr || String(appState.baseIncomeValue || 0);
+          if (mode === 'monthly') {
+            baseBox.value = appState.monthlyIncomeExpr || (appState.monthlyIncomeValue > 0 ? String(appState.monthlyIncomeValue) : '');
+          } else {
+            baseBox.value = appState.baseIncomeExpr || (appState.baseIncomeValue > 0 ? String(appState.baseIncomeValue) : '');
+          }
         }
         const extraBox = document.getElementById('extra-income-input');
         if (extraBox && document.activeElement !== extraBox) {
@@ -8221,6 +8697,7 @@ npm run dist</div>
         }
       }
 
+      syncBaseIncomeModeUI();
       renderIncomePresets();
       renderFinancialHealthDashboard();
       updateAllocationSaveStatusUI();
@@ -8229,36 +8706,41 @@ npm run dist</div>
 
       const fixedList = document.getElementById('fixed-expenses-list');
       if (fixedList) {
-        fixedList.innerHTML = (appState.fixedItems || []).map(item => {
-          const pillCls = getBankPillClass(item.bank);
-          const rowOpacity = item.enabled ? '' : 'opacity-45';
+        const fixedArr = appState.fixedItems || [];
+        if (fixedArr.length === 0) {
+          fixedList.innerHTML = `<div class="py-3 text-center text-[11px]" style="color: var(--text-muted)">No fixed bills added yet. Add bills in Setup &amp; QRPh.</div>`;
+        } else {
+          fixedList.innerHTML = fixedArr.map(item => {
+            const pillCls = getBankPillClass(item.bank);
+            const rowOpacity = item.enabled ? '' : 'opacity-45';
 
-          return `
-            <div class="py-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 min-w-0 ${rowOpacity}">
-              <label class="flex items-center gap-2 min-w-0 flex-1 basis-[140px] cursor-pointer">
-                <input type="checkbox" ${item.enabled ? 'checked' : ''} onchange="toggleFixedItem('${item.id}')"
-                  class="aesthetic-checkbox shrink-0" />
-                <div class="min-w-0 flex-1">
-                  <span class="text-xs font-semibold truncate block">${escapeHtml(item.name)}</span>
-                  <span class="text-[10px] truncate block" style="color: var(--text-muted)">${escapeHtml(item.cycleLabel || '')}</span>
-                </div>
-              </label>
+            return `
+              <div class="py-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 min-w-0 ${rowOpacity}">
+                <label class="flex items-center gap-2 min-w-0 flex-1 basis-[140px] cursor-pointer">
+                  <input type="checkbox" ${item.enabled ? 'checked' : ''} onchange="toggleFixedItem('${item.id}')"
+                    class="aesthetic-checkbox shrink-0" />
+                  <div class="min-w-0 flex-1">
+                    <span class="text-xs font-semibold truncate block">${escapeHtml(item.name)}</span>
+                    <span class="text-[10px] truncate block" style="color: var(--text-muted)">${escapeHtml(item.cycleLabel || '')}</span>
+                  </div>
+                </label>
 
-              <div class="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0 max-w-full">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${pillCls}">${escapeHtml(item.bank)}</span>
-                <div class="relative w-20 shrink-0">
-                  <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-500">₱</span>
-                  <input type="text" inputmode="decimal"
-                    value="${item.enabled ? (Number(item.weeklyAmount) || 0) : 0}"
-                    ${!item.enabled ? 'disabled' : ''}
-                    onchange="updateAllocationFixedAmount('${item.id}', this.value)"
-                    onkeydown="if(event.key==='Enter'){this.blur();}"
-                    class="w-full pl-5 pr-1.5 py-1 rounded-lg app-input text-right text-xs font-bold mono-num" />
+                <div class="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0 max-w-full">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${pillCls}">${escapeHtml(getBankDisplayName(item.bank))}</span>
+                  <div class="relative w-20 shrink-0">
+                    <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-500">₱</span>
+                    <input type="text" inputmode="decimal"
+                      value="${item.enabled ? (Number(item.weeklyAmount) || 0) : 0}"
+                      ${!item.enabled ? 'disabled' : ''}
+                      onchange="updateAllocationFixedAmount('${item.id}', this.value)"
+                      onkeydown="if(event.key==='Enter'){this.blur();}"
+                      class="w-full pl-5 pr-1.5 py-1 rounded-lg app-input text-right text-xs font-bold mono-num" />
+                  </div>
                 </div>
               </div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
       }
 
       const activeBoosters = getGoalWeeklyBoosters();
@@ -8279,7 +8761,7 @@ npm run dist</div>
                   <span class="text-[10px] block" style="color: var(--text-muted)">Goal • ${m.weeksLeft} wk left</span>
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0 max-w-full">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${pillCls}">${escapeHtml(g.bank)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${pillCls}">${escapeHtml(getBankDisplayName(g.bank))}</span>
                   <span class="text-xs font-extrabold text-purple-400 mono-num whitespace-nowrap">${formatPHP(m.weeklyNeeded)}</span>
                 </div>
               </div>
@@ -8288,14 +8770,42 @@ npm run dist</div>
         }
       }
 
-      const debtBankName = appState.debtBank || 'ShopeePay';
-      const debtPillCls = getBankPillClass(debtBankName);
-      document.getElementById('debt-priority-bank-pill').textContent = debtBankName;
-      document.getElementById('debt-priority-bank-pill').className = `px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${debtPillCls}`;
-      document.getElementById('spaylater-bank-badge').textContent = debtBankName;
-      document.getElementById('spaylater-bank-badge').className = `px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${debtPillCls}`;
-      document.getElementById('sloan-bank-badge').textContent = debtBankName;
-      document.getElementById('sloan-bank-badge').className = `px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${debtPillCls}`;
+      const debtBankName = getEffectiveDefaultDebtBank();
+      const allocDebtSel = document.getElementById('alloc-debt-bank-select');
+      if (allocDebtSel) {
+        allocDebtSel.innerHTML = buildBankSelectOptionsHtml(debtBankName, {
+          includeUnassigned: true,
+          unassignedLabel: 'Unassigned'
+        });
+        allocDebtSel.value = debtBankName;
+      }
+      const allocAddBankBtn = document.getElementById('alloc-debt-add-bank-btn');
+      if (allocAddBankBtn) {
+        allocAddBankBtn.classList.toggle('hidden', (appState.banks || []).length > 0);
+      }
+
+      const resolveProviderBank = (provider) => {
+        const activeCustom = (appState.debts || [])
+          .filter(d => d && d.provider === provider && d.locked && !d.paid && d.bank && String(d.bank).trim())
+          .map(d => String(d.bank).trim());
+        const unique = Array.from(new Set(activeCustom));
+        if (unique.length === 1) return unique[0];
+        if (unique.length > 1) return `${unique[0]} +${unique.length - 1}`;
+        return debtBankName;
+      };
+
+      const spayBankResolved = resolveProviderBank('SPaylater');
+      const sloanBankResolved = resolveProviderBank('SLoan');
+      const spayBadgeEl = document.getElementById('spaylater-bank-badge');
+      const sloanBadgeEl = document.getElementById('sloan-bank-badge');
+      if (spayBadgeEl) {
+        spayBadgeEl.textContent = getBankDisplayName(spayBankResolved);
+        spayBadgeEl.className = `px-2 py-0.5 rounded-md text-[10px] font-semibold ${getBankPillClass(spayBankResolved)} truncate max-w-[96px]`;
+      }
+      if (sloanBadgeEl) {
+        sloanBadgeEl.textContent = getBankDisplayName(sloanBankResolved);
+        sloanBadgeEl.className = `px-2 py-0.5 rounded-md text-[10px] font-semibold ${getBankPillClass(sloanBankResolved)} truncate max-w-[96px]`;
+      }
 
       const spayAmt = appState.spaylaterLocked ? (Number(appState.spaylaterWeekly) || 0) : 0;
       const sloanAmt = appState.sloanLocked ? (Number(appState.sloanWeekly) || 0) : 0;
@@ -8347,7 +8857,7 @@ npm run dist</div>
                     class="w-12 px-1 py-1 rounded-lg app-input text-right text-[11px] font-bold mono-num" />
                   <span class="text-[10px]" style="color: var(--text-muted)">%</span>
                 </div>
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${pillCls}">${escapeHtml(cat.bank)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${pillCls}">${escapeHtml(getBankDisplayName(cat.bank))}</span>
                 <span class="text-xs font-extrabold mono-num min-w-[60px] text-right whitespace-nowrap">${formatPHP(amount)}</span>
               </div>
             </div>
@@ -8377,7 +8887,7 @@ npm run dist</div>
               </div>
 
               <div class="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0 max-w-full">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${pillCls}">${escapeHtml(cat.bank)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[96px] truncate ${pillCls}">${escapeHtml(getBankDisplayName(cat.bank))}</span>
                 <span class="text-xs font-extrabold mono-num ${cat.extraTextColor || 'text-emerald-400'} min-w-[60px] text-right whitespace-nowrap">${formatPHP(amount)}</span>
               </div>
             </div>
@@ -8545,7 +9055,7 @@ npm run dist</div>
             savedAmount: gm.saved,
             remaining: gm.remaining,
             pct: gm.pct,
-            bank: linkedGoal.bank || t.bank || 'Maya',
+            bank: linkedGoal.bank || t.bank || '',
             deadline: linkedGoal.deadline || t.deadline || '',
             allocateWeekly: !!linkedGoal.allocateWeekly,
             weeklyNeeded: gm.weeklyNeeded,
@@ -8567,7 +9077,7 @@ npm run dist</div>
             savedAmount: 0,
             remaining: price,
             pct: 0,
-            bank: t.bank || 'Maya',
+            bank: t.bank || '',
             deadline: t.deadline || '',
             allocateWeekly: false,
             weeklyNeeded: m.hasDeadline ? m.weeklyAmount : 0,
@@ -8592,7 +9102,7 @@ npm run dist</div>
           savedAmount: gm.saved,
           remaining: gm.remaining,
           pct: gm.pct,
-          bank: g.bank || 'Maya',
+          bank: g.bank || '',
           deadline: g.deadline || '',
           allocateWeekly: !!g.allocateWeekly,
           weeklyNeeded: gm.weeklyNeeded,
@@ -8789,6 +9299,7 @@ npm run dist</div>
 
     // ==================== SAVE, LOAD & REMOVE ALLOCATION SNAPSHOTS ====================
     function saveCurrentAllocation() {
+      autoLockDueStartDateDebts({ notify: false, triggerPersist: false });
       recalculateDebtsWeekly(false);
       const targetStart = appState.targetStartDate;
       const targetEnd = appState.targetEndDate;
@@ -8810,8 +9321,10 @@ npm run dist</div>
         targetStartDate: targetStart,
         targetEndDate: targetEnd,
         baseIncomeValue: effectiveIncome,
+        incomeCycleMode: getIncomeCycleMode(),
+        monthlyIncomeValue: Number(appState.monthlyIncomeValue) || 0,
         extraIncomeValue: Number(appState.extraIncomeValue) || 0,
-        debtBank: appState.debtBank || 'ShopeePay',
+        debtBank: getEffectiveDefaultDebtBank(),
         spaylaterWeekly: appState.spaylaterLocked ? (Number(appState.spaylaterWeekly) || 0) : 0,
         sloanWeekly: appState.sloanLocked ? (Number(appState.sloanWeekly) || 0) : 0,
         fixedTotal: getTotalFixedAndDebts(),
@@ -8828,9 +9341,6 @@ npm run dist</div>
         savedAt: Date.now()
       };
 
-      // Sync any already-paid debt weeks on the Debts page into this snapshot immediately
-      syncAllDebtsPaidStateIntoSavedAllocations();
-
       if (existingIdx >= 0) {
         appState.savedAllocations[existingIdx] = snapshot;
         syncAllDebtsPaidStateIntoSavedAllocations();
@@ -8846,6 +9356,10 @@ npm run dist</div>
       hasUnsavedAllocationEdits = false;
       updateAllocationSaveStatusUI();
       renderAllocationSavedWeeksBar();
+      if (currentPage === 'debts') renderDebtsPage();
+      if (currentPage === 'saved') renderSavedPage();
+      if (currentPage === 'old-weeks') renderOldWeeksPage();
+      if (qrphModalState.isOpen) renderQrPhModal();
       persistUserData(true);
     }
 
@@ -8898,7 +9412,10 @@ npm run dist</div>
       appState.calMonth = dt.getMonth();
 
       appState.baseIncomeValue = Number(snap.baseIncomeValue) || 0;
-      appState.baseIncomeExpr = String(appState.baseIncomeValue);
+      appState.baseIncomeExpr = appState.baseIncomeValue > 0 ? String(appState.baseIncomeValue) : '';
+      appState.incomeCycleMode = snap.incomeCycleMode === 'monthly' ? 'monthly' : 'weekly';
+      appState.monthlyIncomeValue = Number(snap.monthlyIncomeValue) || (appState.incomeCycleMode === 'monthly' ? Number((appState.baseIncomeValue * 4).toFixed(2)) : 0);
+      appState.monthlyIncomeExpr = appState.monthlyIncomeValue > 0 ? String(appState.monthlyIncomeValue) : '';
       appState.bufferTopUpValue = 0;
       appState.extraIncomeValue = Number(snap.extraIncomeValue) || 0;
       appState.extraIncomeExpr = appState.extraIncomeValue > 0 ? String(appState.extraIncomeValue) : '';
@@ -8973,6 +9490,211 @@ npm run dist</div>
       };
     }
 
+    function resolveDebtItemBank(debt, fallbackDebtBank = null) {
+      const explicit = debt && typeof debt.bank === 'string' ? debt.bank.trim() : '';
+      if (explicit) return explicit;
+      if (fallbackDebtBank !== null && fallbackDebtBank !== undefined) {
+        return String(fallbackDebtBank || '').trim();
+      }
+      return getEffectiveDefaultDebtBank();
+    }
+
+    function getDebtBankEntriesForData(dataObj, snapRef = null, firstUnfinishedSnap = null, options = {}) {
+      const { skipOverdueFallback = false } = options;
+      const defaultDebtBank = (dataObj && typeof dataObj.debtBank === 'string' && dataObj.debtBank.trim())
+        ? dataObj.debtBank.trim()
+        : getEffectiveDefaultDebtBank();
+      const checkedBanks = (snapRef && snapRef.checkedBanks) ? snapRef.checkedBanks : {};
+      const allDebts = Array.isArray(appState.debts) ? appState.debts : [];
+      const entries = [];
+
+      const spaySnapshotAmt = Number(dataObj?.spaylaterWeekly) || 0;
+      const sloanSnapshotAmt = Number(dataObj?.sloanWeekly) || 0;
+
+      if (snapRef) {
+        const providersMeta = [
+          { provider: 'SPaylater', snapAmt: spaySnapshotAmt },
+          { provider: 'SLoan', snapAmt: sloanSnapshotAmt }
+        ];
+
+        providersMeta.forEach(({ provider, snapAmt }) => {
+          const provDebts = allDebts.filter(d => d && d.provider === provider);
+          const bankBuckets = new Map();
+          let matchedLiveTotal = 0;
+
+          provDebts.forEach(d => {
+            const m = calculateDebtMetrics(d);
+            const slots = getDebtInstallmentSchedule(d);
+            const matchingSlots = slots.filter(sl =>
+              sl.matchedSnapId === snapRef.id ||
+              sl.weekId === snapRef.id ||
+              (sl.weekStart <= snapRef.targetEndDate && sl.weekEnd >= snapRef.targetStartDate)
+            );
+            const targetBank = getBankDisplayName(resolveDebtItemBank(d, defaultDebtBank));
+
+            if (matchingSlots.length > 0) {
+              matchingSlots.forEach(sl => {
+                const contributes = !!(d.locked || sl.isPaid);
+                if (!contributes || sl.amount <= 0.005) return;
+                matchedLiveTotal += sl.amount;
+                const b = bankBuckets.get(targetBank) || { paid: 0, unpaid: 0 };
+                if (sl.isPaid) b.paid += sl.amount;
+                else b.unpaid += sl.amount;
+                bankBuckets.set(targetBank, b);
+              });
+            } else if (
+              !skipOverdueFallback &&
+              d.locked &&
+              !d.paid &&
+              m.weeklyNeeded > 0.005 &&
+              firstUnfinishedSnap &&
+              snapRef.id === firstUnfinishedSnap.id &&
+              slots.length > 0 &&
+              slots[slots.length - 1].weekEnd < snapRef.targetStartDate
+            ) {
+              matchedLiveTotal += m.weeklyNeeded;
+              const b = bankBuckets.get(targetBank) || { paid: 0, unpaid: 0 };
+              b.unpaid += m.weeklyNeeded;
+              bankBuckets.set(targetBank, b);
+            }
+          });
+
+          if (matchedLiveTotal > 0.005) {
+            bankBuckets.forEach((b, bankKey) => {
+              const paidAmt = Number(b.paid.toFixed(2));
+              const unpaidAmt = Number(b.unpaid.toFixed(2));
+              const totalAmt = Number((paidAmt + unpaidAmt).toFixed(2));
+              if (totalAmt <= 0.005) return;
+              if (unpaidAmt > 0.005 && paidAmt > 0.005 && !checkedBanks[bankKey]) {
+                entries.push({
+                  bank: bankKey,
+                  provider,
+                  name: `${provider} (Priority #1)`,
+                  amount: unpaidAmt,
+                  category: 'Debt',
+                  isSettled: false
+                });
+                entries.push({
+                  bank: bankKey,
+                  provider,
+                  name: `${provider} (Priority #1 — Paid)`,
+                  amount: paidAmt,
+                  category: 'Debt',
+                  isSettled: true
+                });
+              } else {
+                const settled = !!checkedBanks[bankKey] || (unpaidAmt <= 0.005 && paidAmt > 0.005);
+                entries.push({
+                  bank: bankKey,
+                  provider,
+                  name: `${provider} (Priority #1)`,
+                  amount: totalAmt,
+                  category: 'Debt',
+                  isSettled: settled
+                });
+              }
+            });
+          } else if (snapAmt > 0.005) {
+            const bankKey = getBankDisplayName(defaultDebtBank);
+            const paidFlags = snapRef.paidDebtWeeks || {};
+            const settled = !!checkedBanks[bankKey] || Object.keys(paidFlags).some(k => paidFlags[k] && k.startsWith(`${provider}:`));
+            entries.push({
+              bank: bankKey,
+              provider,
+              name: `${provider} (Priority #1)`,
+              amount: Number(snapAmt.toFixed(2)),
+              category: 'Debt',
+              isSettled: settled
+            });
+          }
+        });
+
+        return entries;
+      }
+
+      // Live (non-snapshot) debt bank breakdown
+      const providersLive = [
+        { provider: 'SPaylater', totalAmt: spaySnapshotAmt },
+        { provider: 'SLoan', totalAmt: sloanSnapshotAmt }
+      ];
+      providersLive.forEach(({ provider, totalAmt }) => {
+        if (totalAmt <= 0.005) return;
+        const activeList = allDebts.filter(d => d && d.provider === provider && d.locked && !d.paid);
+        if (activeList.length > 0) {
+          const buckets = new Map();
+          activeList.forEach(d => {
+            const wkAmt = calculateDebtMetrics(d).weeklyNeeded;
+            if (wkAmt <= 0.005) return;
+            const bankKey = getBankDisplayName(resolveDebtItemBank(d, defaultDebtBank));
+            buckets.set(bankKey, (buckets.get(bankKey) || 0) + wkAmt);
+          });
+          if (buckets.size > 0) {
+            buckets.forEach((amt, bankKey) => {
+              entries.push({
+                bank: bankKey,
+                provider,
+                name: `${provider} (Priority #1)`,
+                amount: Number(amt.toFixed(2)),
+                category: 'Debt',
+                isSettled: false
+              });
+            });
+            return;
+          }
+        }
+        entries.push({
+          bank: getBankDisplayName(defaultDebtBank),
+          provider,
+          name: `${provider} (Priority #1)`,
+          amount: Number(totalAmt.toFixed(2)),
+          category: 'Debt',
+          isSettled: false
+        });
+      });
+
+      return entries;
+    }
+
+    // Pure completion check on raw snapshot fields (no debt recursion)
+    function isSavedWeekCheckedAndArchivedRaw(snap) {
+      if (!snap) return false;
+      if (isWeekDateExpired(snap)) return true;
+
+      const checked = (snap.checkedBanks && typeof snap.checkedBanks === 'object') ? snap.checkedBanks : {};
+      const usedBanks = new Set();
+
+      const debtEntries = getDebtBankEntriesForData(snap, snap, null, { skipOverdueFallback: true });
+      debtEntries.forEach(de => {
+        if (de.amount > 0.005) usedBanks.add(getBankDisplayName(de.bank));
+      });
+
+      (snap.fixedItems || []).forEach(f => {
+        if (f.enabled && (Number(f.weeklyAmount) || 0) > 0.005) {
+          usedBanks.add(getBankDisplayName(f.bank));
+        }
+      });
+      (snap.goalBoosters || []).forEach(gb => {
+        if ((Number(gb.weeklyAmount) || 0) > 0.005) {
+          usedBanks.add(getBankDisplayName(gb.bank));
+        }
+      });
+
+      const remBase = Math.max(0, (Number(snap.baseIncomeValue) || 0) - (Number(snap.fixedTotal) || 0));
+      const extraInc = Math.max(0, Number(snap.extraIncomeValue) || 0);
+      (snap.variableCategories || []).forEach(c => {
+        const pct = Number(c.pct) || 0;
+        if ((remBase * (pct / 100)) > 0.005 || (extraInc * (pct / 100)) > 0.005) {
+          usedBanks.add(getBankDisplayName(c.bank));
+        }
+      });
+
+      if (usedBanks.size === 0) return false;
+      for (const bankName of usedBanks) {
+        if (!checked[bankName]) return false;
+      }
+      return true;
+    }
+
     // Resolve each divided week slot (0 .. totalWeeks - 1) with calendar week range & paid status
     function getDebtInstallmentSchedule(debt) {
       const m = calculateDebtMetrics(debt);
@@ -8980,14 +9702,16 @@ npm run dist</div>
       const startMon = getMondayOfWeekISO(baseStartIso);
       const nextMon = addDaysISO(startMon, 7);
 
-      // Align Week 1 with the user's saved/active budget week if payday Monday funds next week
-      const savedWeeksAfterStart = (appState.savedAllocations || [])
+      // Align Week 1 with the earliest unfinished saved/active budget week if payday Monday funds next week
+      const allWeeksAfterStart = (appState.savedAllocations || [])
         .filter(s => s.targetEndDate >= baseStartIso)
         .sort((a, b) => String(a.targetStartDate).localeCompare(String(b.targetStartDate)));
+      const unfinishedWeeksAfterStart = allWeeksAfterStart.filter(s => !isSavedWeekCheckedAndArchivedRaw(s));
+      const anchorCandidates = unfinishedWeeksAfterStart.length > 0 ? unfinishedWeeksAfterStart : allWeeksAfterStart;
 
       let scheduleAnchorMon = startMon;
-      if (savedWeeksAfterStart.length > 0) {
-        if (savedWeeksAfterStart[0].targetStartDate === nextMon) {
+      if (anchorCandidates.length > 0) {
+        if (anchorCandidates[0].targetStartDate === nextMon) {
           scheduleAnchorMon = nextMon;
         }
       } else if (appState.incomeStartDate === baseStartIso && appState.targetStartDate === nextMon) {
@@ -9003,16 +9727,10 @@ npm run dist</div>
         const weekId = `wk_${weekStart}_${weekEnd}`;
         const isPaid = !!(debt.paid || paidWeeksMap[i]);
 
-        // Check if a matching saved week exists in Saved & QRPh
-        let matchedSnap = (appState.savedAllocations || []).find(s =>
+        // Match strictly by exact calendar week overlap
+        const matchedSnap = (appState.savedAllocations || []).find(s =>
           s.id === weekId || (s.targetStartDate <= weekEnd && s.targetEndDate >= weekStart)
-        );
-        if (!matchedSnap) {
-          const debtSnaps = (appState.savedAllocations || [])
-            .filter(s => (debt.provider === 'SPaylater' ? (Number(s.spaylaterWeekly) || 0) > 0 : (Number(s.sloanWeekly) || 0) > 0))
-            .sort((a, b) => String(a.targetStartDate).localeCompare(String(b.targetStartDate)));
-          if (debtSnaps[i]) matchedSnap = debtSnaps[i];
-        }
+        ) || null;
 
         slots.push({
           weekIndex: i,
@@ -9031,51 +9749,146 @@ npm run dist</div>
       return slots;
     }
 
-    // Check whether a specific debt provider ('SPaylater' or 'SLoan') is settled for a given saved week snapshot
-    function isDebtProviderSettledForSavedWeek(snap, provider) {
-      if (!snap) return false;
-      const debtBank = snap.debtBank || appState.debtBank || 'ShopeePay';
-      if (snap.checkedBanks && snap.checkedBanks[debtBank]) {
-        return true;
+    // Compute exact per-provider live debt breakdown for a saved snapshot
+    function getProviderDebtSummaryForSnap(snap, provider, firstUnfinishedSnap = null) {
+      if (!snap) {
+        return { totalAmount: 0, unpaidAmount: 0, paidAmount: 0, allSettled: true, hasMix: false, matchingCount: 0 };
       }
+      const debts = (appState.debts || []).filter(d => d && d.provider === provider);
+      let unpaidAmount = 0;
+      let paidAmount = 0;
+      let matchingCount = 0;
 
-      const matchingDebts = (appState.debts || []).filter(d => d.provider === provider);
-      if (matchingDebts.length === 0) return false;
-
-      let matchedAnySlot = false;
-      for (const d of matchingDebts) {
+      for (const d of debts) {
+        const m = calculateDebtMetrics(d);
         const slots = getDebtInstallmentSchedule(d);
-        const slot = slots.find(sl =>
+        const matchingSlots = slots.filter(sl =>
           sl.matchedSnapId === snap.id ||
           sl.weekId === snap.id ||
           (sl.weekStart <= snap.targetEndDate && sl.weekEnd >= snap.targetStartDate)
         );
-        if (slot) {
-          matchedAnySlot = true;
-          if (!slot.isPaid) return false;
+
+        if (matchingSlots.length > 0) {
+          matchingSlots.forEach(sl => {
+            const contributes = !!(d.locked || sl.isPaid);
+            if (!contributes || sl.amount <= 0.005) return;
+            matchingCount++;
+            if (sl.isPaid) {
+              paidAmount += sl.amount;
+            } else {
+              unpaidAmount += sl.amount;
+            }
+          });
+        } else if (
+          d.locked &&
+          !d.paid &&
+          m.weeklyNeeded > 0.005 &&
+          firstUnfinishedSnap &&
+          snap.id === firstUnfinishedSnap.id &&
+          slots.length > 0 &&
+          slots[slots.length - 1].weekEnd < snap.targetStartDate
+        ) {
+          // Overdue unpaid locked debt carries forward into the nearest active/upcoming payday week
+          matchingCount++;
+          unpaidAmount += m.weeklyNeeded;
         }
       }
 
-      if (matchedAnySlot) return true;
+      unpaidAmount = Number(unpaidAmount.toFixed(2));
+      paidAmount = Number(paidAmount.toFixed(2));
+      const totalAmount = Number((unpaidAmount + paidAmount).toFixed(2));
+      const allSettled = totalAmount > 0.005 && unpaidAmount <= 0.005;
+      const hasMix = unpaidAmount > 0.005 && paidAmount > 0.005;
+
+      return {
+        totalAmount,
+        unpaidAmount,
+        paidAmount,
+        allSettled,
+        hasMix,
+        matchingCount
+      };
+    }
+
+    // Check whether a specific debt provider ('SPaylater' or 'SLoan') is settled for a given saved week snapshot
+    function isDebtProviderSettledForSavedWeek(snap, provider) {
+      if (!snap) return false;
+      const fallbackBank = getBankDisplayName((snap.debtBank && String(snap.debtBank).trim()) || getEffectiveDefaultDebtBank());
+      const entries = getDebtBankEntriesForData(snap, snap, null).filter(e => e.provider === provider);
+      if (entries.length > 0) {
+        return entries.every(e => !!(snap.checkedBanks && snap.checkedBanks[e.bank]) || e.isSettled);
+      }
+
+      if (snap.checkedBanks && snap.checkedBanks[fallbackBank]) {
+        return true;
+      }
+
+      const sortedUnfinished = getSortedSavedWeeks().filter(w => !isSavedWeekCheckedAndArchivedRaw(w));
+      const firstUnfinishedSnap = sortedUnfinished.length > 0 ? sortedUnfinished[0] : null;
+      const summary = getProviderDebtSummaryForSnap(snap, provider, firstUnfinishedSnap);
+      if (summary.matchingCount > 0) {
+        return summary.allSettled;
+      }
 
       // Also check explicit paidDebtWeeks flags stored on the snapshot
       const paidFlags = snap.paidDebtWeeks || {};
       return Object.keys(paidFlags).some(k => paidFlags[k] && k.startsWith(`${provider}:`));
     }
 
-    // Push paid status from Debts page -> Saved & QRPh snapshots
+    // Push live Debts (locked bills, amounts, debtBank & paid status) -> Saved & QRPh snapshots
     function syncAllDebtsPaidStateIntoSavedAllocations() {
       const snaps = appState.savedAllocations || [];
-      if (snaps.length === 0) return;
+      if (snaps.length === 0) return false;
+
+      let changed = false;
+      const sortedAll = [...snaps].sort((a, b) =>
+        String(a.targetStartDate || '').localeCompare(String(b.targetStartDate || ''))
+      );
+      const preArchivedSet = new Set(
+        sortedAll.filter(s => isSavedWeekCheckedAndArchivedRaw(s)).map(s => s.id)
+      );
+      const firstUnfinishedSnap = sortedAll.find(s => !preArchivedSet.has(s.id)) || null;
+      const activeDebtBank = getEffectiveDefaultDebtBank();
 
       snaps.forEach(snap => {
         if (!snap.paidDebtWeeks || typeof snap.paidDebtWeeks !== 'object') {
           snap.paidDebtWeeks = {};
         }
 
-        const debtBank = snap.debtBank || appState.debtBank || 'ShopeePay';
-        const hasSpay = (Number(snap.spaylaterWeekly) || 0) > 0.005;
-        const hasSloan = (Number(snap.sloanWeekly) || 0) > 0.005;
+        const isArchivedFrozen = preArchivedSet.has(snap.id);
+
+        if (!isArchivedFrozen) {
+          if ((snap.debtBank || '') !== activeDebtBank) {
+            snap.debtBank = activeDebtBank;
+            changed = true;
+          }
+
+          const spaySummary = getProviderDebtSummaryForSnap(snap, 'SPaylater', firstUnfinishedSnap);
+          const sloanSummary = getProviderDebtSummaryForSnap(snap, 'SLoan', firstUnfinishedSnap);
+
+          const fixedItemsSum = (snap.fixedItems || [])
+            .filter(f => f.enabled)
+            .reduce((acc, f) => acc + (Number(f.weeklyAmount) || 0), 0);
+          const goalBoostersSum = (snap.goalBoosters || [])
+            .reduce((acc, gb) => acc + (Number(gb.weeklyAmount) || 0), 0);
+
+          const nextSpay = spaySummary.totalAmount;
+          const nextSloan = sloanSummary.totalAmount;
+          const nextFixedTotal = Number((fixedItemsSum + goalBoostersSum + nextSpay + nextSloan).toFixed(2));
+
+          if (Math.abs((Number(snap.spaylaterWeekly) || 0) - nextSpay) > 0.005) {
+            snap.spaylaterWeekly = nextSpay;
+            changed = true;
+          }
+          if (Math.abs((Number(snap.sloanWeekly) || 0) - nextSloan) > 0.005) {
+            snap.sloanWeekly = nextSloan;
+            changed = true;
+          }
+          if (Math.abs((Number(snap.fixedTotal) || 0) - nextFixedTotal) > 0.005) {
+            snap.fixedTotal = nextFixedTotal;
+            changed = true;
+          }
+        }
 
         (appState.debts || []).forEach(d => {
           const slots = getDebtInstallmentSchedule(d);
@@ -9086,51 +9899,74 @@ npm run dist</div>
             if (isSameWeek) {
               const key = `${d.provider}:${d.id}:${sl.weekIndex}`;
               if (sl.isPaid) {
-                snap.paidDebtWeeks[key] = true;
-              } else {
+                if (!snap.paidDebtWeeks[key]) {
+                  snap.paidDebtWeeks[key] = true;
+                  changed = true;
+                }
+              } else if (snap.paidDebtWeeks[key]) {
                 delete snap.paidDebtWeeks[key];
+                changed = true;
               }
             }
           });
         });
 
-        // If this week has debt items in debtBank, check whether ALL items in debtBank are now settled
-        if (hasSpay || hasSloan) {
-          const spayOk = !hasSpay || isDebtProviderSettledForSavedWeek(snap, 'SPaylater');
-          const sloanOk = !hasSloan || isDebtProviderSettledForSavedWeek(snap, 'SLoan');
+        const debtEntries = getDebtBankEntriesForData(snap, snap, firstUnfinishedSnap);
+        const debtByBank = new Map();
+        debtEntries.forEach(de => {
+          if (de.amount <= 0.005) return;
+          const key = getBankDisplayName(de.bank);
+          if (!debtByBank.has(key)) debtByBank.set(key, []);
+          debtByBank.get(key).push(de);
+        });
 
-          // Check if debtBank has any non-debt items in this week
-          const hasNonDebtFixed = (snap.fixedItems || []).some(f => f.enabled && (Number(f.weeklyAmount) || 0) > 0.005 && f.bank === debtBank);
-          const hasNonDebtGoal = (snap.goalBoosters || []).some(gb => (Number(gb.weeklyAmount) || 0) > 0.005 && gb.bank === debtBank);
-          const remBase = Math.max(0, (Number(snap.baseIncomeValue) || 0) - (Number(snap.fixedTotal) || 0));
-          const extraInc = Math.max(0, Number(snap.extraIncomeValue) || 0);
-          const hasNonDebtVar = (snap.variableCategories || []).some(c => {
-            if (c.bank !== debtBank) return false;
+        const remBase = Math.max(0, (Number(snap.baseIncomeValue) || 0) - (Number(snap.fixedTotal) || 0));
+        const extraInc = Math.max(0, Number(snap.extraIncomeValue) || 0);
+
+        const bankHasNonDebtItems = (bankKey) => {
+          const hasFixed = (snap.fixedItems || []).some(f => f.enabled && (Number(f.weeklyAmount) || 0) > 0.005 && getBankDisplayName(f.bank) === bankKey);
+          const hasGoal = (snap.goalBoosters || []).some(gb => (Number(gb.weeklyAmount) || 0) > 0.005 && getBankDisplayName(gb.bank) === bankKey);
+          const hasVar = (snap.variableCategories || []).some(c => {
+            if (getBankDisplayName(c.bank) !== bankKey) return false;
             const amt = (remBase * ((Number(c.pct) || 0) / 100)) + (extraInc * ((Number(c.pct) || 0) / 100));
             return amt > 0.005;
           });
+          return hasFixed || hasGoal || hasVar;
+        };
 
-          const hasOtherItemsInDebtBank = hasNonDebtFixed || hasNonDebtGoal || hasNonDebtVar;
-
-          if (!hasOtherItemsInDebtBank) {
-            if (!snap.checkedBanks) snap.checkedBanks = {};
-            snap.checkedBanks[debtBank] = (spayOk && sloanOk);
+        if (!snap.checkedBanks) snap.checkedBanks = {};
+        debtByBank.forEach((list, bankKey) => {
+          if (bankHasNonDebtItems(bankKey)) return;
+          const allSettledInBank = list.every(it => !!it.isSettled);
+          if (!!snap.checkedBanks[bankKey] !== allSettledInBank) {
+            snap.checkedBanks[bankKey] = allSettledInBank;
+            changed = true;
           }
-        }
+        });
       });
+
+      return changed;
     }
 
-    // Reverse sync: When user checks/unchecks the Debt Bank on Saved & QRPh page -> update matching Debt week(s)
-    function syncSavedWeekCheckedToDebts(snap, isChecked) {
+    // Reverse sync: When user checks/unchecks a Debt Bank on Saved & QRPh page -> update matching Debt week(s)
+    function syncSavedWeekCheckedToDebts(snap, isChecked, checkedBankName = null) {
       if (!snap) return;
       const hasSpay = (Number(snap.spaylaterWeekly) || 0) > 0.005;
       const hasSloan = (Number(snap.sloanWeekly) || 0) > 0.005;
       if (!hasSpay && !hasSloan) return;
 
+      const snapFallbackBank = (snap.debtBank && String(snap.debtBank).trim()) || getEffectiveDefaultDebtBank();
+      const targetBankKey = checkedBankName ? getBankDisplayName(checkedBankName) : null;
+
       let touchedAnyDebt = false;
       (appState.debts || []).forEach(d => {
         if (d.provider === 'SPaylater' && !hasSpay) return;
         if (d.provider === 'SLoan' && !hasSloan) return;
+
+        if (targetBankKey) {
+          const resolvedBank = getBankDisplayName(resolveDebtItemBank(d, snapFallbackBank));
+          if (resolvedBank !== targetBankKey) return;
+        }
 
         const slots = getDebtInstallmentSchedule(d);
         const matchingSlot = slots.find(sl =>
@@ -9207,10 +10043,7 @@ npm run dist</div>
 
       persistUserData(true);
       renderDebtsPage();
-      if (currentPage === 'saved') renderSavedPage();
-      if (currentPage === 'old-weeks') renderOldWeeksPage();
-      if (currentPage === 'allocation') renderAllocationPage();
-      if (qrphModalState.isOpen) renderQrPhModal();
+      syncLinkedViewsAfterDebtChange();
 
       if (nextPaid && matchedSnapAfter && !wasWeekFinishedBefore && isWeekFinishedAfter) {
         triggerMissionCompletedCelebration(matchedSnapAfter);
@@ -9220,6 +10053,73 @@ npm run dist</div>
             ? `Week ${weekIndex + 1} (${slot ? slot.rangeLabel : ''}) marked Paid & synced to Saved & QRPh!`
             : `Week ${weekIndex + 1} marked unpaid.`
         );
+      }
+    }
+
+    function autoLockDueStartDateDebts(options = {}) {
+      const { notify = false, triggerPersist = false } = options;
+      const todayIso = getLocalTodayISO();
+      const debts = appState.debts || [];
+      const autoLockedNames = [];
+
+      debts.forEach(d => {
+        if (!d || d.paid || d.locked) return;
+        const startIso = String(d.startDate || '').trim();
+        if (!startIso) return;
+        if (d.manuallyUnlockedOn === todayIso) return;
+
+        if (startIso === todayIso || (d.autoLockOnStart && startIso <= todayIso)) {
+          d.locked = true;
+          delete d.manuallyUnlockedOn;
+          delete d.autoLockOnStart;
+          expandedStagedDebtIds.delete(d.id);
+          expandedStagedDebtWeeksIds.delete(d.id);
+          autoLockedNames.push(d.label || d.provider || 'Debt');
+        }
+      });
+
+      if (autoLockedNames.length > 0) {
+        recalculateDebtsWeekly(false);
+        syncAllDebtsPaidStateIntoSavedAllocations();
+        recordAccountActivity(
+          'Auto-Locked Due Debt',
+          `Start date is today (${todayIso}): ${autoLockedNames.join(', ')} locked & synced to Allocation & QRPh`,
+          false
+        );
+        if (triggerPersist && hasCompletedInitialLoad) {
+          persistUserData(true);
+        }
+        if (notify) {
+          showToast(
+            autoLockedNames.length === 1
+              ? `"${autoLockedNames[0]}" starts today — automatically locked & synced to Allocation!`
+              : `${autoLockedNames.length} bills start today — automatically locked & synced to Allocation!`
+          );
+        }
+      }
+
+      return autoLockedNames;
+    }
+
+    function syncLinkedViewsAfterDebtChange() {
+      renderAllocationSavedWeeksBar();
+      if (currentPage === 'allocation') renderAllocationPage(true);
+      if (currentPage === 'saved') renderSavedPage();
+      if (currentPage === 'old-weeks') renderOldWeeksPage();
+      if (qrphModalState.isOpen) renderQrPhModal();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function initAddDebtFormDates(forceReset = false) {
+      const todayIso = getLocalTodayISO();
+      const defaultDueIso = addDaysISO(todayIso, 14);
+      const startInput = document.getElementById('new-debt-start');
+      const dueInput = document.getElementById('new-debt-due');
+      if (startInput && (forceReset || !startInput.value || startInput.value === '2026-11-16')) {
+        startInput.value = todayIso;
+      }
+      if (dueInput && (forceReset || !dueInput.value || dueInput.value === '2026-12-05')) {
+        dueInput.value = defaultDueIso;
       }
     }
 
@@ -9247,10 +10147,11 @@ npm run dist</div>
     }
 
     function updateNewDebtPreview() {
+      const todayIso = getLocalTodayISO();
       const total = evaluateMathExpression(document.getElementById('new-debt-total')?.value);
       const saved = evaluateMathExpression(document.getElementById('new-debt-saved')?.value);
-      const startStr = document.getElementById('new-debt-start')?.value || '2026-11-16';
-      const dueStr = document.getElementById('new-debt-due')?.value || '2026-12-05';
+      const startStr = document.getElementById('new-debt-start')?.value || todayIso;
+      const dueStr = document.getElementById('new-debt-due')?.value || addDaysISO(todayIso, 14);
 
       const m = calculateDebtMetrics({
         totalBill: total,
@@ -9261,7 +10162,8 @@ npm run dist</div>
 
       const descEl = document.getElementById('new-debt-preview-desc');
       const wkEl = document.getElementById('new-debt-preview-weekly');
-      if (descEl) descEl.textContent = `Deficit ${formatPHP(m.deficit)} ÷ ${m.weeksRemaining} wk${m.weeksRemaining > 1 ? 's' : ''}`;
+      const autoNote = startStr && startStr <= todayIso ? ' • Auto-locks (starts today)' : '';
+      if (descEl) descEl.textContent = `Deficit ${formatPHP(m.deficit)} ÷ ${m.weeksRemaining} wk${m.weeksRemaining > 1 ? 's' : ''}${autoNote}`;
       if (wkEl) wkEl.textContent = `${formatPHP(m.weeklyNeeded)}/wk`;
     }
 
@@ -9271,27 +10173,34 @@ npm run dist</div>
     }
 
     function submitAdvanceDebt(lockImmediately) {
+      const todayIso = getLocalTodayISO();
       const provider = document.getElementById('new-debt-provider').value || 'SPaylater';
+      const bank = (document.getElementById('new-debt-bank')?.value || '').trim();
       const labelRaw = (document.getElementById('new-debt-label').value || '').trim();
       const totalBill = Math.max(0, evaluateMathExpression(document.getElementById('new-debt-total').value));
       const cashSaved = Math.max(0, evaluateMathExpression(document.getElementById('new-debt-saved').value));
-      const startDate = document.getElementById('new-debt-start').value || '2026-11-16';
-      const dueDate = document.getElementById('new-debt-due').value || '2026-12-05';
+      const startDate = document.getElementById('new-debt-start').value || todayIso;
+      const dueDate = document.getElementById('new-debt-due').value || addDaysISO(todayIso, 14);
 
       if (totalBill <= 0) {
         showToast('Enter a valid Total Bill amount greater than ₱0.');
         return;
       }
 
+      const startsTodayOrPast = !!(startDate && startDate <= todayIso);
+      const finalLocked = !!lockImmediately || startsTodayOrPast;
+
       const newDebt = {
         id: 'debt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         provider,
+        bank,
         label: labelRaw || `${provider} Bill`,
         totalBill,
         cashSaved,
         startDate,
         dueDate,
-        locked: !!lockImmediately,
+        locked: finalLocked,
+        autoLockOnStart: !finalLocked && startDate > todayIso,
         paid: false,
         paidWeeks: {}
       };
@@ -9303,23 +10212,34 @@ npm run dist</div>
       document.getElementById('new-debt-label').value = '';
       document.getElementById('new-debt-total').value = '';
       document.getElementById('new-debt-saved').value = '';
+      initAddDebtFormDates(true);
       updateNewDebtPreview();
       toggleDebtAddPanel(false);
 
       recordAccountActivity(
-        lockImmediately ? 'Added & Locked Debt' : 'Added Advance Debt',
+        finalLocked ? 'Added & Locked Debt' : 'Added Advance Debt',
         `${provider} (${newDebt.label}) — ${formatPHP(totalBill)} due ${dueDate}`,
         false
       );
 
-      persistUserData();
+      persistUserData(true);
       renderDebtsPage();
+      syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
-      showToast(lockImmediately ? `${provider} bill added & locked into weekly budget!` : `${provider} bill saved in advance.`);
+
+      if (startsTodayOrPast && !lockImmediately) {
+        showToast(`Start date is today — ${provider} bill automatically locked & synced to Allocation & QRPh!`);
+      } else {
+        showToast(finalLocked ? `${provider} bill added, locked & synced to Allocation & QRPh!` : `${provider} bill saved in advance (auto-locks on ${startDate}).`);
+      }
     }
 
     function toggleDebtAddPanel(forceState = null) {
       isDebtAddPanelOpen = (typeof forceState === 'boolean') ? forceState : !isDebtAddPanelOpen;
+      if (isDebtAddPanelOpen) {
+        initAddDebtFormDates(false);
+        updateNewDebtPreview();
+      }
       const wrap = document.getElementById('debt-add-panel-wrap');
       const label = document.getElementById('debt-add-toggle-label');
       if (wrap) wrap.classList.toggle('open', isDebtAddPanelOpen);
@@ -9338,17 +10258,23 @@ npm run dist</div>
       if (!d) return;
       d.locked = !d.locked;
       if (!d.locked) {
+        d.manuallyUnlockedOn = getLocalTodayISO();
+        d.autoLockOnStart = false;
         editingLockedDebtIds.delete(debtId);
         expandedStagedDebtIds.delete(debtId);
         expandedStagedDebtWeeksIds.delete(debtId);
+      } else {
+        delete d.manuallyUnlockedOn;
+        delete d.autoLockOnStart;
       }
       recalculateDebtsWeekly(false);
       syncAllDebtsPaidStateIntoSavedAllocations();
       recordAccountActivity(d.locked ? 'Locked Debt' : 'Unlocked Debt', `${d.provider} (${d.label || d.provider})`, false);
-      persistUserData();
+      persistUserData(true);
       renderDebtsPage();
+      syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
-      showToast(d.locked ? 'Debt locked into Priority #1 budget!' : 'Debt unlocked & collapsed.');
+      showToast(d.locked ? 'Debt locked & synced to Allocation & Saved!' : 'Debt unlocked & synced.');
     }
 
     function toggleStagedDebtExpand(debtId) {
@@ -9407,6 +10333,7 @@ npm run dist</div>
 
       if (d.paid) {
         d.locked = false;
+        delete d.autoLockOnStart;
         editingLockedDebtIds.delete(debtId);
         expandedStagedDebtIds.delete(debtId);
         expandedStagedDebtWeeksIds.delete(debtId);
@@ -9414,6 +10341,10 @@ npm run dist</div>
           d.paidWeeks[i] = true;
         }
       } else {
+        const todayIso = getLocalTodayISO();
+        if (d.startDate && d.startDate <= todayIso) {
+          d.locked = true;
+        }
         for (let i = 0; i < m.totalWeeks; i++) {
           d.paidWeeks[i] = false;
         }
@@ -9424,9 +10355,9 @@ npm run dist</div>
       recordAccountActivity(d.paid ? 'Debt Paid' : 'Debt Reopened', `${d.provider} (${d.label || d.provider})`, false);
       persistUserData(true);
       renderDebtsPage();
-      if (currentPage === 'saved') renderSavedPage();
+      syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
-      showToast(d.paid ? 'All weeks marked Paid / Settled & synced!' : 'Debt reopened.');
+      showToast(d.paid ? 'All weeks marked Paid / Settled & synced!' : 'Debt reopened & synced.');
 
       if (d.paid) {
         const label = d.label ? `${d.provider} — ${d.label}` : d.provider;
@@ -9445,16 +10376,43 @@ npm run dist</div>
     function updateDebtField(debtId, field, rawVal) {
       const d = (appState.debts || []).find(item => item.id === debtId);
       if (!d) return;
+      let autoLockedNow = false;
       if (field === 'totalBill' || field === 'cashSaved') {
         d[field] = Math.max(0, evaluateMathExpression(rawVal));
+      } else if (field === 'bank') {
+        d.bank = String(rawVal || '').trim();
+        recordAccountActivity(
+          'Changed Debt Item Bank',
+          `${d.label || d.provider} → ${d.bank ? d.bank : `Default (${getBankDisplayName(getEffectiveDefaultDebtBank())})`}`,
+          false
+        );
       } else if (field === 'startDate' || field === 'dueDate' || field === 'label') {
         d[field] = String(rawVal || '').trim();
+        if (field === 'startDate' && !d.paid) {
+          const todayIso = getLocalTodayISO();
+          delete d.manuallyUnlockedOn;
+          if (d.startDate && d.startDate <= todayIso) {
+            if (!d.locked) autoLockedNow = true;
+            d.locked = true;
+            delete d.autoLockOnStart;
+            expandedStagedDebtIds.delete(d.id);
+            expandedStagedDebtWeeksIds.delete(d.id);
+          } else if (d.startDate && d.startDate > todayIso) {
+            d.autoLockOnStart = true;
+          }
+        }
       }
       recalculateDebtsWeekly(false);
       syncAllDebtsPaidStateIntoSavedAllocations();
-      persistUserData();
+      persistUserData(true);
       renderDebtsPage();
+      syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
+      if (autoLockedNow) {
+        showToast(`Start date is today — "${d.label || d.provider}" automatically locked & synced to Allocation!`);
+      } else if (field === 'bank') {
+        showToast(`${d.label || d.provider} bank set to ${getBankDisplayName(resolveDebtItemBank(d))} & synced!`);
+      }
     }
 
     function deleteDebtItem(debtId) {
@@ -9469,10 +10427,11 @@ npm run dist</div>
       recalculateDebtsWeekly(false);
       syncAllDebtsPaidStateIntoSavedAllocations();
       recordAccountActivity('Deleted Debt', `${removed.provider} (${removed.label || removed.provider})`, false);
-      persistUserData();
+      persistUserData(true);
       renderDebtsPage();
+      syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
-      showToast(`Deleted ${removed.provider} entry.`);
+      showToast(`Deleted ${removed.provider} entry & synced.`);
     }
 
     function buildDividedWeeksScheduleHTML(d, slots, isActivePanel) {
@@ -9540,6 +10499,9 @@ npm run dist</div>
       const dueFormatted = formatRangeLabel(d.dueDate, d.dueDate);
       const startFormatted = formatCompactRangeLabel(d.startDate, d.startDate);
       const isEditingLocked = mode === 'locked' && editingLockedDebtIds.has(d.id);
+      const effectiveDebtBank = resolveDebtItemBank(d);
+      const debtBankPillCls = getBankPillClass(effectiveDebtBank);
+      const inheritLabel = `Follow Debt Wallet (${getBankDisplayName(getEffectiveDefaultDebtBank())})`;
 
       if (mode === 'paid') {
         return `
@@ -9548,6 +10510,7 @@ npm run dist</div>
               <div class="flex items-center gap-1.5 min-w-0">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
                 <span class="text-xs font-bold line-through truncate">${escapeHtml(d.label || d.provider)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold max-w-[90px] truncate shrink-0 ${debtBankPillCls}">${escapeHtml(getBankDisplayName(effectiveDebtBank))}</span>
               </div>
               <div class="text-[11px] mt-0.5 mono-num truncate" style="color: var(--text-muted)">
                 ${formatPHP(m.total)} &middot; ${m.totalWeeks}/${m.totalWeeks} wks &middot; Due ${dueFormatted}
@@ -9572,8 +10535,9 @@ npm run dist</div>
           <div class="p-3.5 sm:p-4 rounded-xl app-subcard space-y-3 min-w-0">
             <div class="flex flex-wrap items-start justify-between gap-2 min-w-0">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span class="text-sm font-bold truncate">${escapeHtml(d.label || d.provider)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[100px] truncate shrink-0 ${debtBankPillCls}">${escapeHtml(getBankDisplayName(effectiveDebtBank))}</span>
                   <span class="text-[10px] font-semibold text-amber-400 whitespace-nowrap shrink-0 flex items-center gap-1">
                     <i data-lucide="lock" class="w-3 h-3"></i>
                     <span>Locked</span>
@@ -9643,7 +10607,10 @@ npm run dist</div>
                   class="text-xs font-bold bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none min-w-0 flex-1" />
               ` : `
                 <div class="min-w-0 flex-1">
-                  <div class="text-xs font-bold truncate">${escapeHtml(d.label || d.provider)}</div>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-xs font-bold truncate">${escapeHtml(d.label || d.provider)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold max-w-[85px] truncate shrink-0 ${debtBankPillCls}">${escapeHtml(getBankDisplayName(effectiveDebtBank))}</span>
+                  </div>
                   <div class="text-[10px] mono-num truncate" style="color: var(--text-muted)">
                     Due ${dueFormatted} &middot; <span class="text-amber-400 font-semibold">${formatPHP(m.weeklyNeeded)}/wk</span>
                   </div>
@@ -9709,6 +10676,14 @@ npm run dist</div>
                 </div>
               </div>
 
+              <div class="min-w-0 text-[11px]">
+                <span class="block text-[9px] uppercase mb-0.5" style="color: var(--text-muted)">Bank / Wallet Allocation</span>
+                <select onchange="updateDebtField('${d.id}', 'bank', this.value)"
+                  class="w-full px-2 py-1.5 rounded-lg app-input text-[11px] font-semibold cursor-pointer">
+                  ${buildBankSelectOptionsHtml(d.bank || '', { inheritLabel })}
+                </select>
+              </div>
+
               ${buildDividedWeeksScheduleHTML(d, slots, false)}
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t app-divider text-[11px]">
@@ -9726,7 +10701,9 @@ npm run dist</div>
     }
 
     function renderDebtsPage() {
+      autoLockDueStartDateDebts({ notify: true, triggerPersist: hasCompletedInitialLoad });
       recalculateDebtsWeekly(false);
+      initAddDebtFormDates(false);
 
       const debts = appState.debts || [];
       const activeLocked = debts.filter(d => d.locked && !d.paid);
@@ -9737,9 +10714,27 @@ npm run dist</div>
       const totalDeficit = activeLocked.reduce((acc, d) => acc + calculateDebtMetrics(d).deficit, 0);
       const totalWeekly = Number(((Number(appState.spaylaterWeekly) || 0) + (Number(appState.sloanWeekly) || 0)).toFixed(2));
 
-      const walletBadge = document.getElementById('debts-overview-wallet');
-      walletBadge.textContent = appState.debtBank || 'ShopeePay';
-      walletBadge.className = `px-2 py-0.5 rounded-md text-[10px] font-bold ${getBankPillClass(appState.debtBank)}`;
+      const effectiveDebtBank = getEffectiveDefaultDebtBank();
+      const walletSel = document.getElementById('debts-wallet-select');
+      if (walletSel) {
+        walletSel.innerHTML = buildBankSelectOptionsHtml(effectiveDebtBank, {
+          includeUnassigned: true,
+          unassignedLabel: 'Unassigned'
+        });
+        walletSel.value = effectiveDebtBank;
+      }
+      const addBankShortcut = document.getElementById('debts-add-bank-shortcut');
+      if (addBankShortcut) {
+        addBankShortcut.classList.toggle('hidden', (appState.banks || []).length > 0);
+      }
+      const newDebtBankSel = document.getElementById('new-debt-bank');
+      if (newDebtBankSel) {
+        const prevVal = newDebtBankSel.value || '';
+        newDebtBankSel.innerHTML = buildBankSelectOptionsHtml(prevVal, {
+          inheritLabel: `Default (${getBankDisplayName(effectiveDebtBank)})`
+        });
+        newDebtBankSel.value = prevVal;
+      }
 
       document.getElementById('debts-overview-count').textContent = String(activeLocked.length);
       document.getElementById('debts-overview-saved').textContent = formatPHP(totalSaved);
@@ -10057,7 +11052,7 @@ npm run dist</div>
         triggerPopCelebration({
           badge: 'Vault 100% Funded',
           title: `Congrats! "${g.name}" is ready!`,
-          subtitle: `You finished saving ${formatPHP(g.targetPrice)} in your ${g.category} Vault (${g.bank}).`,
+          subtitle: `You finished saving ${formatPHP(g.targetPrice)} in your ${g.category} Vault (${getBankDisplayName(g.bank)}).`,
           icon: 'party-popper',
           accent: 'purple',
           primaryBtnText: 'Awesome!',
@@ -10214,7 +11209,7 @@ npm run dist</div>
       const name = (document.getElementById('goal-input-name').value || '').trim();
       const targetPrice = Math.max(0, evaluateMathExpression(document.getElementById('goal-input-target').value));
       const savedAmount = Math.max(0, evaluateMathExpression(document.getElementById('goal-input-saved').value));
-      const bank = document.getElementById('goal-input-bank').value || 'Maya';
+      const bank = (document.getElementById('goal-input-bank')?.value || '').trim();
       const deadline = document.getElementById('goal-input-deadline').value || '';
       const note = (document.getElementById('goal-input-note').value || '').trim();
       const pendingUrl = sanitizePanelImageSrc(document.getElementById('goal-input-image')?.value || '');
@@ -10372,7 +11367,7 @@ npm run dist</div>
         triggerPopCelebration({
           badge: 'Bought & Funded',
           title: `Congrats! "${g.name}" 100% funded!`,
-          subtitle: `Saved ${formatPHP(g.targetPrice)} debt-free in ${g.category} Vault (${g.bank}).`,
+          subtitle: `Saved ${formatPHP(g.targetPrice)} debt-free in ${g.category} Vault (${getBankDisplayName(g.bank)}).`,
           icon: 'party-popper',
           accent: 'purple',
           primaryBtnText: 'Awesome!',
@@ -10496,7 +11491,7 @@ npm run dist</div>
         triggerPopCelebration({
           badge: 'Bought & Achieved',
           title: `Congrats! "${g.name}" marked Bought!`,
-          subtitle: `Goal completed (${formatPHP(g.targetPrice)}) in ${g.category} Vault via ${g.bank}.`,
+          subtitle: `Goal completed (${formatPHP(g.targetPrice)}) in ${g.category} Vault via ${getBankDisplayName(g.bank)}.`,
           icon: 'party-popper',
           accent: 'purple',
           primaryBtnText: 'Awesome!',
@@ -10521,7 +11516,8 @@ npm run dist</div>
       const catVal = document.getElementById(`goal-edit-cat-${goalId}`)?.value || g.category;
       const targetVal = Math.max(0, evaluateMathExpression(document.getElementById(`goal-edit-target-${goalId}`)?.value));
       const savedVal = Math.max(0, evaluateMathExpression(document.getElementById(`goal-edit-saved-${goalId}`)?.value));
-      const bankVal = document.getElementById(`goal-edit-bank-${goalId}`)?.value || g.bank;
+      const bankEl = document.getElementById(`goal-edit-bank-${goalId}`);
+      const bankVal = bankEl ? String(bankEl.value || '').trim() : (g.bank || '');
       const deadlineVal = document.getElementById(`goal-edit-deadline-${goalId}`)?.value || '';
       const noteVal = (document.getElementById(`goal-edit-note-${goalId}`)?.value || '').trim();
       const pendingUrl = sanitizePanelImageSrc(document.getElementById('modal-edit-image-url-input')?.value || '');
@@ -10570,6 +11566,47 @@ npm run dist</div>
       showToast(`Updated "${g.name}".`);
     }
 
+    let selectedGoalIds = new Set();
+    let goalSelectMode = false;
+
+    function toggleGoalSelectMode() {
+      if (goalSelectMode || selectedGoalIds.size > 0) {
+        goalSelectMode = false;
+        selectedGoalIds.clear();
+      } else {
+        goalSelectMode = true;
+      }
+      renderGoalsPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleGoalSelected(goalId, event) {
+      if (!goalId) return;
+      if (event && event.stopPropagation) event.stopPropagation();
+      if (selectedGoalIds.has(goalId)) {
+        selectedGoalIds.delete(goalId);
+      } else {
+        selectedGoalIds.add(goalId);
+      }
+      renderGoalsPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function selectVisibleGoals() {
+      const visible = getCurrentlyVisibleGoalsList();
+      visible.forEach(g => selectedGoalIds.add(g.id));
+      goalSelectMode = true;
+      renderGoalsPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function clearGoalSelection() {
+      selectedGoalIds.clear();
+      goalSelectMode = false;
+      renderGoalsPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function deleteGoalItem(goalId) {
       const idx = (appState.goals || []).findIndex(item => item.id === goalId);
       if (idx === -1) return;
@@ -10585,6 +11622,7 @@ npm run dist</div>
 
       editingGoalIds.delete(goalId);
       expandedGoalIds.delete(goalId);
+      selectedGoalIds.delete(goalId);
       if (openGoalModalId === goalId) closeGoalDetailModal();
       markAllocationDirty();
       recordAccountActivity('Deleted Goal', removed.name, false);
@@ -10652,11 +11690,15 @@ npm run dist</div>
 
     function renderGoalsPage() {
       const bankSel = document.getElementById('goal-input-bank');
-      if (bankSel && bankSel.options.length !== (appState.banks || []).length) {
-        const prev = bankSel.value || 'Maya';
-        bankSel.innerHTML = (appState.banks || []).map(b =>
-          `<option value="${escapeHtml(b.name)}" ${b.name === prev ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
-        ).join('');
+      if (bankSel) {
+        const prev = bankSel.value !== undefined && bankSel.options.length > 0
+          ? bankSel.value
+          : getDefaultAssignedBank('Maya');
+        bankSel.innerHTML = buildBankSelectOptionsHtml(prev, {
+          includeUnassigned: true,
+          unassignedLabel: 'Unassigned'
+        });
+        bankSel.value = prev;
       }
 
       const goals = appState.goals || [];
@@ -10766,6 +11808,74 @@ npm run dist</div>
         });
       }
 
+      const validGoalIdSet = new Set(goals.map(g => g.id));
+      Array.from(selectedGoalIds).forEach(id => {
+        if (!validGoalIdSet.has(id)) selectedGoalIds.delete(id);
+      });
+      const selectedGoalsList = goals.filter(g => selectedGoalIds.has(g.id));
+      const selTargetSubtotal = selectedGoalsList.reduce((s, g) => s + Math.max(0, Number(g.targetPrice) || 0), 0);
+      const selSavedSubtotal = selectedGoalsList.reduce((s, g) => s + Math.max(0, Number(g.savedAmount) || 0), 0);
+      const selLeftSubtotal = selectedGoalsList.reduce((s, g) => s + calculateGoalMetrics(g).remaining, 0);
+      const hasGoalSubtotal = selectedGoalsList.length >= 2;
+      const isGoalSelectActive = goalSelectMode || selectedGoalsList.length > 0;
+
+      const goalSelectToggleBtn = document.getElementById('goals-select-toggle-btn');
+      const goalSelectToggleLabel = document.getElementById('goals-select-toggle-label');
+      if (goalSelectToggleBtn) {
+        goalSelectToggleBtn.className = isGoalSelectActive
+          ? 'px-2.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 shadow-xs'
+          : 'px-2.5 py-1.5 rounded-xl app-subcard hover:border-purple-500/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0';
+      }
+      if (goalSelectToggleLabel) {
+        goalSelectToggleLabel.textContent = isGoalSelectActive
+          ? (selectedGoalsList.length > 0 ? `Done (${selectedGoalsList.length})` : 'Done')
+          : 'Select';
+      }
+
+      const goalBulkBar = document.getElementById('goals-bulk-action-bar');
+      const goalBulkBadge = document.getElementById('goals-bulk-count-badge');
+      const goalBulkSubtotalWrap = document.getElementById('goals-bulk-subtotal-wrap');
+      const goalBulkSelectVisBtn = document.getElementById('goals-bulk-select-visible-btn');
+      const goalBulkClearLabel = document.getElementById('goals-bulk-clear-label');
+      if (goalBulkBar && goalBulkBadge && goalBulkSubtotalWrap) {
+        if (isGoalSelectActive) {
+          goalBulkBar.classList.remove('hidden');
+          goalBulkBadge.textContent = `${selectedGoalsList.length} selected`;
+          if (hasGoalSubtotal) {
+            goalBulkSubtotalWrap.innerHTML = `
+              <span class="px-2.5 py-1 rounded-xl bg-purple-500/15 border border-purple-500/35 text-xs sm:text-sm font-bold whitespace-nowrap">
+                Subtotal: <span class="mono-num text-purple-400">${formatPHP(selTargetSubtotal)}</span>
+              </span>
+              <span class="text-xs whitespace-nowrap" style="color: var(--text-secondary)">
+                Saved <strong class="mono-num text-emerald-400">${formatPHP(selSavedSubtotal)}</strong>
+                ${selLeftSubtotal > 0 ? ` &middot; Left <strong class="mono-num" style="color: var(--text-primary)">${formatPHP(selLeftSubtotal)}</strong>` : ''}
+              </span>
+            `;
+          } else if (selectedGoalsList.length === 1) {
+            goalBulkSubtotalWrap.innerHTML = `
+              <span class="text-xs font-semibold whitespace-nowrap" style="color: var(--text-secondary)">
+                <strong class="mono-num text-purple-400">${formatPHP(selTargetSubtotal)}</strong> &middot; Select 1 more item to see subtotal
+              </span>
+            `;
+          } else {
+            goalBulkSubtotalWrap.innerHTML = `
+              <span class="text-xs font-semibold" style="color: var(--text-secondary)">
+                Tap 2 or more items to calculate subtotal
+              </span>
+            `;
+          }
+          if (goalBulkSelectVisBtn) {
+            const allVisSelected = list.length > 0 && list.every(g => selectedGoalIds.has(g.id));
+            goalBulkSelectVisBtn.classList.toggle('hidden', list.length === 0 || allVisSelected);
+          }
+          if (goalBulkClearLabel) {
+            goalBulkClearLabel.textContent = selectedGoalsList.length > 0 ? 'Clear' : 'Done';
+          }
+        } else {
+          goalBulkBar.classList.add('hidden');
+        }
+      }
+
       const activeCategorySummaryEl = document.getElementById('goals-active-category-summary');
       if (activeCategorySummaryEl) {
         const selLabel = goalsActiveFilter === 'All'
@@ -10788,6 +11898,14 @@ npm run dist</div>
               <span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(selLabel)}</span>
               ${goalsViewMode === 'active-vault' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-400 whitespace-nowrap">Active Vault</span>` : ''}
               <span class="text-xs mono-num whitespace-nowrap" style="color: var(--text-muted)">&middot; ${list.length} item${list.length === 1 ? '' : 's'}</span>
+              ${hasGoalSubtotal ? `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-purple-500/15 border border-purple-500/35 text-xs font-bold whitespace-nowrap">
+                  <span class="text-purple-300">Selected (${selectedGoalsList.length}):</span>
+                  <span class="mono-num text-purple-400">${formatPHP(selTargetSubtotal)}</span>
+                  <button type="button" onclick="clearGoalSelection()" title="Clear selected items"
+                    class="ml-0.5 text-[10px] opacity-75 hover:opacity-100 hover:text-rose-400 cursor-pointer">&times;</button>
+                </span>
+              ` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm min-w-0">
               <span class="whitespace-nowrap" style="color: var(--text-secondary)">
@@ -11068,6 +12186,11 @@ npm run dist</div>
       if (event && event.target && event.target.closest('button, input, label, select, textarea, a, .goal-drag-handle')) {
         return;
       }
+      const isMultiGesture = !!(event && (event.ctrlKey || event.metaKey || event.shiftKey)) || goalSelectMode || selectedGoalIds.size > 0;
+      if (isMultiGesture) {
+        toggleGoalSelected(goalId, null);
+        return;
+      }
       openGoalDetailModal(goalId, false);
     }
 
@@ -11141,9 +12264,10 @@ npm run dist</div>
         modalCard.style.border = `2px solid ${catHex}`;
       }
 
-      const bankOptions = (appState.banks || []).map(b =>
-        `<option value="${escapeHtml(b.name)}" ${b.name === g.bank ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
-      ).join('');
+      const bankOptions = buildBankSelectOptionsHtml(g.bank || '', {
+        includeUnassigned: true,
+        unassignedLabel: 'Unassigned'
+      });
 
       if (goalModalEditing) {
         body.innerHTML = `
@@ -11292,7 +12416,7 @@ npm run dist</div>
               <div class="flex items-start justify-between gap-3 pb-3 border-b app-divider min-w-0">
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold min-w-0" style="color: var(--text-secondary)">
-                    <span>${escapeHtml(g.bank || 'Maya')}</span>
+                    <span>${escapeHtml(getBankDisplayName(g.bank))}</span>
                     ${isActiveAllocating ? `<span class="text-purple-400 font-bold">&bull; Active Vault</span>` : ''}
                     ${m.isAchieved ? `<span class="text-emerald-400 font-bold">&bull; Bought</span>` : ''}
                   </div>
@@ -11452,7 +12576,14 @@ npm run dist</div>
         ? 'bg-cyan-400'
         : (g.category === 'Dream' ? 'bg-purple-500' : 'bg-pink-500');
 
-      const bannerBgStyle = `background: linear-gradient(135deg, ${hexToRgba(catHex, 0.24)} 0%, ${hexToRgba(catHex, 0.06)} 100%);`;
+      const isSelected = selectedGoalIds.has(g.id);
+      const isSelectActive = goalSelectMode || selectedGoalIds.size > 0;
+      const borderHex = m.isAchieved ? '#10b981' : catHex;
+      const selectedShadow = isSelected
+        ? `box-shadow: 0 0 0 3px ${hexToRgba(borderHex, 0.48)}, 0 10px 22px -6px ${hexToRgba(borderHex, 0.35)};`
+        : '';
+
+      const bannerBgStyle = `background: linear-gradient(135deg, ${hexToRgba(catHex, isSelected ? 0.32 : 0.24)} 0%, ${hexToRgba(catHex, 0.06)} 100%);`;
       const iconBgStyle = `background: ${hexToRgba(catHex, 0.2)}; color: ${catHex};`;
       const bottomScrimStyle = `background: linear-gradient(to top, ${hexToRgba(catHex, 0.42)} 0%, rgba(0, 0, 0, 0) 60%);`;
 
@@ -11467,8 +12598,8 @@ npm run dist</div>
           ondrop="handleGoalPanelDrop(event, '${g.id}')"
           ondragend="handleGoalPanelDragEnd()"
           onclick="handleGoalCardClick('${g.id}', event)"
-          style="border: 2px solid ${m.isAchieved ? '#10b981' : catHex};"
-          title="Drag panel to organize • Drop or Ctrl+V to add photos • Click for details"
+          style="border: 2px solid ${borderHex}; ${selectedShadow}"
+          title="${isSelectActive ? 'Click panel to select/deselect for subtotal' : 'Drag panel to organize • Drop or Ctrl+V to add photos • Click for details'}"
           class="goal-panel-card relative group app-card rounded-2xl overflow-hidden flex flex-col min-w-0 ${m.isAchieved ? 'opacity-85' : ''}">
 
           <!-- Shopee-Style Upper Image Banner -->
@@ -11494,12 +12625,12 @@ npm run dist</div>
 
             <!-- Top-Left: Drag Handle & Active Weekly Indicator -->
             <div class="absolute top-2 left-2 flex items-center gap-1 z-10">
-              <span class="goal-drag-handle p-1 rounded-lg backdrop-blur-xs transition touch-none ${safeImg ? 'bg-black/45 text-white hover:bg-purple-600' : 'bg-black/15 dark:bg-black/30 text-slate-600 dark:text-slate-200 hover:text-purple-400'}"
+              <span class="goal-drag-handle p-1 rounded-lg backdrop-blur-xs transition touch-none ${isSelected ? 'bg-purple-600 text-white' : (safeImg ? 'bg-black/45 text-white hover:bg-purple-600' : 'bg-black/15 dark:bg-black/30 text-slate-600 dark:text-slate-200 hover:text-purple-400')}"
                 ontouchstart="handleGoalPanelTouchStart(event, '${g.id}')"
                 ontouchmove="handleGoalPanelTouchMove(event)"
                 ontouchend="handleGoalPanelTouchEnd(event)"
-                onclick="event.stopPropagation()"
-                title="Drag panel to organize what to buy next">
+                onclick="toggleGoalSelected('${g.id}', event)"
+                title="Click grip to select • Drag panel to organize what to buy next">
                 <i data-lucide="grip-vertical" class="w-3.5 h-3.5 shrink-0"></i>
               </span>
               ${isActiveAllocating ? `
@@ -11510,11 +12641,23 @@ npm run dist</div>
               ` : ''}
             </div>
 
-            <!-- Top-Right: Priority Rank + Progress % -->
-            <div class="absolute top-2 right-2 pointer-events-none z-10">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold mono-num ${safeImg ? 'bg-black/50 text-white backdrop-blur-xs' : 'bg-black/15 dark:bg-black/35'}" ${safeImg ? '' : 'style="color: var(--text-primary)"'}>
-                #${index + 1} &bull; ${m.pct}%
-              </span>
+            <!-- Top-Right: Selection Check Badge (when selecting) OR Priority Rank + Progress % -->
+            <div class="absolute top-2 right-2 z-10 flex items-center gap-1">
+              ${isSelectActive ? `
+                <button type="button" onclick="toggleGoalSelected('${g.id}', event)"
+                  title="${isSelected ? 'Deselect item' : 'Select item'}"
+                  class="w-6 h-6 rounded-full flex items-center justify-center shadow-sm transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-purple-600 text-white ring-2 ring-white/80'
+                      : 'bg-black/50 text-white/80 border border-white/60 hover:bg-purple-600/80'
+                  }">
+                  ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                </button>
+              ` : `
+                <span class="pointer-events-none px-2 py-0.5 rounded-full text-[11px] font-bold mono-num ${safeImg ? 'bg-black/50 text-white backdrop-blur-xs' : 'bg-black/15 dark:bg-black/35'}" ${safeImg ? '' : 'style="color: var(--text-primary)"'}>
+                  #${index + 1} &bull; ${m.pct}%
+                </span>
+              `}
             </div>
 
             ${imgCount > 1 ? `
@@ -11530,7 +12673,7 @@ npm run dist</div>
             <div class="flex items-center justify-between gap-1.5 text-[11px] min-w-0" style="color: var(--text-secondary)">
               <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
                 <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${catHex}"></span>
-                <span class="font-semibold truncate">${escapeHtml(g.category)} &middot; ${escapeHtml(g.bank)}</span>
+                <span class="font-semibold truncate">${escapeHtml(g.category)} &middot; ${escapeHtml(getBankDisplayName(g.bank))}</span>
               </span>
               <span class="mono-num shrink-0 font-semibold ${isActiveAllocating ? 'text-purple-400' : ''}">
                 ${isActiveAllocating ? `${formatPHP(m.weeklyNeeded)}/wk` : (m.hasDeadline ? `${m.weeksLeft}w` : 'Flexible')}
@@ -11803,7 +12946,7 @@ npm run dist</div>
           categoryName: catById.get(t.categoryId) || 'Uncategorized',
           subcategoryName: subByKey.get(`${t.categoryId}::${t.subcategoryId || ''}`) || '',
           price: Number(t.price) || 0,
-          bank: t.bank || 'Maya',
+          bank: getBankDisplayName(t.bank),
           deadline: t.deadline || '',
           syncedToFixed: !!t.syncedToFixed,
           syncedToGoal: !!t.syncedToGoal,
@@ -12018,12 +13161,12 @@ npm run dist</div>
     function parseToBuyNotepadLocally(notepadText, scenarioNote, ctx) {
       const lines = String(notepadText || '').split(/\r?\n/);
       const existingCats = appState.toBuyCategories || [];
-      const bankNames = Array.isArray(ctx.banks) && ctx.banks.length > 0 ? ctx.banks : ['Maya', 'GoTyme'];
+      const bankNames = Array.isArray(ctx.banks) ? ctx.banks : [];
       const preferredWallet =
         bankNames.find(b => /maya/i.test(b)) ||
         bankNames.find(b => /gotyme|cimb|maribank/i.test(b)) ||
         bankNames[0] ||
-        'Maya';
+        '';
 
       const colorPalette = ['blue', 'emerald', 'amber', 'purple', 'rose', 'cyan', 'orange', 'pink'];
       let colorCursor = existingCats.length;
@@ -12306,12 +13449,12 @@ npm run dist</div>
         Number((totalIncome - (ctx.weeklyDebtRequired || 0) - nonDebtCommitments).toFixed(2))
       );
 
-      const banks = Array.isArray(ctx.banks) && ctx.banks.length > 0 ? ctx.banks : ['Maya', 'GoTyme'];
+      const banks = Array.isArray(ctx.banks) ? ctx.banks : [];
       const savingsWallet =
         banks.find(b => /maya/i.test(b)) ||
         banks.find(b => /gotyme|cimb|maribank/i.test(b)) ||
         banks[0] ||
-        'Maya';
+        '';
 
       const focus = String(scenarioNote || '').toLowerCase();
       const quickWinMode = /quick|cheap|small|steady|fast/.test(focus);
@@ -12609,7 +13752,7 @@ npm run dist</div>
                   </div>
                   <p class="text-xs font-semibold break-anywhere">${escapeHtml(ex.title)}</p>
                   <p class="text-[11px] truncate" style="color: var(--text-secondary)">
-                    ${escapeHtml(exCatDisplay)} &middot; ${escapeHtml(ex.bank || 'Maya')}
+                    ${escapeHtml(exCatDisplay)} &middot; ${escapeHtml(getBankDisplayName(ex.bank))}
                   </p>
                 </div>
 
@@ -12624,7 +13767,7 @@ npm run dist</div>
                   </div>
                   <p class="text-xs font-semibold break-anywhere">${escapeHtml(nw.title)}</p>
                   <p class="text-[11px] break-words" style="color: var(--text-secondary)">
-                    ${escapeHtml(nwCatDisplay)} &middot; ${escapeHtml(nw.bank || 'Maya')}
+                    ${escapeHtml(nwCatDisplay)} &middot; ${escapeHtml(getBankDisplayName(nw.bank))}
                     ${nw.priceBasis ? ` &middot; <span class="text-purple-300">${escapeHtml(nw.priceBasis)}</span>` : ''}
                   </p>
                   ${nw.ratingSummary ? `<p class="text-[10px] font-semibold text-amber-400 break-words">${escapeHtml(nw.ratingSummary)}</p>` : ''}
@@ -12758,7 +13901,7 @@ npm run dist</div>
           shopLabel: String(parsed.shopLabel || '').trim(),
           ratingSummary: String(parsed.ratingSummary || '').trim(),
           deadline: /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.deadline || '')) ? parsed.deadline : '',
-          bank: parsed.bank || 'Maya',
+          bank: parsed.bank !== undefined ? String(parsed.bank || '').trim() : getDefaultAssignedBank('Maya'),
           note: String(parsed.note || '').trim(),
           checked: false,
           syncedToFixed: false,
@@ -13948,7 +15091,7 @@ npm run dist</div>
         goal.name = item.title;
         goal.category = resolvedCat;
         goal.targetPrice = targetPrice;
-        goal.bank = item.bank || goal.bank || 'Maya';
+        goal.bank = item.bank !== undefined && item.bank !== null ? String(item.bank) : (goal.bank || '');
         goal.deadline = nextDeadline;
         goal.allocateWeekly = allocateWeekly;
         goal.note = item.note || goal.note || '';
@@ -13988,7 +15131,7 @@ npm run dist</div>
           researchReason: updatedResearch.reason || 'Save first before buying.',
           targetPrice,
           savedAmount: item.checked ? targetPrice : 0,
-          bank: item.bank || 'Maya',
+          bank: String(item.bank || '').trim(),
           deadline: nextDeadline,
           divideStartDate: nextDeadline ? todayIso : '',
           dividedWeeks: initialDividedWeeks,
@@ -14098,7 +15241,7 @@ npm run dist</div>
         id: fixedId,
         name: item.title,
         cycleLabel: m.cycleLabel,
-        bank: item.bank || 'Maya',
+        bank: String(item.bank || '').trim(),
         weeklyAmount: m.weeklyAmount,
         enabled: true,
         locked: false,
@@ -14142,8 +15285,20 @@ npm run dist</div>
     }
 
     let selectedToBuyIds = new Set();
+    let toBuySelectMode = false;
     let openToBuyItemModalId = null;
     let toBuyItemModalEditing = false;
+
+    function toggleToBuySelectMode() {
+      if (toBuySelectMode || selectedToBuyIds.size > 0) {
+        toBuySelectMode = false;
+        selectedToBuyIds.clear();
+      } else {
+        toBuySelectMode = true;
+      }
+      renderToBuyPage();
+      if (window.lucide) lucide.createIcons();
+    }
 
     function handleToBuyItemClick(itemId, event) {
       if (!itemId) return;
@@ -14156,7 +15311,7 @@ npm run dist</div>
       if (window.getSelection && window.getSelection().toString().trim().length > 0) {
         return;
       }
-      const isMultiGesture = !!(event && (event.ctrlKey || event.metaKey || event.shiftKey)) || selectedToBuyIds.size > 0;
+      const isMultiGesture = !!(event && (event.ctrlKey || event.metaKey || event.shiftKey)) || toBuySelectMode || selectedToBuyIds.size > 0;
       if (isMultiGesture) {
         toggleToBuySelected(itemId, null);
         return;
@@ -14238,9 +15393,10 @@ npm run dist</div>
       }
       const linkedGoal = findLinkedGoalForToBuyItem(item);
       const gm = linkedGoal ? calculateGoalMetrics(linkedGoal) : null;
-      const bankOptionsForEdit = (currentBank) => (appState.banks || []).map(b =>
-        `<option value="${escapeHtml(b.name)}" ${b.name === currentBank ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
-      ).join('');
+      const bankOptionsForEdit = (currentBank) => buildBankSelectOptionsHtml(currentBank || '', {
+        includeUnassigned: true,
+        unassignedLabel: 'Unassigned'
+      });
 
       if (toBuyItemModalEditing) {
         const currentVaultVal = linkedGoal ? linkedGoal.category : (item.goalCategory || 'none');
@@ -14432,7 +15588,7 @@ npm run dist</div>
               <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl app-subcard text-xs min-w-0">
                 <div class="min-w-0">
                   <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Wallet</div>
-                  <div class="font-bold mt-0.5 truncate">${escapeHtml(item.bank || 'Maya')}</div>
+                  <div class="font-bold mt-0.5 truncate">${escapeHtml(getBankDisplayName(item.bank))}</div>
                 </div>
                 <div class="min-w-0">
                   <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-muted)">Schedule</div>
@@ -14502,6 +15658,48 @@ npm run dist</div>
 
     function clearToBuySelection() {
       selectedToBuyIds.clear();
+      toBuySelectMode = false;
+      renderToBuyPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getToBuyCurrentlyVisibleItems() {
+      const vs = getToBuyViewSettings();
+      const categories = appState.toBuyCategories || [];
+      const validCatIdSet = new Set(categories.map(c => c.id));
+      const catNameById = new Map(categories.map(c => [c.id, c.name]));
+      const subNameByKey = new Map();
+      categories.forEach(c => {
+        (c.subcategories || []).forEach(sc => subNameByKey.set(`${c.id}::${sc.id}`, sc.name));
+      });
+      const qLower = toBuySearchQuery.trim().toLowerCase();
+
+      return (appState.toBuyItems || []).filter(item => {
+        if (vs.hideBought && toBuyActiveFilter !== 'Bought' && item.checked) return false;
+        if (toBuyActiveFilter === 'Pending' && item.checked) return false;
+        if (toBuyActiveFilter === 'Synced' && (item.checked || !(item.syncedToGoal || findLinkedGoalForToBuyItem(item) || item.syncedToFixed))) return false;
+        if (toBuyActiveFilter === 'Bought' && !item.checked) return false;
+        if (qLower) {
+          const catName = catNameById.get(item.categoryId) || '';
+          const subName = subNameByKey.get(`${item.categoryId}::${item.subcategoryId || ''}`) || '';
+          const haystack = `${item.title || ''} ${item.note || ''} ${item.bank || ''} ${item.shopOrLink || ''} ${item.priceBasis || ''} ${item.goalCategory || ''} ${catName} ${subName}`.toLowerCase();
+          if (!haystack.includes(qLower)) return false;
+        }
+        if (toBuySelectedCategoryId === 'uncategorized') {
+          return !validCatIdSet.has(item.categoryId);
+        }
+        if (toBuySelectedCategoryId !== 'all') {
+          if (item.categoryId !== toBuySelectedCategoryId) return false;
+          if (toBuySelectedSubcategoryId && item.subcategoryId !== toBuySelectedSubcategoryId) return false;
+        }
+        return true;
+      });
+    }
+
+    function selectVisibleToBuyItems() {
+      const visible = getToBuyCurrentlyVisibleItems();
+      visible.forEach(t => selectedToBuyIds.add(t.id));
+      toBuySelectMode = true;
       renderToBuyPage();
       if (window.lucide) lucide.createIcons();
     }
@@ -14509,6 +15707,7 @@ npm run dist</div>
     function selectAllToBuyItems() {
       const all = appState.toBuyItems || [];
       all.forEach(t => selectedToBuyIds.add(t.id));
+      toBuySelectMode = true;
       renderToBuyPage();
       if (window.lucide) lucide.createIcons();
     }
@@ -14590,7 +15789,7 @@ npm run dist</div>
       const categoryId = document.getElementById('tobuy-input-category')?.value || (appState.toBuyCategories[0]?.id || 'uncategorized');
       const rawSubId = document.getElementById('tobuy-input-subcategory')?.value || '';
       const price = Math.max(0, evaluateMathExpression(document.getElementById('tobuy-input-price')?.value));
-      const bank = document.getElementById('tobuy-input-bank')?.value || 'Maya';
+      const bank = (document.getElementById('tobuy-input-bank')?.value || '').trim();
       const shopOrLink = (document.getElementById('tobuy-input-shop')?.value || '').trim();
       const deadline = document.getElementById('tobuy-input-deadline')?.value || '';
       const note = (document.getElementById('tobuy-input-note')?.value || '').trim();
@@ -14744,7 +15943,8 @@ npm run dist</div>
       const priceVal = Math.max(0, evaluateMathExpression(document.getElementById(`tobuy-edit-price-${itemId}`)?.value));
       const shopVal = (document.getElementById(`tobuy-edit-shop-${itemId}`)?.value || '').trim();
       const deadlineVal = document.getElementById(`tobuy-edit-deadline-${itemId}`)?.value || '';
-      const bankVal = document.getElementById(`tobuy-edit-bank-${itemId}`)?.value || item.bank;
+      const bankEl = document.getElementById(`tobuy-edit-bank-${itemId}`);
+      const bankVal = bankEl ? String(bankEl.value || '').trim() : (item.bank || '');
       const noteVal = (document.getElementById(`tobuy-edit-note-${itemId}`)?.value || '').trim();
       const vaultSelEl = document.getElementById(`tobuy-edit-vault-cat-${itemId}`);
       const vaultSelVal = vaultSelEl ? vaultSelEl.value : null;
@@ -16595,6 +17795,7 @@ npm run dist</div>
       const borderHex = loc.hex;
       const linkedGoal = findLinkedGoalForToBuyItem(item);
       const isSelected = selectedToBuyIds.has(item.id);
+      const isSelectActive = toBuySelectMode || selectedToBuyIds.size > 0;
       const isCompact = vs.density === 'compact';
 
       const shopRaw = String(item.shopOrLink || '').trim();
@@ -16635,7 +17836,7 @@ npm run dist</div>
             ondragover="handleToBuyDragOver(event, '${item.id}')"
             ondragleave="handleToBuyDragLeave(event)"
             ondrop="handleToBuyDrop(event, '${item.id}')"
-            title="Drag anywhere on panel to reorder or move • Drop or Ctrl+V to add photos • Click for details"
+            title="${isSelectActive ? 'Click panel to select/deselect for subtotal' : 'Drag anywhere on panel to reorder or move • Drop or Ctrl+V to add photos • Click for details'}"
             class="${cardClasses} p-2.5 gap-1.5">
             <div class="flex items-center gap-2 min-w-0">
               <div
@@ -16643,7 +17844,7 @@ npm run dist</div>
                 ontouchmove="handleToBuyTouchMove(event)"
                 ontouchend="handleToBuyTouchEnd(event)"
                 onclick="toggleToBuySelected('${item.id}', event)"
-                class="tobuy-drag-handle p-1 -ml-1 rounded-md text-slate-400 hover:text-blue-400 shrink-0 touch-none">
+                class="tobuy-drag-handle p-1 -ml-1 rounded-md shrink-0 touch-none ${isSelected ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-blue-400'}">
                 <i data-lucide="grip-vertical" class="w-3.5 h-3.5"></i>
               </div>
               <input type="checkbox" ${item.checked ? 'checked' : ''}
@@ -16661,6 +17862,17 @@ npm run dist</div>
               <h4 class="text-xs sm:text-sm font-semibold leading-snug line-clamp-2 break-anywhere min-w-0 flex-1 ${item.checked ? 'line-through text-emerald-400' : ''}">
                 ${buyRank && !item.checked ? `<span class="mono-num text-[11px] font-bold opacity-60 mr-1">#${buyRank}</span>` : ''}${escapeHtml(item.title)}
               </h4>
+              ${isSelectActive ? `
+                <button type="button" onclick="toggleToBuySelected('${item.id}', event)"
+                  title="${isSelected ? 'Deselect item' : 'Select item'}"
+                  class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-blue-600 text-white'
+                      : 'border border-slate-400/60 hover:border-blue-400'
+                  }">
+                  ${isSelected ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                </button>
+              ` : ''}
             </div>
             <div class="flex items-center justify-between gap-2 text-[11px] pl-1 pt-1 border-t app-divider min-w-0">
               <span class="inline-flex items-center gap-1 min-w-0 truncate" style="color: var(--text-secondary)">
@@ -16736,7 +17948,19 @@ npm run dist</div>
                 class="aesthetic-checkbox shrink-0" />
             </div>
 
-            ${topRightMeta ? `<div class="absolute top-2 right-2 pointer-events-none z-10">${topRightMeta}</div>` : ''}
+            ${isSelectActive ? `
+              <div class="absolute top-2 right-2 z-10">
+                <button type="button" onclick="toggleToBuySelected('${item.id}', event)"
+                  title="${isSelected ? 'Deselect item' : 'Select item'}"
+                  class="w-6 h-6 rounded-full flex items-center justify-center shadow-sm transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-blue-600 text-white ring-2 ring-white/80'
+                      : 'bg-black/50 text-white/80 border border-white/60 hover:bg-blue-600/80'
+                  }">
+                  ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                </button>
+              </div>
+            ` : (topRightMeta ? `<div class="absolute top-2 right-2 pointer-events-none z-10">${topRightMeta}</div>` : '')}
 
             ${imgCount > 1 ? `
               <div class="absolute bottom-2 right-2 pointer-events-none z-10 px-1.5 py-0.5 rounded-md bg-black/55 backdrop-blur-xs text-white text-[10px] font-bold mono-num flex items-center gap-1">
@@ -16764,7 +17988,7 @@ npm run dist</div>
                 ? `<span class="text-sm sm:text-base font-extrabold mono-num truncate ${item.checked ? 'line-through text-emerald-400' : 'text-blue-500 dark:text-blue-400'}">${formatPHP(m.price)}</span>`
                 : `<span></span>`}
               <span class="text-[10px] sm:text-[11px] font-medium truncate max-w-[48%] inline-flex items-center gap-1" style="color: var(--text-muted)">
-                <span class="truncate">${escapeHtml(shopTag || (props.bank ? (item.bank || 'Maya') : 'Details'))}</span>
+                <span class="truncate">${escapeHtml(shopTag || (props.bank ? getBankDisplayName(item.bank) : 'Details'))}</span>
                 <i data-lucide="chevron-right" class="w-3 h-3 shrink-0 opacity-60 group-hover:translate-x-0.5 transition-transform"></i>
               </span>
             </div>
@@ -17093,11 +18317,15 @@ npm run dist</div>
       }
 
       const bankSel = document.getElementById('tobuy-input-bank');
-      if (bankSel && bankSel.options.length !== (appState.banks || []).length) {
-        const prev = bankSel.value || 'Maya';
-        bankSel.innerHTML = (appState.banks || []).map(b =>
-          `<option value="${escapeHtml(b.name)}" ${b.name === prev ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
-        ).join('');
+      if (bankSel) {
+        const prev = bankSel.value !== undefined && bankSel.options.length > 0
+          ? bankSel.value
+          : getDefaultAssignedBank('Maya');
+        bankSel.innerHTML = buildBankSelectOptionsHtml(prev, {
+          includeUnassigned: true,
+          unassignedLabel: 'Unassigned'
+        });
+        bankSel.value = prev;
       }
 
       const categories = appState.toBuyCategories || [];
@@ -17138,12 +18366,62 @@ npm run dist</div>
       renderToBuyClearAllControls();
       updateToBuyAiLiveStats();
 
+      const validItemIdSet = new Set(allItems.map(t => t.id));
+      Array.from(selectedToBuyIds).forEach(id => {
+        if (!validItemIdSet.has(id)) selectedToBuyIds.delete(id);
+      });
+      const selectedItemsList = allItems.filter(t => selectedToBuyIds.has(t.id));
+      const selectedSubtotal = selectedItemsList.reduce((sum, t) => sum + (Number(t.price) || 0), 0);
+      const hasToBuySubtotal = selectedItemsList.length >= 2;
+      const isToBuySelectActive = toBuySelectMode || selectedItemsList.length > 0;
+
+      const selectToggleBtn = document.getElementById('tobuy-select-toggle-btn');
+      const selectToggleLabel = document.getElementById('tobuy-select-toggle-label');
+      if (selectToggleBtn) {
+        selectToggleBtn.className = isToBuySelectActive
+          ? 'px-3 py-2 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 shadow-xs'
+          : 'px-3 py-2 rounded-xl app-card hover:border-blue-500/40 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0';
+      }
+      if (selectToggleLabel) {
+        selectToggleLabel.textContent = isToBuySelectActive
+          ? (selectedItemsList.length > 0 ? `Done (${selectedItemsList.length})` : 'Done')
+          : 'Select';
+      }
+
       const bulkBar = document.getElementById('tobuy-bulk-action-bar');
       const bulkBadge = document.getElementById('tobuy-bulk-count-badge');
+      const bulkSubtotalWrap = document.getElementById('tobuy-bulk-subtotal-wrap');
+      const bulkMoveBtn = document.getElementById('tobuy-bulk-move-btn');
+      const bulkDeleteBtn = document.getElementById('tobuy-bulk-delete-btn');
+      const bulkClearLabel = document.getElementById('tobuy-bulk-clear-label');
       if (bulkBar && bulkBadge) {
-        if (selectedToBuyIds.size > 0) {
+        if (isToBuySelectActive) {
           bulkBar.classList.remove('hidden');
-          bulkBadge.textContent = `${selectedToBuyIds.size} selected`;
+          bulkBadge.textContent = `${selectedItemsList.length} selected`;
+          if (bulkSubtotalWrap) {
+            if (hasToBuySubtotal) {
+              bulkSubtotalWrap.innerHTML = `
+                <span class="px-2.5 py-1 rounded-xl bg-blue-500/15 border border-blue-500/35 text-xs sm:text-sm font-bold whitespace-nowrap">
+                  Subtotal: <span class="mono-num text-blue-400">${formatPHP(selectedSubtotal)}</span>
+                </span>
+              `;
+            } else if (selectedItemsList.length === 1) {
+              bulkSubtotalWrap.innerHTML = `
+                <span class="text-xs font-semibold whitespace-nowrap" style="color: var(--text-secondary)">
+                  <strong class="mono-num text-blue-400">${formatPHP(selectedSubtotal)}</strong> &middot; Select 1 more item to see subtotal
+                </span>
+              `;
+            } else {
+              bulkSubtotalWrap.innerHTML = `
+                <span class="text-xs font-semibold" style="color: var(--text-secondary)">
+                  Tap 2 or more items to calculate subtotal
+                </span>
+              `;
+            }
+          }
+          if (bulkMoveBtn) bulkMoveBtn.classList.toggle('hidden', selectedItemsList.length === 0);
+          if (bulkDeleteBtn) bulkDeleteBtn.classList.toggle('hidden', selectedItemsList.length === 0);
+          if (bulkClearLabel) bulkClearLabel.textContent = selectedItemsList.length > 0 ? 'Clear' : 'Done';
         } else {
           bulkBar.classList.add('hidden');
         }
@@ -17264,6 +18542,12 @@ npm run dist</div>
         }
         return true;
       });
+      const bulkSelectVisBtn = document.getElementById('tobuy-bulk-select-visible-btn');
+      if (bulkSelectVisBtn) {
+        const allVisSelected = activeSummaryItems.length > 0 && activeSummaryItems.every(t => selectedToBuyIds.has(t.id));
+        bulkSelectVisBtn.classList.toggle('hidden', activeSummaryItems.length === 0 || allVisSelected);
+      }
+
       if (activeCatSummaryEl) {
         const selLoc = toBuySelectedCategoryId === 'all'
           ? { label: 'All Categories', hex: '#3b82f6' }
@@ -17285,6 +18569,14 @@ npm run dist</div>
               <span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(selLoc.label)}</span>
               ${activeStatusTag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md app-subcard whitespace-nowrap" style="color: var(--text-secondary)">${escapeHtml(activeStatusTag)}</span>` : ''}
               <span class="text-xs mono-num whitespace-nowrap" style="color: var(--text-muted)">&middot; ${activeSummaryItems.length} item${activeSummaryItems.length === 1 ? '' : 's'}</span>
+              ${hasToBuySubtotal ? `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-blue-500/15 border border-blue-500/35 text-xs font-bold whitespace-nowrap">
+                  <span class="text-blue-300">Selected (${selectedItemsList.length}):</span>
+                  <span class="mono-num text-blue-400">${formatPHP(selectedSubtotal)}</span>
+                  <button type="button" onclick="clearToBuySelection()" title="Clear selected items"
+                    class="ml-0.5 text-[10px] opacity-75 hover:opacity-100 hover:text-rose-400 cursor-pointer">&times;</button>
+                </span>
+              ` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm min-w-0">
               <span class="whitespace-nowrap" style="color: var(--text-secondary)">
@@ -17571,44 +18863,36 @@ npm run dist</div>
       });
 
       const pushItem = (bankName, itemObj) => {
-        const key = bankName || 'Cash';
+        const key = getBankDisplayName(bankName);
         if (!bankMap.has(key)) bankMap.set(key, []);
         bankMap.get(key).push(itemObj);
       };
 
       const checkedBanks = (snapRef && snapRef.checkedBanks) ? snapRef.checkedBanks : {};
-      const debtBank = dataObj.debtBank || appState.debtBank || 'ShopeePay';
-      const spayAmt = Number(dataObj.spaylaterWeekly) || 0;
-      const sloanAmt = Number(dataObj.sloanWeekly) || 0;
+      const sortedUnfinishedForBreakdown = snapRef ? getSortedSavedWeeks().filter(w => !isSavedWeekCheckedAndArchivedRaw(w)) : [];
+      const firstUnfinishedForBreakdown = sortedUnfinishedForBreakdown.length > 0 ? sortedUnfinishedForBreakdown[0] : null;
 
-      if (spayAmt > 0.005) {
-        const settled = snapRef ? isDebtProviderSettledForSavedWeek(snapRef, 'SPaylater') : false;
-        pushItem(debtBank, {
-          name: 'SPaylater (Priority #1)',
-          amount: Number(spayAmt.toFixed(2)),
-          category: 'Debt',
-          isSettled: settled
-        });
-      }
-
-      if (sloanAmt > 0.005) {
-        const settled = snapRef ? isDebtProviderSettledForSavedWeek(snapRef, 'SLoan') : false;
-        pushItem(debtBank, {
-          name: 'SLoan (Priority #1)',
-          amount: Number(sloanAmt.toFixed(2)),
-          category: 'Debt',
-          isSettled: settled
-        });
-      }
+      const debtEntries = getDebtBankEntriesForData(dataObj, snapRef, firstUnfinishedForBreakdown);
+      debtEntries.forEach(de => {
+        if (de.amount > 0.005) {
+          pushItem(de.bank, {
+            name: de.name,
+            amount: de.amount,
+            category: 'Debt',
+            isSettled: !!de.isSettled || !!checkedBanks[getBankDisplayName(de.bank)]
+          });
+        }
+      });
 
       (dataObj.fixedItems || []).forEach(item => {
         const amt = Number(item.weeklyAmount) || 0;
         if (item.enabled && amt > 0.005) {
-          pushItem(item.bank, {
+          const bKey = getBankDisplayName(item.bank);
+          pushItem(bKey, {
             name: item.name,
             amount: Number(amt.toFixed(2)),
             category: 'Fixed',
-            isSettled: !!checkedBanks[item.bank]
+            isSettled: !!checkedBanks[bKey]
           });
         }
       });
@@ -17616,11 +18900,12 @@ npm run dist</div>
       (dataObj.goalBoosters || []).forEach(gb => {
         const amt = Number(gb.weeklyAmount) || 0;
         if (amt > 0.005) {
-          pushItem(gb.bank, {
+          const bKey = getBankDisplayName(gb.bank);
+          pushItem(bKey, {
             name: `Goal: ${gb.name}`,
             amount: Number(amt.toFixed(2)),
             category: 'Goal',
-            isSettled: !!checkedBanks[gb.bank]
+            isSettled: !!checkedBanks[bKey]
           });
         }
       });
@@ -17632,22 +18917,23 @@ npm run dist</div>
 
       (dataObj.variableCategories || []).forEach(cat => {
         const pct = Number(cat.pct) || 0;
+        const bKey = getBankDisplayName(cat.bank);
         const varAmt = remainingBase > 0 ? Number((remainingBase * (pct / 100)).toFixed(2)) : 0;
         if (varAmt > 0.005) {
-          pushItem(cat.bank, {
+          pushItem(bKey, {
             name: `${cat.name} (${pct}%)`,
             amount: varAmt,
             category: 'Variable',
-            isSettled: !!checkedBanks[cat.bank]
+            isSettled: !!checkedBanks[bKey]
           });
         }
         const extAmt = extraIncome > 0 ? Number((extraIncome * (pct / 100)).toFixed(2)) : 0;
         if (extAmt > 0.005) {
-          pushItem(cat.bank, {
+          pushItem(bKey, {
             name: `Extra: ${cat.name} (${pct}%)`,
             amount: extAmt,
             category: 'Extra',
-            isSettled: !!checkedBanks[cat.bank]
+            isSettled: !!checkedBanks[bKey]
           });
         }
       });
@@ -17685,7 +18971,7 @@ npm run dist</div>
 
     function computeCurrentBankBreakdownArray() {
       return computeBankBreakdownFromData({
-        debtBank: appState.debtBank || 'ShopeePay',
+        debtBank: getEffectiveDefaultDebtBank(),
         spaylaterWeekly: appState.spaylaterLocked ? (Number(appState.spaylaterWeekly) || 0) : 0,
         sloanWeekly: appState.sloanLocked ? (Number(appState.sloanWeekly) || 0) : 0,
         fixedItems: appState.fixedItems || [],
@@ -17713,9 +18999,13 @@ npm run dist</div>
       const nextState = forceChecked !== null ? !!forceChecked : !snap.checkedBanks[bankName];
       snap.checkedBanks[bankName] = nextState;
 
-      const debtBank = snap.debtBank || appState.debtBank || 'ShopeePay';
-      if (bankName === debtBank) {
-        syncSavedWeekCheckedToDebts(snap, nextState);
+      const breakdownBefore = getWeekBankBreakdown(snap);
+      const bankEntry = breakdownBefore.find(b => b.bank === bankName);
+      const hasDebtInThisBank = !!(bankEntry && bankEntry.items.some(it => it.category === 'Debt'));
+      const debtBank = getBankDisplayName((snap.debtBank && String(snap.debtBank).trim()) || getEffectiveDefaultDebtBank());
+
+      if (hasDebtInThisBank || bankName === debtBank) {
+        syncSavedWeekCheckedToDebts(snap, nextState, bankName);
       }
 
       const nowFinished = isWeekFinished(snap);
@@ -17851,7 +19141,11 @@ npm run dist</div>
     }
 
     function renderSavedPage() {
-      syncAllDebtsPaidStateIntoSavedAllocations();
+      autoLockDueStartDateDebts({ notify: false, triggerPersist: hasCompletedInitialLoad });
+      const syncChanged = syncAllDebtsPaidStateIntoSavedAllocations();
+      if (syncChanged && hasCompletedInitialLoad) {
+        persistUserData();
+      }
 
       const emptyState = document.getElementById('saved-empty-state');
       const mainGrid = document.getElementById('saved-main-grid');
@@ -17886,9 +19180,8 @@ npm run dist</div>
       if (grandTotalEl) grandTotalEl.textContent = formatPHP(grandTotal);
       if (toggleBanksBtn) toggleBanksBtn.textContent = currentWeekBanksExpanded ? 'Collapse All' : 'Expand All';
 
-      const debtBank = currentSnap.debtBank || appState.debtBank || 'ShopeePay';
-      const debtBankEntry = positiveBanks.find(b => b.bank === debtBank);
-      const debtSettled = !!debtBankEntry && debtBankEntry.allSettled;
+      const debtBankEntries = positiveBanks.filter(b => b.items.some(it => it.category === 'Debt'));
+      const debtSettled = debtBankEntries.length > 0 && debtBankEntries.every(b => b.allSettled);
       if (settledPill) settledPill.classList.toggle('hidden', !debtSettled);
 
       const cardsContainer = document.getElementById('saved-current-bank-cards');
@@ -18061,6 +19354,7 @@ npm run dist</div>
     }
 
     function renderOldWeeksPage() {
+      syncAllDebtsPaidStateIntoSavedAllocations();
       const finishedWeeks = getSortedSavedWeeks()
         .filter(w => isWeekFinished(w))
         .reverse();
@@ -18267,13 +19561,30 @@ npm run dist</div>
       showToast(`Minimum daily food target set to ${formatPHP(appState.minDailyFood)}/day.`);
     }
 
+    function openSetupBanksSection() {
+      expandedSetupSections.add('banks');
+      setupAddDrawerOpen.bank = true;
+      navigateTo('setup');
+      setTimeout(() => {
+        const inp = document.getElementById('setup-new-bank-name');
+        if (inp) inp.focus();
+      }, 150);
+    }
+
     function updateDebtBank(newBank) {
-      appState.debtBank = newBank;
-      recordAccountActivity('Changed Debt Bank', `Set Priority #1 Debt wallet to ${newBank}`, false);
-      persistUserData();
+      const normalizedBank = String(newBank || '').trim();
+      appState.debtBank = normalizedBank;
+      syncAllDebtsPaidStateIntoSavedAllocations();
+      const displayLabel = getBankDisplayName(normalizedBank);
+      recordAccountActivity('Changed Debt Bank', `Set Priority #1 Debt wallet to ${displayLabel}`, false);
+      persistUserData(true);
       if (currentPage === 'allocation') renderAllocationPage();
       if (currentPage === 'debts') renderDebtsPage();
-      showToast(`Debt wallet updated to ${newBank}`);
+      if (currentPage === 'saved') renderSavedPage();
+      if (currentPage === 'old-weeks') renderOldWeeksPage();
+      if (currentPage === 'setup') renderSetupPage();
+      if (qrphModalState.isOpen) renderQrPhModal();
+      showToast(`Debt wallet updated to ${displayLabel} & synced to Allocation, Saved & QRPh!`);
     }
 
     function handleAddBank(e) {
@@ -18299,27 +19610,28 @@ npm run dist</div>
     }
 
     function deleteBank(bankName) {
-      if ((appState.banks || []).length <= 1) {
-        showToast('At least one bank must remain.');
-        return;
-      }
-      appState.banks = appState.banks.filter(b => b.name !== bankName);
+      appState.banks = (appState.banks || []).filter(b => b.name !== bankName);
       if (appState.bankQrProfiles && appState.bankQrProfiles[bankName]) {
         delete appState.bankQrProfiles[bankName];
       }
-      const fallback = appState.banks[0].name;
+      const fallback = appState.banks.length > 0 ? appState.banks[0].name : '';
       if (appState.debtBank === bankName) appState.debtBank = fallback;
+      (appState.debts || []).forEach(d => { if (d && d.bank === bankName) d.bank = ''; });
       (appState.fixedItems || []).forEach(f => { if (f.bank === bankName) f.bank = fallback; });
       (appState.masterFixedItems || []).forEach(f => { if (f.bank === bankName) f.bank = fallback; });
       (appState.variableCategories || []).forEach(c => { if (c.bank === bankName) c.bank = fallback; });
       (appState.masterVariableCategories || []).forEach(c => { if (c.bank === bankName) c.bank = fallback; });
       (appState.goals || []).forEach(g => { if (g.bank === bankName) g.bank = fallback; });
+      (appState.toBuyItems || []).forEach(t => { if (t.bank === bankName) t.bank = fallback; });
 
+      syncAllDebtsPaidStateIntoSavedAllocations();
       recordAccountActivity('Removed Bank', `Removed ${bankName}`, false);
       persistUserData();
       renderSetupPage();
+      if (currentPage === 'allocation') renderAllocationPage();
+      if (currentPage === 'debts') renderDebtsPage();
       if (window.lucide) lucide.createIcons();
-      showToast(`Removed ${bankName}.`);
+      showToast(appState.banks.length === 0 ? `Removed ${bankName}. No banks remaining (items set to Unassigned).` : `Removed ${bankName}.`);
     }
 
     function applyCreatorVariablePreset(presetKey) {
@@ -18370,7 +19682,7 @@ npm run dist</div>
       const name = (document.getElementById('setup-fixed-name').value || '').trim();
       const cycleLabel = (document.getElementById('setup-fixed-cycle').value || '').trim() || 'Weekly';
       const weeklyAmount = Math.max(0, evaluateMathExpression(document.getElementById('setup-fixed-amount').value));
-      const bank = document.getElementById('setup-fixed-bank').value || 'Maya';
+      const bank = (document.getElementById('setup-fixed-bank')?.value || '').trim();
       if (!name) return;
 
       const newItem = {
@@ -18390,7 +19702,7 @@ npm run dist</div>
       document.getElementById('setup-fixed-cycle').value = '';
       document.getElementById('setup-fixed-amount').value = '';
 
-      recordAccountActivity('Added Primary Fixed Bill', `${name} (${formatPHP(weeklyAmount)}/wk → ${bank})`, false);
+      recordAccountActivity('Added Primary Fixed Bill', `${name} (${formatPHP(weeklyAmount)}/wk → ${getBankDisplayName(bank)})`, false);
       persistUserData();
       renderSetupPage();
       if (window.lucide) lucide.createIcons();
@@ -18434,7 +19746,7 @@ npm run dist</div>
       e.preventDefault();
       const name = (document.getElementById('setup-var-name').value || '').trim();
       const pct = Math.max(0, Math.min(100, Number(document.getElementById('setup-var-pct').value) || 0));
-      const bank = document.getElementById('setup-var-bank').value || 'Maya';
+      const bank = (document.getElementById('setup-var-bank')?.value || '').trim();
       if (!name) return;
 
       const dotColors = ['bg-cyan-400', 'bg-indigo-400', 'bg-teal-400', 'bg-fuchsia-400', 'bg-lime-400'];
@@ -18591,21 +19903,39 @@ npm run dist</div>
       const minFoodInput = document.getElementById('setup-min-daily-food');
       if (minFoodInput) minFoodInput.value = Number(appState.minDailyFood) || 60;
 
-      const bankOptionsHtml = (appState.banks || []).map(b =>
-        `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`
-      ).join('');
-
+      const effectiveDebtBank = getEffectiveDefaultDebtBank();
       const debtSel = document.getElementById('setup-debt-bank-select');
       if (debtSel) {
-        debtSel.innerHTML = bankOptionsHtml;
-        debtSel.value = appState.debtBank || 'ShopeePay';
+        debtSel.innerHTML = buildBankSelectOptionsHtml(effectiveDebtBank, {
+          includeUnassigned: true,
+          unassignedLabel: 'Unassigned'
+        });
+        debtSel.value = effectiveDebtBank;
       }
 
       const fixedBankSel = document.getElementById('setup-fixed-bank');
-      if (fixedBankSel) fixedBankSel.innerHTML = bankOptionsHtml;
+      if (fixedBankSel) {
+        const prevFixed = fixedBankSel.value !== undefined && fixedBankSel.options.length > 0
+          ? fixedBankSel.value
+          : getDefaultAssignedBank();
+        fixedBankSel.innerHTML = buildBankSelectOptionsHtml(prevFixed, {
+          includeUnassigned: true,
+          unassignedLabel: 'Unassigned'
+        });
+        fixedBankSel.value = prevFixed;
+      }
 
       const varBankSel = document.getElementById('setup-var-bank');
-      if (varBankSel) varBankSel.innerHTML = bankOptionsHtml;
+      if (varBankSel) {
+        const prevVar = varBankSel.value !== undefined && varBankSel.options.length > 0
+          ? varBankSel.value
+          : getDefaultAssignedBank();
+        varBankSel.innerHTML = buildBankSelectOptionsHtml(prevVar, {
+          includeUnassigned: true,
+          unassignedLabel: 'Unassigned'
+        });
+        varBankSel.value = prevVar;
+      }
 
       const banks = appState.banks || [];
       const qrCount = banks.filter(b => {
@@ -18619,52 +19949,65 @@ npm run dist</div>
 
       const banksList = document.getElementById('setup-banks-list');
       if (banksList) {
-        banksList.innerHTML = banks.map(b => {
-          const profile = (appState.bankQrProfiles || {})[b.name] || null;
-          const hasDynamic = !!(profile && profile.rawPayload);
-          const hasImg = !!(profile && profile.qrImageDataUrl);
-          const qrStatusText = hasDynamic
-            ? `<span class="text-[10px] font-bold text-emerald-400 whitespace-nowrap">Dynamic QRPh</span>`
-            : (hasImg
-              ? `<span class="text-[10px] font-bold text-blue-400 whitespace-nowrap">QR Saved</span>`
-              : `<span class="text-[10px]" style="color: var(--text-muted)">No QR</span>`);
-
-          const assignedLabels = [];
-          if ((appState.debtBank || 'ShopeePay') === b.name) {
-            assignedLabels.push('SPaylater', 'SLoan');
-          }
-          (appState.fixedItems || []).forEach(f => {
-            if (f.bank === b.name) assignedLabels.push(f.name);
-          });
-          (appState.variableCategories || []).forEach(c => {
-            if (c.bank === b.name) assignedLabels.push(`${c.name} ${c.pct}%`);
-          });
-
-          const assignedHtml = assignedLabels.length > 0
-            ? `<div class="text-[11px] truncate" style="color: var(--text-secondary)">${escapeHtml(assignedLabels.join(' • '))}</div>`
-            : `<div class="text-[11px] truncate" style="color: var(--text-muted)">Unassigned</div>`;
-
-          return `
-            <div class="p-3 rounded-xl app-subcard space-y-2 min-w-0 flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-2 min-w-0">
-                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold max-w-[130px] truncate ${b.pillClass}">${escapeHtml(b.name)}</span>
-                ${qrStatusText}
-              </div>
-              ${assignedHtml}
-              <div class="flex items-center justify-between gap-1.5 pt-1 border-t app-divider min-w-0">
-                <button type="button" onclick="openQrPhSetupForBank('${escapeHtml(b.name)}')"
-                  class="flex-1 px-2.5 py-1.5 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 text-[11px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap cursor-pointer">
-                  <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span>${hasDynamic || hasImg ? 'Edit QR' : 'Add QR'}</span>
-                </button>
-                <button type="button" onclick="deleteBank('${escapeHtml(b.name)}')" title="Remove Wallet"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0 cursor-pointer">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
+        if (banks.length === 0) {
+          banksList.innerHTML = `
+            <div class="col-span-full p-5 rounded-xl app-subcard text-center space-y-2">
+              <div class="text-xs font-bold">No banks or wallets added yet</div>
+              <p class="text-[11px] max-w-md mx-auto" style="color: var(--text-secondary)">
+                All debt, bill, and category items are currently Unassigned. Click <strong>Add Wallet</strong> above whenever you want to assign specific banks &amp; QRPh codes.
+              </p>
             </div>
           `;
-        }).join('');
+        } else {
+          banksList.innerHTML = banks.map(b => {
+            const profile = (appState.bankQrProfiles || {})[b.name] || null;
+            const hasDynamic = !!(profile && profile.rawPayload);
+            const hasImg = !!(profile && profile.qrImageDataUrl);
+            const qrStatusText = hasDynamic
+              ? `<span class="text-[10px] font-bold text-emerald-400 whitespace-nowrap">Dynamic QRPh</span>`
+              : (hasImg
+                ? `<span class="text-[10px] font-bold text-blue-400 whitespace-nowrap">QR Saved</span>`
+                : `<span class="text-[10px]" style="color: var(--text-muted)">No QR</span>`);
+
+            const assignedLabels = [];
+            if (effectiveDebtBank === b.name) {
+              assignedLabels.push('Priority Debts');
+            } else if ((appState.debts || []).some(d => resolveDebtItemBank(d) === b.name && !d.paid)) {
+              assignedLabels.push('Custom Debt');
+            }
+            (appState.fixedItems || []).forEach(f => {
+              if (f.bank === b.name) assignedLabels.push(f.name);
+            });
+            (appState.variableCategories || []).forEach(c => {
+              if (c.bank === b.name) assignedLabels.push(`${c.name} ${c.pct}%`);
+            });
+
+            const assignedHtml = assignedLabels.length > 0
+              ? `<div class="text-[11px] truncate" style="color: var(--text-secondary)">${escapeHtml(assignedLabels.join(' • '))}</div>`
+              : `<div class="text-[11px] truncate" style="color: var(--text-muted)">Unassigned</div>`;
+
+            return `
+              <div class="p-3 rounded-xl app-subcard space-y-2 min-w-0 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 min-w-0">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-bold max-w-[130px] truncate ${b.pillClass}">${escapeHtml(b.name)}</span>
+                  ${qrStatusText}
+                </div>
+                ${assignedHtml}
+                <div class="flex items-center justify-between gap-1.5 pt-1 border-t app-divider min-w-0">
+                  <button type="button" onclick="openQrPhSetupForBank('${escapeHtml(b.name)}')"
+                    class="flex-1 px-2.5 py-1.5 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 text-[11px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap cursor-pointer">
+                    <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>${hasDynamic || hasImg ? 'Edit QR' : 'Add QR'}</span>
+                  </button>
+                  <button type="button" onclick="deleteBank('${escapeHtml(b.name)}')" title="Remove Wallet"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0 cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       }
 
       const fixedItems = appState.fixedItems || [];
@@ -18680,9 +20023,10 @@ npm run dist</div>
           fixedList.innerHTML = `<div class="col-span-full py-6 text-center text-xs rounded-xl app-subcard" style="color: var(--text-muted)">No fixed weekly bills added yet.</div>`;
         } else {
           fixedList.innerHTML = fixedItems.map(item => {
-            const bankOpts = banks.map(b =>
-              `<option value="${escapeHtml(b.name)}" ${b.name === item.bank ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
-            ).join('');
+            const bankOpts = buildBankSelectOptionsHtml(item.bank || '', {
+              includeUnassigned: true,
+              unassignedLabel: 'Unassigned'
+            });
 
             return `
               <div class="p-3 rounded-xl app-subcard space-y-2 min-w-0">
@@ -18729,9 +20073,10 @@ npm run dist</div>
       const varList = document.getElementById('setup-variable-list');
       if (varList) {
         varList.innerHTML = varCats.map(cat => {
-          const bankOpts = banks.map(b =>
-            `<option value="${escapeHtml(b.name)}" ${b.name === cat.bank ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
-          ).join('');
+          const bankOpts = buildBankSelectOptionsHtml(cat.bank || '', {
+            includeUnassigned: true,
+            unassignedLabel: 'Unassigned'
+          });
 
           return `
             <div class="p-3 rounded-xl app-subcard space-y-2 min-w-0">
@@ -18782,7 +20127,11 @@ npm run dist</div>
     }
 
     function renderAll() {
-      syncAllDebtsPaidStateIntoSavedAllocations();
+      autoLockDueStartDateDebts({ notify: true, triggerPersist: hasCompletedInitialLoad });
+      const syncChanged = syncAllDebtsPaidStateIntoSavedAllocations();
+      if (syncChanged && hasCompletedInitialLoad) {
+        persistUserData();
+      }
       renderCalendar();
       renderMiniCalendar();
       renderAllocationPage();
