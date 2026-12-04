@@ -1479,8 +1479,8 @@
             <div class="app-card rounded-2xl p-4 sm:p-5 space-y-3.5 mb-1 min-w-0">
               <div class="flex items-center justify-between gap-2 pb-2.5 border-b app-divider min-w-0">
                 <div class="min-w-0">
-                  <h3 class="text-sm font-bold truncate">Add Debt in Advance</h3>
-                  <p class="text-[11px] break-words" style="color: var(--text-secondary)">Stage upcoming installments or lock immediately into your weekly deduction</p>
+                  <h3 class="text-sm font-bold truncate">Add Debt</h3>
+                  <p class="text-[11px] break-words" style="color: var(--text-secondary)">Automatically locks in — allocation starts when Start Date is today</p>
                 </div>
                 <button type="button" onclick="toggleDebtAddPanel(false)"
                   class="px-2.5 py-1.5 rounded-lg app-subcard text-xs font-medium hover:text-rose-400 transition cursor-pointer whitespace-nowrap shrink-0">
@@ -1548,14 +1548,10 @@
                   </div>
 
                   <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button type="button" onclick="submitAdvanceDebt(false)"
-                      class="py-2 px-3.5 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0">
-                      Save in Advance
-                    </button>
-                    <button type="button" onclick="submitAdvanceDebt(true)"
-                      class="py-2 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                    <button type="submit"
+                      class="py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
                       <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                      <span>Add &amp; Lock</span>
+                      <span>Add &amp; Lock Debt</span>
                     </button>
                   </div>
                 </div>
@@ -1996,11 +1992,6 @@
               <i data-lucide="notebook-pen" class="w-4 h-4 shrink-0"></i>
               <span id="tobuy-ai-toggle-label">Bulk Notepad &amp; Plan</span>
             </button>
-            <button type="button" id="tobuy-add-toggle-btn" onclick="toggleToBuyAddPanel()"
-              class="flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
-              <i id="tobuy-add-toggle-icon" data-lucide="plus" class="w-4 h-4 shrink-0"></i>
-              <span id="tobuy-add-toggle-label">Add Item</span>
-            </button>
           </div>
         </div>
 
@@ -2258,32 +2249,40 @@
           </div>
         </div>
 
-        <!-- Inline New Category Bar (Color Wheel) + Filter Tabs + View Switcher -->
+        <!-- Inline Add Item / Add Category Form Bar -->
         <div class="flex flex-col gap-2.5 sm:gap-3 min-w-0">
-          <form onsubmit="handleAddToBuyCategory(event)" class="app-card rounded-2xl p-2.5 sm:p-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 min-w-0">
-            <input id="tobuy-new-category-name" type="text" required placeholder="New category (e.g. Personal, Tech)..."
-              class="w-full lg:flex-1 min-w-0 px-3.5 py-2 rounded-xl app-input text-sm font-semibold" />
-            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
-              <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl app-subcard">
-                <label for="tobuy-new-category-color" class="text-[11px] font-semibold cursor-pointer whitespace-nowrap" style="color: var(--text-secondary)">Color</label>
-                <input id="tobuy-new-category-color" type="color" value="#ec4899" title="Pick any category color from the color wheel"
-                  class="tobuy-color-wheel" />
-                <div class="hidden sm:flex items-center gap-1 pl-1 border-l app-divider">
-                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#ec4899')" title="Pink" class="w-4 h-4 rounded-full bg-[#ec4899] hover:scale-110 transition cursor-pointer"></button>
-                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#3b82f6')" title="Blue" class="w-4 h-4 rounded-full bg-[#3b82f6] hover:scale-110 transition cursor-pointer"></button>
-                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#10b981')" title="Green" class="w-4 h-4 rounded-full bg-[#10b981] hover:scale-110 transition cursor-pointer"></button>
-                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#a855f7')" title="Purple" class="w-4 h-4 rounded-full bg-[#a855f7] hover:scale-110 transition cursor-pointer"></button>
-                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#f59e0b')" title="Amber" class="w-4 h-4 rounded-full bg-[#f59e0b] hover:scale-110 transition cursor-pointer"></button>
-                  <button type="button" onclick="pickNewToBuyCategoryPresetColor('#06b6d4')" title="Cyan" class="w-4 h-4 rounded-full bg-[#06b6d4] hover:scale-110 transition cursor-pointer"></button>
+          <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 min-w-0">
+            <button type="button" id="tobuy-add-toggle-btn" onclick="toggleToBuyAddPanel()" title="Add Item or Bulk Items"
+              class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <i id="tobuy-add-toggle-icon" data-lucide="plus" class="w-4 h-4"></i>
+              <span id="tobuy-add-toggle-label">Add Item</span>
+            </button>
+
+            <form onsubmit="handleAddToBuyCategory(event)" class="app-card rounded-2xl p-2.5 sm:p-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 flex-1 min-w-0">
+              <input id="tobuy-new-category-name" type="text" required placeholder="New category (e.g. Personal, Tech)..."
+                class="w-full lg:flex-1 min-w-0 px-3.5 py-2 rounded-xl app-input text-sm font-semibold" />
+              <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl app-subcard">
+                  <label for="tobuy-new-category-color" class="text-[11px] font-semibold cursor-pointer whitespace-nowrap" style="color: var(--text-secondary)">Color</label>
+                  <input id="tobuy-new-category-color" type="color" value="#ec4899" title="Pick any category color from the color wheel"
+                    class="tobuy-color-wheel" />
+                  <div class="hidden sm:flex items-center gap-1 pl-1 border-l app-divider">
+                    <button type="button" onclick="pickNewToBuyCategoryPresetColor('#ec4899')" title="Pink" class="w-4 h-4 rounded-full bg-[#ec4899] hover:scale-110 transition cursor-pointer"></button>
+                    <button type="button" onclick="pickNewToBuyCategoryPresetColor('#3b82f6')" title="Blue" class="w-4 h-4 rounded-full bg-[#3b82f6] hover:scale-110 transition cursor-pointer"></button>
+                    <button type="button" onclick="pickNewToBuyCategoryPresetColor('#10b981')" title="Green" class="w-4 h-4 rounded-full bg-[#10b981] hover:scale-110 transition cursor-pointer"></button>
+                    <button type="button" onclick="pickNewToBuyCategoryPresetColor('#a855f7')" title="Purple" class="w-4 h-4 rounded-full bg-[#a855f7] hover:scale-110 transition cursor-pointer"></button>
+                    <button type="button" onclick="pickNewToBuyCategoryPresetColor('#f59e0b')" title="Amber" class="w-4 h-4 rounded-full bg-[#f59e0b] hover:scale-110 transition cursor-pointer"></button>
+                    <button type="button" onclick="pickNewToBuyCategoryPresetColor('#06b6d4')" title="Cyan" class="w-4 h-4 rounded-full bg-[#06b6d4] hover:scale-110 transition cursor-pointer"></button>
+                  </div>
                 </div>
+                <button type="submit"
+                  class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Add Category</span>
+                </button>
               </div>
-              <button type="submit"
-                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Add Category</span>
-              </button>
-            </div>
-          </form>
+            </form>
+          </div>
 
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 min-w-0">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full min-w-0">
@@ -3033,12 +3032,12 @@
 
           <!-- QR Code Display Area -->
           <div id="qrph-code-stage" class="flex flex-col items-center justify-center">
-            <div id="qrph-canvas-wrapper" class="hidden qrph-frame rounded-2xl p-4 flex flex-col items-center">
-              <canvas id="qrph-render-canvas" width="240" height="240" class="w-52 h-52 sm:w-60 sm:h-60 block"></canvas>
-              <div class="mt-2 flex items-center gap-1.5 text-[11px] font-extrabold tracking-tight text-slate-800">
-                <span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-black">QR</span>
+            <div id="qrph-canvas-wrapper" class="hidden flex flex-col items-center">
+              <canvas id="qrph-render-canvas" width="640" height="720" class="w-60 sm:w-64 h-auto block drop-shadow-lg"></canvas>
+              <div class="mt-2.5 flex items-center gap-1.5 text-[11px] font-extrabold tracking-tight">
+                <span class="px-1.5 py-0.5 rounded bg-blue-700 text-white text-[9px] font-black">QR</span>
                 <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black -ml-1">Ph</span>
-                <span id="qrph-canvas-caption" class="text-slate-700 font-bold ml-1 mono-num">₱0.00</span>
+                <span id="qrph-canvas-caption" class="font-bold ml-1 mono-num" style="color: var(--text-secondary)">₱0.00</span>
               </div>
             </div>
 
@@ -3540,6 +3539,7 @@ npm run dist</div>
     let hasUnsavedAllocationEdits = false;
     let editingLockedDebtIds = new Set();
     let expandedStagedDebtIds = new Set();
+    let expandedScheduledLockedDebtIds = new Set();
     let expandedStagedDebtWeeksIds = new Set();
     let collapsedLockedDebtWeeksIds = new Set();
     const debtsStagedSectionsOpen = {
@@ -4044,6 +4044,13 @@ npm run dist</div>
       return body + crc;
     }
 
+    function extractEmvMerchantName(rawPayload) {
+      const tags = parseEmvTlv(rawPayload);
+      if (!tags) return '';
+      const tag59 = tags.find(t => t.tag === '59');
+      return (tag59 && tag59.value) ? tag59.value.trim() : '';
+    }
+
     function extractEmvMerchantSummary(rawPayload) {
       const tags = parseEmvTlv(rawPayload);
       if (!tags) return '';
@@ -4055,37 +4062,152 @@ npm run dist</div>
       return parts.join(' • ');
     }
 
-    function renderQrCodeToCanvas(canvas, textPayload) {
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function drawQrPhCenterLogo(ctx, centerX, centerY, qrSize) {
+      const logoBox = Math.round(qrSize * 0.215);
+      const boxX = Math.round(centerX - logoBox / 2);
+      const boxY = Math.round(centerY - logoBox / 2);
+
+      // Clean white square knockout behind the QRPh emblem
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(boxX, boxY, logoBox, logoBox);
+
+      const pad = Math.round(logoBox * 0.075);
+      const s = logoBox - pad * 2;
+      const ox = boxX + pad;
+      const oy = boxY + pad;
+
+      const drawCornerArrow = (color) => {
+        const m = 0.04;
+        const t = 0.21;
+        const outerR = 0.22;
+        const innerR = 0.065;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(m * s, 0.59 * s);
+        ctx.lineTo(m * s, (m + outerR) * s);
+        ctx.quadraticCurveTo(m * s, m * s, (m + outerR) * s, m * s);
+        ctx.lineTo(0.55 * s, m * s);
+        ctx.lineTo(0.69 * s, (m + t * 0.5) * s);
+        ctx.lineTo(0.55 * s, (m + t) * s);
+        ctx.lineTo((m + t + innerR) * s, (m + t) * s);
+        ctx.quadraticCurveTo((m + t) * s, (m + t) * s, (m + t) * s, (m + t + innerR) * s);
+        ctx.lineTo((m + t) * s, 0.59 * s);
+        ctx.closePath();
+        ctx.fill();
+      };
+
+      // Top-left deep royal blue corner arrow
+      ctx.save();
+      ctx.translate(ox, oy);
+      drawCornerArrow('#1d428a');
+      ctx.restore();
+
+      // Bottom-right crimson red corner arrow (180-deg symmetric)
+      ctx.save();
+      ctx.translate(ox + s, oy + s);
+      ctx.rotate(Math.PI);
+      drawCornerArrow('#d9232a');
+      ctx.restore();
+
+      // Center vibrant yellow circle
+      ctx.fillStyle = '#ffe600';
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, s * 0.215, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function renderQrCodeToCanvas(canvas, textPayload, options = {}) {
       if (!canvas || !textPayload) return false;
       try {
         if (typeof window.qrcode !== 'function') return false;
-        const qr = window.qrcode(0, 'M');
-        qr.addData(textPayload);
-        qr.make();
+        let qr;
+        try {
+          qr = window.qrcode(0, 'H');
+          qr.addData(textPayload);
+          qr.make();
+        } catch (highEcErr) {
+          qr = window.qrcode(0, 'Q');
+          qr.addData(textPayload);
+          qr.make();
+        }
+
         const count = qr.getModuleCount();
-        const size = 240;
-        const margin = 12;
-        const cellSize = (size - margin * 2) / count;
+        const width = 640;
+        const height = 720;
 
-        canvas.width = size;
-        canvas.height = size;
+        canvas.width = width;
+        canvas.height = height;
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, size, size);
+        ctx.clearRect(0, 0, width, height);
 
-        ctx.fillStyle = '#0f172a';
+        // Outer white card with smooth rounded gray border (matching reference QRPh card)
+        const inset = 12;
+        const cardW = width - inset * 2;
+        const cardH = height - inset * 2;
+        const cornerR = 64;
+
+        ctx.fillStyle = '#ffffff';
+        drawRoundedRectPath(ctx, inset, inset, cardW, cardH, cornerR);
+        ctx.fill();
+
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = '#8e939a';
+        drawRoundedRectPath(ctx, inset, inset, cardW, cardH, cornerR);
+        ctx.stroke();
+
+        // Top centered bold merchant / account title
+        const headerLabel = String(options.headerLabel || 'QRPh').trim().toUpperCase();
+        const maxHeaderW = cardW - 88;
+        let fontSize = 36;
+        ctx.fillStyle = '#000000';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        while (fontSize > 20) {
+          ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", "Montserrat", Arial, sans-serif`;
+          if (ctx.measureText(headerLabel).width <= maxHeaderW) break;
+          fontSize -= 2;
+        }
+        ctx.fillText(headerLabel, width / 2, 74, maxHeaderW);
+
+        // Crisp QR code matrix
+        const qrPaddingX = 62;
+        const qrSize = width - qrPaddingX * 2;
+        const qrX = qrPaddingX;
+        const qrY = 114;
+        const cellSize = qrSize / count;
+
+        ctx.fillStyle = '#000000';
         for (let r = 0; r < count; r++) {
+          const y0 = Math.floor(qrY + r * cellSize);
+          const y1 = Math.floor(qrY + (r + 1) * cellSize);
+          const h = Math.max(1, y1 - y0);
           for (let c = 0; c < count; c++) {
             if (qr.isDark(r, c)) {
-              ctx.fillRect(
-                Math.floor(margin + c * cellSize),
-                Math.floor(margin + r * cellSize),
-                Math.ceil(cellSize),
-                Math.ceil(cellSize)
-              );
+              const x0 = Math.floor(qrX + c * cellSize);
+              const x1 = Math.floor(qrX + (c + 1) * cellSize);
+              const w = Math.max(1, x1 - x0);
+              ctx.fillRect(x0, y0, w, h);
             }
           }
         }
+
+        // Centered QRPh emblem inside white square cutout
+        drawQrPhCenterLogo(ctx, qrX + qrSize / 2, qrY + qrSize / 2, qrSize);
         return true;
       } catch (e) {
         return false;
@@ -5592,7 +5714,11 @@ npm run dist</div>
           : profile.rawPayload.trim();
 
         const canvas = document.getElementById('qrph-render-canvas');
-        const rendered = renderQrCodeToCanvas(canvas, finalPayload);
+        const merchantTagName = extractEmvMerchantName(profile.rawPayload);
+        const headerLabel = (profile.accountName && profile.accountName.trim())
+          ? profile.accountName.trim().split('•')[0].trim()
+          : (merchantTagName || bankName);
+        const rendered = renderQrCodeToCanvas(canvas, finalPayload, { headerLabel });
 
         if (rendered) {
           if (canvasWrap) canvasWrap.classList.remove('hidden');
@@ -8670,11 +8796,17 @@ npm run dist</div>
         allocAddBankBtn.classList.toggle('hidden', (appState.banks || []).length > 0);
       }
 
+      const todayIsoForAlloc = getLocalTodayISO();
       const resolveProviderBank = (provider) => {
         const activeCustom = (appState.debts || [])
-          .filter(d => d && d.provider === provider && d.locked && !d.paid && d.bank && String(d.bank).trim())
+          .filter(d => d && d.provider === provider && isDebtAllocationActive(d, todayIsoForAlloc) && d.bank && String(d.bank).trim())
           .map(d => String(d.bank).trim());
-        const unique = Array.from(new Set(activeCustom));
+        const lockedCustom = activeCustom.length > 0
+          ? activeCustom
+          : (appState.debts || [])
+              .filter(d => d && d.provider === provider && d.locked && !d.paid && d.bank && String(d.bank).trim())
+              .map(d => String(d.bank).trim());
+        const unique = Array.from(new Set(lockedCustom));
         if (unique.length === 1) return unique[0];
         if (unique.length > 1) return `${unique[0]} +${unique.length - 1}`;
         return debtBankName;
@@ -8699,10 +8831,19 @@ npm run dist</div>
       document.getElementById('fixed-spaylater').textContent = formatPHP(spayAmt);
       document.getElementById('fixed-sloan').textContent = formatPHP(sloanAmt);
 
-      const spayActiveCount = (appState.debts || []).filter(d => d.provider === 'SPaylater' && d.locked && !d.paid).length;
-      const sloanActiveCount = (appState.debts || []).filter(d => d.provider === 'SLoan' && d.locked && !d.paid).length;
-      document.getElementById('spaylater-row-label').textContent = `SPaylater${spayActiveCount ? ` (${spayActiveCount})` : ''}`;
-      document.getElementById('sloan-row-label').textContent = `SLoan${sloanActiveCount ? ` (${sloanActiveCount})` : ''}`;
+      const getProviderRowLabel = (provider) => {
+        const activeCount = (appState.debts || []).filter(d => d.provider === provider && isDebtAllocationActive(d, todayIsoForAlloc)).length;
+        if (activeCount > 0) return `${provider} (${activeCount})`;
+        const scheduledFuture = (appState.debts || [])
+          .filter(d => d.provider === provider && d.locked && !d.paid && !isDebtAllocationActive(d, todayIsoForAlloc))
+          .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
+        if (scheduledFuture.length > 0 && scheduledFuture[0].startDate) {
+          return `${provider} (starts ${formatCompactRangeLabel(scheduledFuture[0].startDate, scheduledFuture[0].startDate)})`;
+        }
+        return provider;
+      };
+      document.getElementById('spaylater-row-label').textContent = getProviderRowLabel('SPaylater');
+      document.getElementById('sloan-row-label').textContent = getProviderRowLabel('SLoan');
 
       const totalFixedAndDebt = getTotalFixedAndDebts();
       document.getElementById('fixed-expenses-total').textContent = formatPHP(totalFixedAndDebt);
@@ -9558,15 +9699,22 @@ npm run dist</div>
       }
     }
 
-    function recalculateDebtsWeekly(triggerRender = true) {
-      const debts = appState.debts || [];
-      const activeLocked = debts.filter(d => d.locked && !d.paid);
+    function isDebtAllocationActive(debt, todayIso = getLocalTodayISO()) {
+      if (!debt || !debt.locked || debt.paid) return false;
+      const startIso = String(debt.startDate || '').trim();
+      return !startIso || startIso <= todayIso;
+    }
 
-      const spaySum = activeLocked
+    function recalculateDebtsWeekly(triggerRender = true) {
+      const todayIso = getLocalTodayISO();
+      const debts = appState.debts || [];
+      const activeAllocating = debts.filter(d => isDebtAllocationActive(d, todayIso));
+
+      const spaySum = activeAllocating
         .filter(d => d.provider === 'SPaylater')
         .reduce((acc, d) => acc + calculateDebtMetrics(d).weeklyNeeded, 0);
 
-      const sloanSum = activeLocked
+      const sloanSum = activeAllocating
         .filter(d => d.provider === 'SLoan')
         .reduce((acc, d) => acc + calculateDebtMetrics(d).weeklyNeeded, 0);
 
@@ -9597,7 +9745,10 @@ npm run dist</div>
 
       const descEl = document.getElementById('new-debt-preview-desc');
       const wkEl = document.getElementById('new-debt-preview-weekly');
-      const autoNote = startStr && startStr <= todayIso ? ' • Auto-locks (starts today)' : '';
+      const isStartingNow = !startStr || startStr <= todayIso;
+      const autoNote = isStartingNow
+        ? ' • Auto-locks & allocates now'
+        : ` • Auto-locks now (allocation starts ${formatCompactRangeLabel(startStr, startStr)})`;
       if (descEl) descEl.textContent = `Deficit ${formatPHP(m.deficit)} ÷ ${m.weeksRemaining} wk${m.weeksRemaining > 1 ? 's' : ''}${autoNote}`;
       if (wkEl) wkEl.textContent = `${formatPHP(m.weeklyNeeded)}/wk`;
     }
@@ -9607,7 +9758,7 @@ npm run dist</div>
       submitAdvanceDebt(true);
     }
 
-    function submitAdvanceDebt(lockImmediately) {
+    function submitAdvanceDebt(lockImmediately = true) {
       const todayIso = getLocalTodayISO();
       const provider = document.getElementById('new-debt-provider').value || 'SPaylater';
       const bank = (document.getElementById('new-debt-bank')?.value || '').trim();
@@ -9623,7 +9774,7 @@ npm run dist</div>
       }
 
       const startsTodayOrPast = !!(startDate && startDate <= todayIso);
-      const finalLocked = !!lockImmediately || startsTodayOrPast;
+      const finalLocked = lockImmediately !== false;
 
       const newDebt = {
         id: 'debt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -9635,7 +9786,7 @@ npm run dist</div>
         startDate,
         dueDate,
         locked: finalLocked,
-        autoLockOnStart: !finalLocked && startDate > todayIso,
+        autoLockOnStart: false,
         paid: false,
         paidWeeks: {}
       };
@@ -9651,8 +9802,8 @@ npm run dist</div>
       toggleDebtAddPanel(false);
 
       recordAccountActivity(
-        finalLocked ? 'Added & Locked Debt' : 'Added Advance Debt',
-        `${provider} (${newDebt.label}) — ${formatPHP(totalBill)} due ${dueDate}`,
+        startsTodayOrPast ? 'Added & Locked Debt' : 'Added Locked Scheduled Debt',
+        `${provider} (${newDebt.label}) — ${formatPHP(totalBill)} starting ${startDate}, due ${dueDate}`,
         false
       );
 
@@ -9661,10 +9812,10 @@ npm run dist</div>
       syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
 
-      if (startsTodayOrPast && !lockImmediately) {
-        showToast(`Start date is today — ${provider} bill automatically locked & synced to Allocation!`);
+      if (startsTodayOrPast) {
+        showToast(`${provider} bill added, locked & allocating now!`);
       } else {
-        showToast(finalLocked ? `${provider} bill added, locked & synced to Allocation!` : `${provider} bill saved in advance (auto-locks on ${startDate}).`);
+        showToast(`${provider} bill added & locked! Allocation starts on ${formatCompactRangeLabel(startDate, startDate)}.`);
       }
     }
 
@@ -9690,9 +9841,10 @@ npm run dist</div>
     function toggleDebtLock(debtId) {
       const d = (appState.debts || []).find(item => item.id === debtId);
       if (!d) return;
+      const todayIso = getLocalTodayISO();
       d.locked = !d.locked;
       if (!d.locked) {
-        d.manuallyUnlockedOn = getLocalTodayISO();
+        d.manuallyUnlockedOn = todayIso;
         d.autoLockOnStart = false;
         editingLockedDebtIds.delete(debtId);
         expandedStagedDebtIds.delete(debtId);
@@ -9707,7 +9859,16 @@ npm run dist</div>
       renderDebtsPage();
       syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
-      showToast(d.locked ? 'Debt locked & synced to Allocation!' : 'Debt unlocked & synced.');
+      if (d.locked) {
+        const startsLater = d.startDate && d.startDate > todayIso;
+        showToast(
+          startsLater
+            ? `Debt locked! Allocation will start on ${formatCompactRangeLabel(d.startDate, d.startDate)}.`
+            : 'Debt locked & synced to Allocation!'
+        );
+      } else {
+        showToast('Debt unlocked & synced.');
+      }
     }
 
     function toggleStagedDebtExpand(debtId) {
@@ -9715,6 +9876,16 @@ npm run dist</div>
         expandedStagedDebtIds.delete(debtId);
       } else {
         expandedStagedDebtIds.add(debtId);
+      }
+      renderDebtsPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleScheduledLockedDebtExpand(debtId) {
+      if (expandedScheduledLockedDebtIds.has(debtId)) {
+        expandedScheduledLockedDebtIds.delete(debtId);
+      } else {
+        expandedScheduledLockedDebtIds.add(debtId);
       }
       renderDebtsPage();
       if (window.lucide) lucide.createIcons();
@@ -9809,6 +9980,7 @@ npm run dist</div>
       const d = (appState.debts || []).find(item => item.id === debtId);
       if (!d) return;
       let autoLockedNow = false;
+      let scheduledForLaterNow = false;
       if (field === 'totalBill' || field === 'cashSaved') {
         d[field] = Math.max(0, evaluateMathExpression(rawVal));
       } else if (field === 'bank') {
@@ -9830,7 +10002,8 @@ npm run dist</div>
             expandedStagedDebtIds.delete(d.id);
             expandedStagedDebtWeeksIds.delete(d.id);
           } else if (d.startDate && d.startDate > todayIso) {
-            d.autoLockOnStart = true;
+            if (d.locked) scheduledForLaterNow = true;
+            else d.autoLockOnStart = true;
           }
         }
       }
@@ -9840,7 +10013,9 @@ npm run dist</div>
       syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
       if (autoLockedNow) {
-        showToast(`Start date is today — "${d.label || d.provider}" automatically locked & synced to Allocation!`);
+        showToast(`Start date is today — "${d.label || d.provider}" automatically locked & allocating now!`);
+      } else if (scheduledForLaterNow) {
+        showToast(`"${d.label || d.provider}" stays locked — allocation will start on ${formatCompactRangeLabel(d.startDate, d.startDate)}.`);
       } else if (field === 'bank') {
         showToast(`${d.label || d.provider} bank set to ${getBankDisplayName(resolveDebtItemBank(d))}!`);
       }
@@ -9853,6 +10028,7 @@ npm run dist</div>
       appState.debts.splice(idx, 1);
       editingLockedDebtIds.delete(debtId);
       expandedStagedDebtIds.delete(debtId);
+      expandedScheduledLockedDebtIds.delete(debtId);
       expandedStagedDebtWeeksIds.delete(debtId);
       collapsedLockedDebtWeeksIds.delete(debtId);
       recalculateDebtsWeekly(false);
@@ -9959,6 +10135,75 @@ npm run dist</div>
       }
 
       if (mode === 'locked' && !isEditingLocked) {
+        const isAllocatingNow = isDebtAllocationActive(d);
+
+        if (!isAllocatingNow) {
+          const isScheduledOpen = expandedScheduledLockedDebtIds.has(d.id);
+          return `
+            <div class="p-3 sm:p-3.5 rounded-xl app-subcard border border-sky-500/25 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2 min-w-0 cursor-pointer"
+                onclick="toggleScheduledLockedDebtExpand('${d.id}')">
+                <div class="flex items-center gap-2 min-w-0 flex-1 basis-[170px]">
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isScheduledOpen ? '' : '-rotate-90'}" style="color: var(--text-muted)"></i>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span class="text-xs font-bold truncate">${escapeHtml(d.label || d.provider)}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold max-w-[85px] truncate shrink-0 ${debtBankPillCls}">${escapeHtml(getBankDisplayName(effectiveDebtBank))}</span>
+                      <span class="text-[10px] font-semibold text-sky-400 whitespace-nowrap shrink-0 flex items-center gap-1" title="Locked in — weekly allocation starts on ${escapeHtml(d.startDate || '')}">
+                        <i data-lucide="lock" class="w-3 h-3"></i>
+                        <span>Starts ${escapeHtml(startFormatted)}</span>
+                      </span>
+                    </div>
+                    <div class="text-[10px] mono-num truncate mt-0.5" style="color: var(--text-muted)">
+                      Due ${dueFormatted} &middot; <span class="text-sky-400 font-semibold">${formatPHP(m.weeklyNeeded)}/wk on ${escapeHtml(startFormatted)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0 ml-auto" onclick="event.stopPropagation()">
+                  <button type="button" onclick="toggleEditLockedDebt('${d.id}')" title="Edit Debt Details"
+                    class="px-2 py-1 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-[10px] font-semibold transition cursor-pointer whitespace-nowrap">
+                    Edit
+                  </button>
+                  <button type="button" onclick="toggleDebtLock('${d.id}')" title="Unlock & Stage"
+                    class="px-2 py-1 rounded-lg app-card hover:border-amber-500/40 text-amber-400 text-[10px] font-semibold transition cursor-pointer whitespace-nowrap">
+                    Unlock
+                  </button>
+                </div>
+              </div>
+
+              <div class="accordion-content ${isScheduledOpen ? 'open' : ''}">
+                <div class="accordion-inner ${isScheduledOpen ? 'pt-3 space-y-3' : ''} min-w-0">
+                  <div class="grid grid-cols-3 gap-2 py-2 border-y app-divider text-[11px] min-w-0">
+                    <div class="min-w-0">
+                      <div class="text-[10px] truncate" style="color: var(--text-muted)">Total Bill</div>
+                      <div class="font-bold mono-num truncate">${formatPHP(m.total)}</div>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-[10px] truncate" style="color: var(--text-muted)">Cash Saved</div>
+                      <div class="font-bold text-emerald-400 mono-num truncate">${formatPHP(m.saved + m.paidViaWeeksAmount)}</div>
+                    </div>
+                    <div class="min-w-0 text-right">
+                      <div class="text-[10px] truncate" style="color: var(--text-muted)">Remaining</div>
+                      <div class="font-bold text-rose-400 mono-num truncate">${formatPHP(m.deficit)}</div>
+                    </div>
+                  </div>
+
+                  ${buildDividedWeeksScheduleHTML(d, slots, true)}
+
+                  <div class="flex flex-wrap items-center justify-between pt-2 border-t app-divider gap-2">
+                    <button type="button" onclick="toggleDebtPaid('${d.id}')"
+                      class="text-[11px] font-semibold text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                      <span>Mark All Paid</span>
+                    </button>
+                    <span class="text-[11px] font-bold text-sky-400 mono-num whitespace-nowrap ml-auto">Starts ${escapeHtml(startFormatted)} (${formatPHP(m.weeklyNeeded)}/wk)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
         return `
           <div class="p-3.5 sm:p-4 rounded-xl app-subcard space-y-3 min-w-0">
             <div class="flex flex-wrap items-start justify-between gap-2 min-w-0">
@@ -12338,7 +12583,9 @@ npm run dist</div>
             remaining: m.deficit,
             weeklyNeeded: m.weeklyNeeded,
             dueDate: d.dueDate || '',
-            locked: !!d.locked
+            startDate: d.startDate || '',
+            locked: !!d.locked,
+            allocatingNow: isDebtAllocationActive(d)
           };
         });
 
@@ -19532,6 +19779,7 @@ npm run dist</div>
 
     function renderAll() {
       autoLockDueStartDateDebts({ notify: true, triggerPersist: hasCompletedInitialLoad });
+      recalculateDebtsWeekly(false);
       renderCalendar();
       renderMiniCalendar();
       renderAllocationPage();
