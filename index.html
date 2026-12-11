@@ -1129,7 +1129,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
               <div class="min-w-0">
                 <h3 id="base-income-card-title" class="text-sm font-bold truncate">Base Weekly Income</h3>
-                <p id="base-income-card-subtitle" class="text-xs mt-0.5" style="color: var(--text-secondary)">Enter your weekly income manually</p>
+                <p id="base-income-card-subtitle" class="text-xs mt-0.5" style="color: var(--text-secondary)">Calculator input (+, -, *, /) &middot; Press Enter to total</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <div class="grid grid-cols-2 gap-0.5 p-0.5 rounded-xl app-subcard shrink-0" role="group" aria-label="Income Cycle">
@@ -1148,10 +1148,7 @@
               </div>
             </div>
 
-            <!-- Preset Chips (Hidden in Clean/No-Account or Monthly mode) -->
-            <div class="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-2 min-w-0" id="income-preset-buttons"></div>
-
-            <!-- Large Clear Income Input -->
+            <!-- Calculator Number Box Only -->
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <label id="base-income-input-label" for="base-income-box" class="text-[11px] font-semibold truncate" style="color: var(--text-secondary)">Total Weekly Amount</label>
@@ -1159,11 +1156,15 @@
               </div>
               <div class="relative">
                 <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold text-blue-400">₱</span>
-                <input id="base-income-box" type="text" inputmode="decimal" value="" placeholder="0.00"
+                <input id="base-income-box" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="" placeholder="0.00 (+, -, *, /)"
                   oninput="handleBaseIncomeBoxInput()"
                   onblur="finalizeBaseIncomeBox()"
-                  onkeydown="if(event.key==='Enter'){this.blur();}"
+                  onkeydown="handleBaseIncomeBoxKeydown(event)"
                   class="w-full pl-9 pr-4 py-3 rounded-xl app-input text-right text-xl font-extrabold text-blue-400 mono-num" />
+              </div>
+              <div id="base-income-calc-preview" class="hidden mt-1.5 px-1 flex items-center justify-between gap-2 text-[11px] mono-num">
+                <span id="base-income-calc-result" class="text-blue-400 font-semibold truncate">= ₱0.00</span>
+                <span class="shrink-0" style="color: var(--text-muted)">Press Enter to total</span>
               </div>
               <div id="monthly-income-breakdown-row" class="hidden mt-2 px-3 py-2 rounded-xl app-subcard flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span style="color: var(--text-secondary)">Weekly Budget (&divide; 4 weeks):</span>
@@ -1357,10 +1358,10 @@
                 <div class="px-4 sm:px-5 pb-5 pt-3 border-t app-divider space-y-3 min-w-0">
                   <div class="relative">
                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-emerald-400">₱</span>
-                    <input id="extra-income-input" type="text" inputmode="decimal" value="" placeholder="0.00"
+                    <input id="extra-income-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="" placeholder="0.00 (+, -, *, /)"
                       oninput="handleExtraIncomeInput()"
                       onblur="finalizeExtraIncomeInput()"
-                      onkeydown="if(event.key==='Enter'){this.blur();}"
+                      onkeydown="if(event.key==='Enter'||event.key==='='){event.preventDefault();finalizeExtraIncomeInput(true);}"
                       class="w-full pl-8 pr-4 py-2.5 rounded-xl app-input text-right text-sm font-extrabold text-emerald-400 mono-num" />
                   </div>
 
@@ -1417,163 +1418,274 @@
         </div>
       </section>
 
-      <!-- ==================== PAGE 2: DEBTS ==================== -->
-      <section id="page-debts" class="hidden p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-5 min-w-0">
-        <!-- Minimalist Debt Overview Strip -->
-        <div class="app-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 min-w-0">
-          <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-            <div class="w-9 h-9 rounded-xl bg-amber-500/12 text-amber-400 flex items-center justify-center shrink-0">
-              <i data-lucide="shield-alert" class="w-4 h-4"></i>
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-sm font-bold">Priority #1 Debts</h3>
+      <!-- ==================== PAGE 2: DEBTS & INSTALLMENTS ==================== -->
+      <section id="page-debts" class="hidden p-3 sm:p-6 max-w-[1440px] mx-auto space-y-4 sm:space-y-5 min-w-0">
+
+        <!-- Unified Debt Command Header + 4-Metric Financial Strip -->
+        <div class="app-card rounded-2xl overflow-hidden min-w-0">
+          <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 min-w-0">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <h3 class="text-base sm:text-lg font-bold tracking-tight">Debts &amp; Installments</h3>
                 <span aria-hidden="true" class="text-xs" style="color: var(--text-muted)">&middot;</span>
-                <label class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-[11px] font-semibold whitespace-nowrap" style="color: var(--text-secondary)">Bank:</span>
-                  <select id="debts-wallet-select" onchange="updateDebtBank(this.value)" title="Change Debts Bank Allocation"
-                    class="px-2.5 py-1 rounded-lg app-input text-[11px] font-bold max-w-[155px] min-w-0 cursor-pointer"></select>
-                </label>
-                <button type="button" id="debts-add-bank-shortcut" onclick="openSetupBanksSection()"
-                  class="hidden px-2 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-400 text-[10px] font-bold whitespace-nowrap cursor-pointer">
-                  + Add Bank
-                </button>
+                <span class="text-xs font-medium" style="color: var(--text-secondary)">Priority #1 Weekly Sync</span>
               </div>
-              <p class="text-xs mt-0.5 break-words" style="color: var(--text-secondary)">
-                Weekly deductions lock before fixed bills &amp; variable spending, synced live with Allocation.
+              <p class="text-xs break-words" style="color: var(--text-secondary)">
+                Add your whole bill, 3&ndash;12 month plan, interest, and monthly due. Bills lock automatically and start deducting on your chosen start date.
               </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <label class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[11px] font-semibold whitespace-nowrap" style="color: var(--text-secondary)">Default Bank:</span>
+                <select id="debts-wallet-select" onchange="updateDebtBank(this.value)" title="Change Debts Bank Allocation"
+                  class="px-2.5 py-1.5 rounded-xl app-input text-xs font-bold max-w-[155px] min-w-0 cursor-pointer"></select>
+              </label>
+              <button type="button" id="debts-add-bank-shortcut" onclick="openSetupBanksSection()"
+                class="hidden px-2.5 py-1.5 rounded-xl app-subcard hover:border-blue-500/40 text-blue-400 text-xs font-semibold whitespace-nowrap cursor-pointer">
+                + Add Bank
+              </button>
+              <button type="button" id="debt-add-toggle-btn" onclick="toggleDebtAddPanel()"
+                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+                <i id="debt-add-toggle-icon" data-lucide="plus" class="w-4 h-4"></i>
+                <span id="debt-add-toggle-label">Add Loan / Debt</span>
+              </button>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-5 pt-2.5 lg:pt-0 border-t lg:border-t-0 app-divider min-w-0">
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-4 gap-y-2 text-left sm:text-right min-w-0">
-              <div class="min-w-0">
-                <div class="text-[10px] font-medium truncate" style="color: var(--text-muted)">Active Bills</div>
-                <div id="debts-overview-count" class="text-sm font-bold mono-num">1</div>
-              </div>
-              <div class="min-w-0">
-                <div class="text-[10px] font-medium truncate" style="color: var(--text-muted)">Cash Saved</div>
-                <div id="debts-overview-saved" class="text-sm font-bold text-emerald-400 mono-num truncate">₱232.00</div>
-              </div>
-              <div class="min-w-0">
-                <div class="text-[10px] font-medium truncate" style="color: var(--text-muted)">Remaining</div>
-                <div id="debts-overview-deficit" class="text-sm font-bold text-rose-400 mono-num truncate">₱735.00</div>
-              </div>
-              <div class="min-w-0">
-                <div class="text-[10px] font-medium text-amber-400 truncate">Weekly Deduction</div>
-                <div id="debts-overview-weekly" class="text-sm font-extrabold text-amber-400 mono-num truncate">₱367.50/wk</div>
-              </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 border-t app-divider divide-y lg:divide-y-0 sm:divide-x app-divider">
+            <div class="p-3.5 sm:px-5 sm:py-3.5 min-w-0">
+              <div class="text-[11px] font-medium truncate" style="color: var(--text-muted)">Locked &amp; Monitored</div>
+              <div id="debts-overview-count" class="text-base sm:text-lg font-bold mono-num mt-0.5">1</div>
+              <div id="debts-overview-sub" class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary)">1 active</div>
             </div>
-
-            <button type="button" id="debt-add-toggle-btn" onclick="toggleDebtAddPanel()"
-              class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
-              <i id="debt-add-toggle-icon" data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span id="debt-add-toggle-label">Add Debt</span>
-            </button>
+            <div class="p-3.5 sm:px-5 sm:py-3.5 min-w-0">
+              <div class="text-[11px] font-medium truncate" style="color: var(--text-muted)">Total Cash Saved</div>
+              <div id="debts-overview-saved" class="text-base sm:text-lg font-bold text-emerald-400 mono-num truncate mt-0.5">₱232.00</div>
+              <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary)">Direct + weekly allocations</div>
+            </div>
+            <div class="p-3.5 sm:px-5 sm:py-3.5 min-w-0">
+              <div class="text-[11px] font-medium truncate" style="color: var(--text-muted)">Remaining Balance</div>
+              <div id="debts-overview-deficit" class="text-base sm:text-lg font-bold text-rose-400 mono-num truncate mt-0.5">₱735.00</div>
+              <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary)">Unpaid across locked bills</div>
+            </div>
+            <div class="p-3.5 sm:px-5 sm:py-3.5 min-w-0">
+              <div class="text-[11px] font-medium text-amber-400 truncate">Active Weekly Deduction</div>
+              <div id="debts-overview-weekly" class="text-base sm:text-lg font-extrabold text-amber-400 mono-num truncate mt-0.5">₱367.50/wk</div>
+              <div class="text-[11px] truncate mt-0.5" style="color: var(--text-secondary)">Synced to Allocation</div>
+            </div>
           </div>
         </div>
 
-        <!-- Collapsible Add Debt in Advance Panel -->
+        <!-- Collapsible Guided Step-by-Step Loan / Debt Builder -->
         <div id="debt-add-panel-wrap" class="accordion-content">
           <div class="accordion-inner min-w-0">
-            <div class="app-card rounded-2xl p-4 sm:p-5 space-y-3.5 mb-1 min-w-0">
-              <div class="flex items-center justify-between gap-2 pb-2.5 border-b app-divider min-w-0">
+            <div class="app-card rounded-2xl p-4 sm:p-5 space-y-4 mb-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b app-divider min-w-0">
                 <div class="min-w-0">
-                  <h3 class="text-sm font-bold truncate">Add Debt</h3>
-                  <p class="text-[11px] break-words" style="color: var(--text-secondary)">Automatically locks in — allocation starts when Start Date is today</p>
+                  <h3 class="text-sm sm:text-base font-bold truncate">New Loan or Debt Plan</h3>
+                  <p class="text-xs break-words" style="color: var(--text-secondary)">
+                    Input your whole bill first, choose installment plan &amp; interest, set monthly due and allocation start date.
+                  </p>
                 </div>
                 <button type="button" onclick="toggleDebtAddPanel(false)"
-                  class="px-2.5 py-1.5 rounded-lg app-subcard text-xs font-medium hover:text-rose-400 transition cursor-pointer whitespace-nowrap shrink-0">
+                  class="px-3 py-1.5 rounded-lg app-subcard text-xs font-semibold hover:text-rose-400 transition cursor-pointer whitespace-nowrap shrink-0">
                   Close
                 </button>
               </div>
 
-              <form id="add-debt-form" onsubmit="handleAddAdvanceDebt(event)" class="space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
+              <form id="add-debt-form" onsubmit="handleAddAdvanceDebt(event)" class="space-y-4">
+                <!-- Identity Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div class="min-w-0">
-                    <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Platform</label>
+                    <label for="new-debt-provider" class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary)">Platform</label>
                     <select id="new-debt-provider" onchange="updateNewDebtPreview()"
-                      class="w-full px-3 py-2 rounded-xl app-input text-xs font-bold">
+                      class="w-full px-3 py-2 rounded-xl app-input text-xs sm:text-sm font-bold cursor-pointer">
                       <option value="SPaylater">SPaylater</option>
                       <option value="SLoan">SLoan</option>
                     </select>
                   </div>
                   <div class="min-w-0">
-                    <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Bank / Wallet</label>
+                    <label for="new-debt-label" class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary)">Loan / Bill Label</label>
+                    <input id="new-debt-label" type="text" placeholder="e.g. Phone Installment, Cash Loan..."
+                      class="w-full px-3 py-2 rounded-xl app-input text-xs sm:text-sm font-semibold" />
+                  </div>
+                  <div class="min-w-0">
+                    <label for="new-debt-bank" class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary)">Bank / Wallet</label>
                     <select id="new-debt-bank"
-                      class="w-full px-2.5 py-2 rounded-xl app-input text-xs font-semibold"></select>
-                  </div>
-                  <div class="min-w-0">
-                    <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Bill Label</label>
-                    <input id="new-debt-label" type="text" placeholder="e.g. Dec Bill"
-                      class="w-full px-3 py-2 rounded-xl app-input text-xs font-semibold" />
-                  </div>
-                  <div class="min-w-0">
-                    <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Total Bill</label>
-                    <div class="relative">
-                      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
-                      <input id="new-debt-total" type="text" inputmode="decimal" value="" placeholder="0"
-                        oninput="updateNewDebtPreview()"
-                        class="w-full pl-7 pr-3 py-2 rounded-xl app-input text-xs font-bold mono-num" />
-                    </div>
-                  </div>
-                  <div class="min-w-0">
-                    <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Cash Saved</label>
-                    <div class="relative">
-                      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">₱</span>
-                      <input id="new-debt-saved" type="text" inputmode="decimal" value="" placeholder="0"
-                        oninput="updateNewDebtPreview()"
-                        class="w-full pl-7 pr-3 py-2 rounded-xl app-input text-xs font-bold text-emerald-400 mono-num" />
-                    </div>
-                  </div>
-                  <div class="min-w-0">
-                    <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Start Date</label>
-                    <input id="new-debt-start" type="date" value=""
-                      onchange="updateNewDebtPreview()"
-                      class="w-full px-2.5 py-2 rounded-xl app-input text-xs font-semibold" />
-                  </div>
-                  <div class="min-w-0">
-                    <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-secondary)">Due Date</label>
-                    <input id="new-debt-due" type="date" value=""
-                      onchange="updateNewDebtPreview()"
-                      class="w-full px-2.5 py-2 rounded-xl app-input text-xs font-semibold" />
+                      class="w-full px-3 py-2 rounded-xl app-input text-xs sm:text-sm font-semibold cursor-pointer"></select>
                   </div>
                 </div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t app-divider min-w-0">
-                  <div class="flex flex-wrap items-center gap-2 text-xs min-w-0">
-                    <span id="new-debt-preview-desc" style="color: var(--text-secondary)">Deficit ₱0 &divide; 1 wk</span>
-                    <span aria-hidden="true" style="color: var(--text-muted)">&middot;</span>
-                    <strong id="new-debt-preview-weekly" class="text-amber-400 mono-num">₱0.00/wk</strong>
+                <!-- Step 1: Whole Bill & Cash Saved -->
+                <div class="pt-3 border-t app-divider grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-start">
+                  <div class="lg:col-span-4 min-w-0">
+                    <label for="new-debt-total" class="block text-xs font-bold mb-1.5">
+                      1. Whole Bill / Loan Amount
+                    </label>
+                    <div class="relative">
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-500">₱</span>
+                      <input id="new-debt-total" type="text" inputmode="decimal" value="" placeholder="0.00"
+                        oninput="updateNewDebtPreview()"
+                        class="w-full pl-8 pr-3 py-2 rounded-xl app-input text-sm font-bold mono-num" />
+                    </div>
+                    <p class="text-[11px] mt-1" style="color: var(--text-muted)">Enter principal whole bill before interest</p>
                   </div>
 
-                  <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button type="submit"
-                      class="py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
-                      <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                      <span>Add &amp; Lock Debt</span>
-                    </button>
+                  <!-- Step 2: Installment Plan (1 mo + 3 to 12 mos) -->
+                  <div class="lg:col-span-5 min-w-0">
+                    <label for="new-debt-months" class="block text-xs font-bold mb-1.5">
+                      2. Installment Plan (3 to 12 Months)
+                    </label>
+                    <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                      <button type="button" onclick="selectNewDebtInstallmentMonths(1)" data-debt-month-btn="1"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold app-subcard hover:border-blue-500/40 transition cursor-pointer whitespace-nowrap">1 mo</button>
+                      <button type="button" onclick="selectNewDebtInstallmentMonths(3)" data-debt-month-btn="3"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold app-subcard hover:border-blue-500/40 transition cursor-pointer whitespace-nowrap">3 mos</button>
+                      <button type="button" onclick="selectNewDebtInstallmentMonths(4)" data-debt-month-btn="4"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold app-subcard hover:border-blue-500/40 transition cursor-pointer whitespace-nowrap">4 mos</button>
+                      <button type="button" onclick="selectNewDebtInstallmentMonths(5)" data-debt-month-btn="5"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold app-subcard hover:border-blue-500/40 transition cursor-pointer whitespace-nowrap">5 mos</button>
+                      <button type="button" onclick="selectNewDebtInstallmentMonths(6)" data-debt-month-btn="6"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold app-subcard hover:border-blue-500/40 transition cursor-pointer whitespace-nowrap">6 mos</button>
+                      <button type="button" onclick="selectNewDebtInstallmentMonths(9)" data-debt-month-btn="9"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold app-subcard hover:border-blue-500/40 transition cursor-pointer whitespace-nowrap">9 mos</button>
+                      <button type="button" onclick="selectNewDebtInstallmentMonths(12)" data-debt-month-btn="12"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold app-subcard hover:border-blue-500/40 transition cursor-pointer whitespace-nowrap">12 mos</button>
+                    </div>
+                    <select id="new-debt-months" onchange="onNewDebtMonthsSelectChange()"
+                      class="w-full px-3 py-2 rounded-xl app-input text-xs sm:text-sm font-semibold cursor-pointer">
+                      <option value="1">1 Month (Single / Direct Bill)</option>
+                      <option value="3" selected>3 Months Installment</option>
+                      <option value="4">4 Months Installment</option>
+                      <option value="5">5 Months Installment</option>
+                      <option value="6">6 Months Installment</option>
+                      <option value="7">7 Months Installment</option>
+                      <option value="8">8 Months Installment</option>
+                      <option value="9">9 Months Installment</option>
+                      <option value="10">10 Months Installment</option>
+                      <option value="11">11 Months Installment</option>
+                      <option value="12">12 Months Installment</option>
+                    </select>
                   </div>
+
+                  <!-- Step 3: Interest Rate -->
+                  <div class="lg:col-span-3 min-w-0">
+                    <label for="new-debt-interest" class="block text-xs font-bold mb-1.5">
+                      3. Interest Rate
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                      <div class="relative flex-1 min-w-0">
+                        <input id="new-debt-interest" type="text" inputmode="decimal" value="0" placeholder="0"
+                          oninput="updateNewDebtPreview()"
+                          class="w-full pl-3 pr-7 py-2 rounded-xl app-input text-sm font-bold mono-num" />
+                        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-bold">%</span>
+                      </div>
+                      <select id="new-debt-interest-mode" onchange="updateNewDebtPreview()"
+                        class="px-2.5 py-2 rounded-xl app-input text-xs font-semibold cursor-pointer shrink-0">
+                        <option value="monthly">/ mo</option>
+                        <option value="total">total</option>
+                      </select>
+                    </div>
+                    <p id="new-debt-interest-hint" class="text-[11px] mt-1 mono-num" style="color: var(--text-muted)">+₱0.00 interest</p>
+                  </div>
+                </div>
+
+                <!-- Step 4 & 5: Monthly Due Date, Start of Allocation, Cash Saved -->
+                <div class="pt-3 border-t app-divider grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-start">
+                  <div class="min-w-0">
+                    <label for="new-debt-due" class="block text-xs font-bold mb-1.5">
+                      4. Monthly Due Date
+                    </label>
+                    <input id="new-debt-due" type="date" value=""
+                      onchange="updateNewDebtPreview()"
+                      class="w-full px-3 py-2 rounded-xl app-input text-xs sm:text-sm font-semibold" />
+                    <p id="new-debt-due-hint" class="text-[11px] mt-1" style="color: var(--text-muted)">First monthly due date</p>
+                  </div>
+
+                  <div class="min-w-0">
+                    <label for="new-debt-start" class="block text-xs font-bold mb-1.5">
+                      5. Start of Allocation
+                    </label>
+                    <input id="new-debt-start" type="date" value=""
+                      onchange="updateNewDebtPreview()"
+                      class="w-full px-3 py-2 rounded-xl app-input text-xs sm:text-sm font-semibold" />
+                    <p id="new-debt-start-hint" class="text-[11px] mt-1" style="color: var(--text-muted)">Auto-locks now; allocates on start date</p>
+                  </div>
+
+                  <div class="min-w-0">
+                    <label for="new-debt-saved" class="block text-xs font-bold mb-1.5">
+                      Already Saved (Optional)
+                    </label>
+                    <div class="relative">
+                      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-500">₱</span>
+                      <input id="new-debt-saved" type="text" inputmode="decimal" value="" placeholder="0.00"
+                        oninput="updateNewDebtPreview()"
+                        class="w-full pl-8 pr-3 py-2 rounded-xl app-input text-sm font-bold text-emerald-400 mono-num" />
+                    </div>
+                    <p class="text-[11px] mt-1" style="color: var(--text-muted)">Deducted before splitting weekly</p>
+                  </div>
+                </div>
+
+                <!-- Live Calculation Summary & Lock Submit -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t app-divider min-w-0">
+                  <div class="min-w-0 space-y-0.5">
+                    <div id="new-debt-preview-desc" class="text-xs font-medium break-words" style="color: var(--text-secondary)">
+                      Whole Bill ₱0.00 &middot; 1 mo &middot; Total ₱0.00
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <span style="color: var(--text-muted)">Weekly Allocation:</span>
+                      <strong id="new-debt-preview-weekly" class="text-sm text-amber-400 font-extrabold mono-num">₱0.00/wk</strong>
+                    </div>
+                  </div>
+
+                  <button type="submit"
+                    class="py-2.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>Add &amp; Lock in Budget</span>
+                  </button>
                 </div>
               </form>
             </div>
           </div>
         </div>
 
-        <!-- Wide 2-Column Workspace: SPaylater | SLoan -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start min-w-0">
+        <!-- Provider Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+          <div class="inline-flex items-center p-1 rounded-xl app-card gap-1" role="group" aria-label="Filter Debt Provider">
+            <button type="button" id="debts-filter-all" onclick="setDebtsProviderFilter('all')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap">
+              All Platforms
+            </button>
+            <button type="button" id="debts-filter-spaylater" onclick="setDebtsProviderFilter('SPaylater')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold opacity-75 hover:opacity-100 transition cursor-pointer whitespace-nowrap">
+              SPaylater
+            </button>
+            <button type="button" id="debts-filter-sloan" onclick="setDebtsProviderFilter('SLoan')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold opacity-75 hover:opacity-100 transition cursor-pointer whitespace-nowrap">
+              SLoan
+            </button>
+          </div>
 
-          <div class="app-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <span class="text-xs" style="color: var(--text-muted)">
+            Click any <strong class="text-blue-400">Mark Saved</strong> weekly allocation button on a bill to record how much you saved toward it.
+          </span>
+        </div>
+
+        <!-- 2-Column Workspace: SPaylater | SLoan -->
+        <div id="debts-columns-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start min-w-0">
+
+          <div id="debts-col-spaylater" class="app-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
             <div class="flex items-center justify-between gap-2 pb-3 border-b app-divider">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="px-2.5 py-1 rounded-md text-xs font-bold pill-shopeepay shrink-0">SPaylater</span>
-                <span class="text-xs font-medium truncate" style="color: var(--text-secondary)">Due Order</span>
+              <div class="min-w-0">
+                <h4 class="text-sm sm:text-base font-bold tracking-tight truncate">SPaylater</h4>
+                <p class="text-[11px]" style="color: var(--text-secondary)">Sorted by nearest monthly due</p>
               </div>
               <span id="spaylater-panel-total" class="text-sm font-extrabold text-amber-400 mono-num whitespace-nowrap shrink-0">₱367.50/wk</span>
             </div>
 
             <div class="space-y-2.5">
-              <div class="text-[11px] font-semibold" style="color: var(--text-muted)">Locked in Budget</div>
+              <div class="text-[11px] font-semibold" style="color: var(--text-muted)">Locked &amp; Monitoring</div>
               <div id="debts-spaylater-list" class="space-y-3"></div>
             </div>
 
@@ -1582,7 +1694,7 @@
                 class="w-full flex items-center justify-between gap-2 text-left cursor-pointer group">
                 <div class="flex items-center gap-1.5">
                   <i id="spaylater-staged-chev" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" style="color: var(--text-muted)"></i>
-                  <span class="text-[11px] font-semibold group-hover:text-blue-400 transition" style="color: var(--text-muted)">Staged / Unlocked</span>
+                  <span class="text-[11px] font-semibold group-hover:text-blue-400 transition" style="color: var(--text-muted)">Unlocked / Paused</span>
                 </div>
                 <span id="spaylater-staged-count" class="text-[11px] font-bold mono-num" style="color: var(--text-secondary)">0</span>
               </button>
@@ -1602,17 +1714,17 @@
             </div>
           </div>
 
-          <div class="app-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <div id="debts-col-sloan" class="app-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
             <div class="flex items-center justify-between gap-2 pb-3 border-b app-divider">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="px-2.5 py-1 rounded-md text-xs font-bold pill-shopeepay shrink-0">SLoan</span>
-                <span class="text-xs font-medium truncate" style="color: var(--text-secondary)">Due Order</span>
+              <div class="min-w-0">
+                <h4 class="text-sm sm:text-base font-bold tracking-tight truncate">SLoan</h4>
+                <p class="text-[11px]" style="color: var(--text-secondary)">Sorted by nearest monthly due</p>
               </div>
               <span id="sloan-panel-total" class="text-sm font-extrabold text-amber-400 mono-num whitespace-nowrap shrink-0">₱0.00/wk</span>
             </div>
 
             <div class="space-y-2.5">
-              <div class="text-[11px] font-semibold" style="color: var(--text-muted)">Locked in Budget</div>
+              <div class="text-[11px] font-semibold" style="color: var(--text-muted)">Locked &amp; Monitoring</div>
               <div id="debts-sloan-list" class="space-y-3"></div>
             </div>
 
@@ -1621,7 +1733,7 @@
                 class="w-full flex items-center justify-between gap-2 text-left cursor-pointer group">
                 <div class="flex items-center gap-1.5">
                   <i id="sloan-staged-chev" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" style="color: var(--text-muted)"></i>
-                  <span class="text-[11px] font-semibold group-hover:text-blue-400 transition" style="color: var(--text-muted)">Staged / Unlocked</span>
+                  <span class="text-[11px] font-semibold group-hover:text-blue-400 transition" style="color: var(--text-muted)">Unlocked / Paused</span>
                 </div>
                 <span id="sloan-staged-count" class="text-[11px] font-bold mono-num" style="color: var(--text-secondary)">0</span>
               </button>
@@ -3546,6 +3658,7 @@ npm run dist</div>
       spaylater: true,
       sloan: true
     };
+    let debtsProviderFilter = 'all';
 
     // Allocate Page Dropdown Sections State (Fixed, Variable, Extra Income, To Buy Vault)
     const allocDropdowns = {
@@ -3873,7 +3986,7 @@ npm run dist</div>
     function createDefaultAppState() {
       return {
         accountProfileMode: 'demo',
-        showIncomePresets: true,
+        showIncomePresets: false,
         incomeCycleMode: 'weekly',
         monthlyIncomeExpr: '',
         monthlyIncomeValue: 0,
@@ -6756,7 +6869,7 @@ npm run dist</div>
       const def = isCleanMode ? createCleanBlankAppState() : createDefaultAppState();
       const merged = { ...def, ...p };
       merged.accountProfileMode = isCleanMode ? 'clean' : 'demo';
-      merged.showIncomePresets = isCleanMode ? false : (p.showIncomePresets !== false);
+      merged.showIncomePresets = false;
       merged.incomeCycleMode = merged.incomeCycleMode === 'monthly' ? 'monthly' : 'weekly';
       merged.monthlyIncomeValue = Math.max(0, Number(merged.monthlyIncomeValue) || 0);
       merged.monthlyIncomeExpr = merged.monthlyIncomeExpr !== undefined && merged.monthlyIncomeExpr !== null
@@ -6799,6 +6912,11 @@ npm run dist</div>
         const nextDebt = {
           ...d,
           bank: typeof d.bank === 'string' ? d.bank : '',
+          principalAmount: d.principalAmount !== undefined ? Math.max(0, Number(d.principalAmount) || 0) : Math.max(0, Number(d.totalBill) || 0),
+          installmentMonths: Math.max(1, Math.min(12, Math.round(Number(d.installmentMonths) || 1))),
+          interestRate: Math.max(0, Number(d.interestRate) || 0),
+          interestMode: d.interestMode === 'total' ? 'total' : 'monthly',
+          firstDueDate: String(d.firstDueDate || d.dueDate || ''),
           paidWeeks: (d.paidWeeks && typeof d.paidWeeks === 'object') ? d.paidWeeks : {}
         };
         if (
@@ -7477,9 +7595,25 @@ npm run dist</div>
       });
     }
 
+    function normalizeCalculatorExpr(expr) {
+      let cleaned = String(expr || '')
+        .replace(/[₱,\s=]/g, '')
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/');
+      if (/^[0-9+\-*/xX().]+$/.test(cleaned)) {
+        cleaned = cleaned.replace(/[xX]/g, '*');
+      }
+      return cleaned;
+    }
+
+    function hasMathEquationOperators(expr) {
+      const cleaned = normalizeCalculatorExpr(expr).replace(/^-/, '');
+      return /[+\-*/()]/.test(cleaned);
+    }
+
     function evaluateMathExpression(expr) {
       if (typeof expr === 'number') return isFinite(expr) ? expr : 0;
-      const cleaned = String(expr || '').replace(/[₱,\s]/g, '');
+      const cleaned = normalizeCalculatorExpr(expr);
       if (!cleaned) return 0;
       if (!/^[0-9+\-*/().]+$/.test(cleaned)) {
         const fallback = parseFloat(cleaned);
@@ -7491,6 +7625,24 @@ npm run dist</div>
       } catch (e) {
         return 0;
       }
+    }
+
+    function evaluateLiveMathExpression(expr) {
+      if (typeof expr === 'number') return isFinite(expr) ? expr : 0;
+      let cleaned = normalizeCalculatorExpr(expr);
+      if (!cleaned) return 0;
+      if (/^[0-9+\-*/().]+$/.test(cleaned)) {
+        const direct = evaluateMathExpression(cleaned);
+        if (direct !== 0 || /^0+(\.0+)?$/.test(cleaned)) return direct;
+        // Strip incomplete trailing operators/open parens while user is mid-equation (e.g. "15000+")
+        let trimmed = cleaned.replace(/[+\-*/(.]+$/, '');
+        while (trimmed && trimmed.split('(').length > trimmed.split(')').length) {
+          const openIdx = trimmed.lastIndexOf('(');
+          trimmed = trimmed.slice(0, openIdx).replace(/[+\-*/(.]+$/, '');
+        }
+        return trimmed ? evaluateMathExpression(trimmed) : 0;
+      }
+      return evaluateMathExpression(cleaned);
     }
 
     function getBankDisplayName(bankName) {
@@ -7583,6 +7735,28 @@ npm run dist</div>
       const dt = parseISODateLocal(isoStr);
       dt.setDate(dt.getDate() + daysToAdd);
       return toISODate(dt);
+    }
+
+    function addMonthsISO(isoStr, monthsToAdd) {
+      const dt = parseISODateLocal(isoStr);
+      const origDay = dt.getDate();
+      const targetMonthIdx = dt.getMonth() + monthsToAdd;
+      const targetYear = dt.getFullYear() + Math.floor(targetMonthIdx / 12);
+      const normalizedMonth = ((targetMonthIdx % 12) + 12) % 12;
+      const lastDay = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+      return toISODate(new Date(targetYear, normalizedMonth, Math.min(origDay, lastDay)));
+    }
+
+    function getOrdinalSuffix(n) {
+      const num = Math.abs(Math.round(Number(n) || 1));
+      const mod100 = num % 100;
+      if (mod100 >= 11 && mod100 <= 13) return `${num}th`;
+      switch (num % 10) {
+        case 1: return `${num}st`;
+        case 2: return `${num}nd`;
+        case 3: return `${num}rd`;
+        default: return `${num}th`;
+      }
     }
 
     function getMondayOfWeekISO(isoStr) {
@@ -8063,6 +8237,24 @@ npm run dist</div>
       return appState && appState.incomeCycleMode === 'monthly' ? 'monthly' : 'weekly';
     }
 
+    function updateBaseIncomeCalcPreview(rawExpr = null) {
+      const previewRow = document.getElementById('base-income-calc-preview');
+      const resultEl = document.getElementById('base-income-calc-result');
+      const box = document.getElementById('base-income-box');
+      if (!previewRow || !resultEl) return;
+
+      const raw = rawExpr !== null ? String(rawExpr) : String(box ? box.value : '');
+      const hasOp = hasMathEquationOperators(raw);
+      if (!hasOp || !raw.trim()) {
+        previewRow.classList.add('hidden');
+        return;
+      }
+
+      const liveVal = Math.max(0, evaluateLiveMathExpression(raw));
+      resultEl.textContent = `= ${formatPHP(liveVal)}`;
+      previewRow.classList.remove('hidden');
+    }
+
     function syncBaseIncomeModeUI() {
       const mode = getIncomeCycleMode();
       const isMonthly = mode === 'monthly';
@@ -8073,21 +8265,17 @@ npm run dist</div>
       const monthlyBtn = document.getElementById('income-cycle-toggle-monthly');
       const breakdownRow = document.getElementById('monthly-income-breakdown-row');
       const weeklyEquivEl = document.getElementById('monthly-to-weekly-display');
-      const presetsWrap = document.getElementById('income-preset-buttons');
 
       const activeBtnCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer';
       const idleBtnCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold opacity-75 hover:opacity-100 transition cursor-pointer';
       if (weeklyBtn) weeklyBtn.className = isMonthly ? idleBtnCls : activeBtnCls;
       if (monthlyBtn) monthlyBtn.className = isMonthly ? activeBtnCls : idleBtnCls;
 
-      const showPresets = appState.showIncomePresets !== false && appState.accountProfileMode !== 'clean' && !isMonthly;
-      if (presetsWrap) presetsWrap.classList.toggle('hidden', !showPresets);
-
       if (titleEl) titleEl.textContent = isMonthly ? 'Base Monthly Income' : 'Base Weekly Income';
       if (subEl) {
         subEl.textContent = isMonthly
-          ? 'Monthly income divided into 4 weekly budgets'
-          : (showPresets ? 'Select sources or type an amount' : 'Enter your weekly income manually');
+          ? 'Monthly ÷ 4 weeks · Supports +, -, *, / & Enter'
+          : 'Calculator input (+, -, *, /) · Press Enter to total';
       }
       if (inputLblEl) inputLblEl.textContent = isMonthly ? 'Total Monthly Amount' : 'Total Weekly Amount';
 
@@ -8099,6 +8287,7 @@ npm run dist</div>
           ? `${formatPHP(weeklyBudget)} + ${formatPHP(buf)} buffer / wk`
           : `${formatPHP(weeklyBudget)} / wk`;
       }
+      updateBaseIncomeCalcPreview();
     }
 
     function setIncomeCycleMode(mode) {
@@ -8144,62 +8333,42 @@ npm run dist</div>
     function renderIncomePresets() {
       const container = document.getElementById('income-preset-buttons');
       if (!container) return;
-
-      const showPresets = appState.showIncomePresets !== false && appState.accountProfileMode !== 'clean' && getIncomeCycleMode() !== 'monthly';
-      if (!showPresets) {
-        container.innerHTML = '';
-        container.classList.add('hidden');
-        return;
-      }
-
-      container.classList.remove('hidden');
-      container.innerHTML = INCOME_PRESETS.map(p => {
-        const isActive = !!appState.activeIncomePresets[p.key];
-        const cls = isActive
-          ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
-          : 'app-subcard hover:border-blue-500/40 opacity-85 hover:opacity-100';
-        return `
-          <button type="button" onclick="toggleIncomePreset('${p.key}')"
-            class="min-w-0 w-full px-3 py-2.5 rounded-xl border text-left transition flex flex-col justify-between cursor-pointer ${cls}">
-            <span class="text-[11px] font-semibold leading-tight truncate w-full">${p.label}</span>
-            <span class="text-xs font-extrabold mono-num mt-0.5 truncate w-full">+₱${p.amount.toLocaleString()}</span>
-          </button>
-        `;
-      }).join('');
+      container.innerHTML = '';
+      container.classList.add('hidden');
     }
 
     function toggleIncomePreset(key) {
-      appState.incomeCycleMode = 'weekly';
-      appState.activeIncomePresets[key] = !appState.activeIncomePresets[key];
-      const sum = INCOME_PRESETS.reduce((acc, p) => acc + (appState.activeIncomePresets[p.key] ? p.amount : 0), 0);
-      appState.baseIncomeExpr = String(sum);
-      appState.baseIncomeValue = sum;
-      appState.monthlyIncomeValue = Number((sum * 4).toFixed(2));
-      appState.monthlyIncomeExpr = sum > 0 ? String(appState.monthlyIncomeValue) : '';
-      appState.bufferTopUpValue = 0;
-
-      const box = document.getElementById('base-income-box');
-      if (box) box.value = String(sum);
-
-      markAllocationDirty();
+      // Preset source chips removed; manual calculator numbox handles all income sums.
       renderIncomePresets();
-      renderAllocationPage();
-      persistUserData();
+    }
+
+    function handleBaseIncomeBoxKeydown(event) {
+      if (!event) return;
+      if (event.key === 'Enter' || event.key === '=') {
+        event.preventDefault();
+        finalizeBaseIncomeBox(true);
+      }
     }
 
     function handleBaseIncomeBoxInput() {
       const box = document.getElementById('base-income-box');
       const raw = box ? box.value : '';
+      if (raw.includes('=')) {
+        box.value = raw.replace(/=/g, '');
+        finalizeBaseIncomeBox(true);
+        return;
+      }
+
       const mode = getIncomeCycleMode();
 
       if (mode === 'monthly') {
-        const monthlyVal = Math.max(0, evaluateMathExpression(raw));
+        const monthlyVal = Math.max(0, evaluateLiveMathExpression(raw));
         appState.monthlyIncomeExpr = raw;
         appState.monthlyIncomeValue = monthlyVal;
         appState.baseIncomeValue = Number((monthlyVal / 4).toFixed(2));
         appState.baseIncomeExpr = appState.baseIncomeValue > 0 ? String(appState.baseIncomeValue) : '';
       } else {
-        const weeklyVal = Math.max(0, evaluateMathExpression(raw));
+        const weeklyVal = Math.max(0, evaluateLiveMathExpression(raw));
         appState.baseIncomeExpr = raw;
         appState.baseIncomeValue = weeklyVal;
         appState.monthlyIncomeValue = Number((weeklyVal * 4).toFixed(2));
@@ -8209,17 +8378,19 @@ npm run dist</div>
       INCOME_PRESETS.forEach(p => {
         appState.activeIncomePresets[p.key] = false;
       });
-      renderIncomePresets();
       markAllocationDirty();
       renderAllocationPage(true);
+      updateBaseIncomeCalcPreview(raw);
       persistUserData();
     }
 
-    function finalizeBaseIncomeBox() {
+    function finalizeBaseIncomeBox(fromEnter = false) {
       const box = document.getElementById('base-income-box');
       if (!box) return;
+      const rawBefore = box.value;
+      const hadEquation = hasMathEquationOperators(rawBefore);
       const mode = getIncomeCycleMode();
-      const val = Math.max(0, evaluateMathExpression(box.value));
+      const val = Math.max(0, evaluateMathExpression(rawBefore));
 
       if (mode === 'monthly') {
         appState.monthlyIncomeValue = val;
@@ -8234,28 +8405,44 @@ npm run dist</div>
         appState.monthlyIncomeExpr = val > 0 ? String(appState.monthlyIncomeValue) : '';
         box.value = val > 0 ? String(val) : '';
       }
+
+      updateBaseIncomeCalcPreview('');
       renderAllocationPage(true);
       persistUserData();
+
+      if (fromEnter && hadEquation) {
+        showToast(`Total calculated: ${formatPHP(val)}`);
+      }
     }
 
     function handleExtraIncomeInput() {
       const box = document.getElementById('extra-income-input');
-      const raw = box.value;
+      const raw = box ? box.value : '';
+      if (raw.includes('=')) {
+        box.value = raw.replace(/=/g, '');
+        finalizeExtraIncomeInput(true);
+        return;
+      }
       appState.extraIncomeExpr = raw;
-      appState.extraIncomeValue = evaluateMathExpression(raw);
+      appState.extraIncomeValue = Math.max(0, evaluateLiveMathExpression(raw));
       markAllocationDirty();
       renderAllocationPage(true);
       persistUserData();
     }
 
-    function finalizeExtraIncomeInput() {
+    function finalizeExtraIncomeInput(fromEnter = false) {
       const box = document.getElementById('extra-income-input');
-      const val = evaluateMathExpression(box.value);
+      if (!box) return;
+      const hadEquation = hasMathEquationOperators(box.value);
+      const val = Math.max(0, evaluateMathExpression(box.value));
       appState.extraIncomeValue = val;
       appState.extraIncomeExpr = val > 0 ? String(val) : '';
       box.value = val > 0 ? String(val) : '';
       renderAllocationPage(true);
       persistUserData();
+      if (fromEnter && hadEquation) {
+        showToast(`Extra income calculated: ${formatPHP(val)}`);
+      }
     }
 
     // ==================== FINANCIAL HEALTH & TIGHT-WEEK COACH ====================
@@ -9483,16 +9670,35 @@ npm run dist</div>
       }
     }
 
-    // ==================== DEBTS PAGE (PRIORITY #1 + DIVIDED WEEKS SYNC) ====================
+    // ==================== DEBTS & INSTALLMENTS ENGINE ====================
     function calculateDebtMetrics(debt) {
-      const total = Math.max(0, Number(debt.totalBill) || 0);
+      const hasPrincipal = debt.principalAmount !== undefined && debt.principalAmount !== null && debt.principalAmount !== '';
+      const principal = Math.max(0, Number(hasPrincipal ? debt.principalAmount : debt.totalBill) || 0);
+      const installmentMonths = Math.max(1, Math.min(12, Math.round(Number(debt.installmentMonths) || 1)));
+      const interestRate = Math.max(0, Number(debt.interestRate) || 0);
+      const interestMode = debt.interestMode === 'total' ? 'total' : 'monthly';
+      const totalInterest = interestRate > 0
+        ? Number((interestMode === 'total'
+            ? principal * (interestRate / 100)
+            : principal * (interestRate / 100) * installmentMonths).toFixed(2))
+        : 0;
+      const total = Number((principal + totalInterest).toFixed(2));
+      const monthlyPayment = Number((total / installmentMonths).toFixed(2));
+
       const saved = Math.max(0, Number(debt.cashSaved) || 0);
       const initialDeficit = Math.max(0, Number((total - saved).toFixed(2)));
 
-      const start = parseISODateLocal(debt.startDate || '2026-11-16');
-      const due = parseISODateLocal(debt.dueDate || '2026-12-05');
+      const startIso = String(debt.startDate || '2026-11-16');
+      const firstDueDate = String(debt.firstDueDate || debt.dueDate || '2026-12-05');
+      const finalDueDate = installmentMonths > 1
+        ? addMonthsISO(firstDueDate, installmentMonths - 1)
+        : String(debt.dueDate || firstDueDate);
+
+      const start = parseISODateLocal(startIso);
+      const due = parseISODateLocal(finalDueDate);
       const diffDays = Math.max(1, Math.round((due - start) / 86400000));
       const totalWeeks = Math.max(1, Math.round(diffDays / 7));
+      const dueDayOrdinal = getOrdinalSuffix(parseISODateLocal(firstDueDate).getDate());
 
       const baseWeeklyInstallment = initialDeficit > 0 ? Number((initialDeficit / totalWeeks).toFixed(2)) : 0;
       const paidWeeksMap = (debt.paidWeeks && typeof debt.paidWeeks === 'object') ? debt.paidWeeks : {};
@@ -9514,9 +9720,25 @@ npm run dist</div>
         ? 0
         : baseWeeklyInstallment;
 
+      const totalSavedAll = debt.paid
+        ? total
+        : Math.min(total, Number((saved + paidViaWeeksAmount).toFixed(2)));
+      const pctSaved = total > 0 ? Math.min(100, Math.round((totalSavedAll / total) * 100)) : 0;
+
       return {
+        principal,
+        installmentMonths,
+        interestRate,
+        interestMode,
+        totalInterest,
+        monthlyPayment,
+        firstDueDate,
+        finalDueDate,
+        dueDayOrdinal,
         total,
         saved,
+        totalSavedAll,
+        pctSaved,
         initialDeficit,
         deficit,
         diffDays,
@@ -9688,15 +9910,51 @@ npm run dist</div>
 
     function initAddDebtFormDates(forceReset = false) {
       const todayIso = getLocalTodayISO();
-      const defaultDueIso = addDaysISO(todayIso, 14);
+      const defaultDueIso = addMonthsISO(todayIso, 1);
       const startInput = document.getElementById('new-debt-start');
       const dueInput = document.getElementById('new-debt-due');
+      const monthsSel = document.getElementById('new-debt-months');
+      const interestInp = document.getElementById('new-debt-interest');
+      const interestModeSel = document.getElementById('new-debt-interest-mode');
       if (startInput && (forceReset || !startInput.value || startInput.value === '2026-11-16')) {
         startInput.value = todayIso;
       }
       if (dueInput && (forceReset || !dueInput.value || dueInput.value === '2026-12-05')) {
         dueInput.value = defaultDueIso;
       }
+      if (monthsSel && forceReset) {
+        monthsSel.value = '3';
+      }
+      if (interestInp && forceReset) {
+        interestInp.value = '0';
+      }
+      if (interestModeSel && forceReset) {
+        interestModeSel.value = 'monthly';
+      }
+      syncNewDebtMonthButtonsUI();
+    }
+
+    function syncNewDebtMonthButtonsUI() {
+      const monthsVal = Number(document.getElementById('new-debt-months')?.value || 1);
+      document.querySelectorAll('[data-debt-month-btn]').forEach(btn => {
+        const m = Number(btn.getAttribute('data-debt-month-btn'));
+        const active = m === monthsVal;
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold app-subcard hover:border-blue-500/40 transition cursor-pointer whitespace-nowrap';
+      });
+    }
+
+    function selectNewDebtInstallmentMonths(months) {
+      const sel = document.getElementById('new-debt-months');
+      if (sel) sel.value = String(months);
+      syncNewDebtMonthButtonsUI();
+      updateNewDebtPreview();
+    }
+
+    function onNewDebtMonthsSelectChange() {
+      syncNewDebtMonthButtonsUI();
+      updateNewDebtPreview();
     }
 
     function isDebtAllocationActive(debt, todayIso = getLocalTodayISO()) {
@@ -9731,25 +9989,56 @@ npm run dist</div>
 
     function updateNewDebtPreview() {
       const todayIso = getLocalTodayISO();
-      const total = evaluateMathExpression(document.getElementById('new-debt-total')?.value);
-      const saved = evaluateMathExpression(document.getElementById('new-debt-saved')?.value);
+      const principal = Math.max(0, evaluateMathExpression(document.getElementById('new-debt-total')?.value));
+      const saved = Math.max(0, evaluateMathExpression(document.getElementById('new-debt-saved')?.value));
+      const months = Math.max(1, Math.min(12, Math.round(Number(document.getElementById('new-debt-months')?.value || 1))));
+      const interestRate = Math.max(0, evaluateMathExpression(document.getElementById('new-debt-interest')?.value));
+      const interestMode = document.getElementById('new-debt-interest-mode')?.value === 'total' ? 'total' : 'monthly';
       const startStr = document.getElementById('new-debt-start')?.value || todayIso;
-      const dueStr = document.getElementById('new-debt-due')?.value || addDaysISO(todayIso, 14);
+      const firstDueStr = document.getElementById('new-debt-due')?.value || addMonthsISO(todayIso, 1);
 
       const m = calculateDebtMetrics({
-        totalBill: total,
+        principalAmount: principal,
+        installmentMonths: months,
+        interestRate,
+        interestMode,
         cashSaved: saved,
         startDate: startStr,
-        dueDate: dueStr
+        firstDueDate: firstDueStr,
+        dueDate: firstDueStr
       });
+
+      const intHint = document.getElementById('new-debt-interest-hint');
+      if (intHint) {
+        intHint.textContent = `+${formatPHP(m.totalInterest)} interest · Total ${formatPHP(m.total)}`;
+      }
+
+      const dueHint = document.getElementById('new-debt-due-hint');
+      if (dueHint) {
+        dueHint.textContent = months > 1
+          ? `Every ${m.dueDayOrdinal} monthly · Final due ${formatCompactRangeLabel(m.finalDueDate, m.finalDueDate)}`
+          : `Single due on ${formatCompactRangeLabel(firstDueStr, firstDueStr)}`;
+      }
+
+      const startHint = document.getElementById('new-debt-start-hint');
+      const isStartingNow = !startStr || startStr <= todayIso;
+      if (startHint) {
+        startHint.textContent = isStartingNow
+          ? 'Locks in & starts allocating immediately'
+          : `Locks in now · allocation starts ${formatCompactRangeLabel(startStr, startStr)}`;
+      }
 
       const descEl = document.getElementById('new-debt-preview-desc');
       const wkEl = document.getElementById('new-debt-preview-weekly');
-      const isStartingNow = !startStr || startStr <= todayIso;
-      const autoNote = isStartingNow
-        ? ' • Auto-locks & allocates now'
-        : ` • Auto-locks now (allocation starts ${formatCompactRangeLabel(startStr, startStr)})`;
-      if (descEl) descEl.textContent = `Deficit ${formatPHP(m.deficit)} ÷ ${m.weeksRemaining} wk${m.weeksRemaining > 1 ? 's' : ''}${autoNote}`;
+      if (descEl) {
+        const planPart = months > 1
+          ? `${months} mos (${formatPHP(m.monthlyPayment)}/mo)`
+          : '1 mo full';
+        const statusPart = isStartingNow
+          ? 'Allocates now'
+          : `Starts ${formatCompactRangeLabel(startStr, startStr)}`;
+        descEl.textContent = `Total ${formatPHP(m.total)} · ${planPart} · ${m.totalWeeks} wk${m.totalWeeks > 1 ? 's' : ''} · ${statusPart}`;
+      }
       if (wkEl) wkEl.textContent = `${formatPHP(m.weeklyNeeded)}/wk`;
     }
 
@@ -9763,15 +10052,29 @@ npm run dist</div>
       const provider = document.getElementById('new-debt-provider').value || 'SPaylater';
       const bank = (document.getElementById('new-debt-bank')?.value || '').trim();
       const labelRaw = (document.getElementById('new-debt-label').value || '').trim();
-      const totalBill = Math.max(0, evaluateMathExpression(document.getElementById('new-debt-total').value));
+      const principalAmount = Math.max(0, evaluateMathExpression(document.getElementById('new-debt-total').value));
       const cashSaved = Math.max(0, evaluateMathExpression(document.getElementById('new-debt-saved').value));
+      const installmentMonths = Math.max(1, Math.min(12, Math.round(Number(document.getElementById('new-debt-months')?.value || 1))));
+      const interestRate = Math.max(0, evaluateMathExpression(document.getElementById('new-debt-interest')?.value));
+      const interestMode = document.getElementById('new-debt-interest-mode')?.value === 'total' ? 'total' : 'monthly';
       const startDate = document.getElementById('new-debt-start').value || todayIso;
-      const dueDate = document.getElementById('new-debt-due').value || addDaysISO(todayIso, 14);
+      const firstDueDate = document.getElementById('new-debt-due').value || addMonthsISO(todayIso, 1);
 
-      if (totalBill <= 0) {
-        showToast('Enter a valid Total Bill amount greater than ₱0.');
+      if (principalAmount <= 0) {
+        showToast('Enter a valid Whole Bill amount greater than ₱0.');
         return;
       }
+
+      const previewMetrics = calculateDebtMetrics({
+        principalAmount,
+        installmentMonths,
+        interestRate,
+        interestMode,
+        cashSaved,
+        startDate,
+        firstDueDate,
+        dueDate: firstDueDate
+      });
 
       const startsTodayOrPast = !!(startDate && startDate <= todayIso);
       const finalLocked = lockImmediately !== false;
@@ -9780,11 +10083,16 @@ npm run dist</div>
         id: 'debt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         provider,
         bank,
-        label: labelRaw || `${provider} Bill`,
-        totalBill,
+        label: labelRaw || `${provider} ${installmentMonths > 1 ? installmentMonths + 'mo Plan' : 'Bill'}`,
+        principalAmount,
+        installmentMonths,
+        interestRate,
+        interestMode,
+        totalBill: previewMetrics.total,
         cashSaved,
         startDate,
-        dueDate,
+        firstDueDate,
+        dueDate: previewMetrics.finalDueDate,
         locked: finalLocked,
         autoLockOnStart: false,
         paid: false,
@@ -9802,8 +10110,8 @@ npm run dist</div>
       toggleDebtAddPanel(false);
 
       recordAccountActivity(
-        startsTodayOrPast ? 'Added & Locked Debt' : 'Added Locked Scheduled Debt',
-        `${provider} (${newDebt.label}) — ${formatPHP(totalBill)} starting ${startDate}, due ${dueDate}`,
+        startsTodayOrPast ? 'Added & Locked Loan' : 'Added Locked Scheduled Loan',
+        `${provider} (${newDebt.label}) — ${formatPHP(previewMetrics.total)} (${installmentMonths} mo${installmentMonths > 1 ? 's' : ''}) starting ${startDate}`,
         false
       );
 
@@ -9813,9 +10121,9 @@ npm run dist</div>
       if (window.lucide) lucide.createIcons();
 
       if (startsTodayOrPast) {
-        showToast(`${provider} bill added, locked & allocating now!`);
+        showToast(`${provider} (${installmentMonths} mo${installmentMonths > 1 ? 's' : ''}) added, locked & allocating now!`);
       } else {
-        showToast(`${provider} bill added & locked! Allocation starts on ${formatCompactRangeLabel(startDate, startDate)}.`);
+        showToast(`${provider} added & locked! Allocation starts on ${formatCompactRangeLabel(startDate, startDate)}.`);
       }
     }
 
@@ -9828,10 +10136,10 @@ npm run dist</div>
       const wrap = document.getElementById('debt-add-panel-wrap');
       const label = document.getElementById('debt-add-toggle-label');
       if (wrap) wrap.classList.toggle('open', isDebtAddPanelOpen);
-      if (label) label.textContent = isDebtAddPanelOpen ? 'Hide Form' : 'Add Debt';
+      if (label) label.textContent = isDebtAddPanelOpen ? 'Hide Form' : 'Add Loan / Debt';
       if (isDebtAddPanelOpen) {
         setTimeout(() => {
-          const inp = document.getElementById('new-debt-label');
+          const inp = document.getElementById('new-debt-total');
           if (inp) inp.focus();
         }, 120);
       }
@@ -9981,8 +10289,16 @@ npm run dist</div>
       if (!d) return;
       let autoLockedNow = false;
       let scheduledForLaterNow = false;
-      if (field === 'totalBill' || field === 'cashSaved') {
-        d[field] = Math.max(0, evaluateMathExpression(rawVal));
+      if (field === 'principalAmount' || field === 'totalBill') {
+        d.principalAmount = Math.max(0, evaluateMathExpression(rawVal));
+      } else if (field === 'cashSaved') {
+        d.cashSaved = Math.max(0, evaluateMathExpression(rawVal));
+      } else if (field === 'installmentMonths') {
+        d.installmentMonths = Math.max(1, Math.min(12, Math.round(Number(rawVal) || 1)));
+      } else if (field === 'interestRate') {
+        d.interestRate = Math.max(0, evaluateMathExpression(rawVal));
+      } else if (field === 'interestMode') {
+        d.interestMode = rawVal === 'total' ? 'total' : 'monthly';
       } else if (field === 'bank') {
         d.bank = String(rawVal || '').trim();
         recordAccountActivity(
@@ -9990,8 +10306,11 @@ npm run dist</div>
           `${d.label || d.provider} → ${d.bank ? d.bank : `Default (${getBankDisplayName(getEffectiveDefaultDebtBank())})`}`,
           false
         );
-      } else if (field === 'startDate' || field === 'dueDate' || field === 'label') {
+      } else if (field === 'startDate' || field === 'firstDueDate' || field === 'dueDate' || field === 'label') {
         d[field] = String(rawVal || '').trim();
+        if (field === 'firstDueDate') {
+          d.dueDate = d.firstDueDate;
+        }
         if (field === 'startDate' && !d.paid) {
           const todayIso = getLocalTodayISO();
           delete d.manuallyUnlockedOn;
@@ -10007,6 +10326,9 @@ npm run dist</div>
           }
         }
       }
+      const nextMetrics = calculateDebtMetrics(d);
+      d.totalBill = nextMetrics.total;
+      d.dueDate = nextMetrics.finalDueDate;
       recalculateDebtsWeekly(false);
       persistUserData(true);
       renderDebtsPage();
@@ -10040,6 +10362,12 @@ npm run dist</div>
       showToast(`Deleted ${removed.provider} entry.`);
     }
 
+    function setDebtsProviderFilter(provider) {
+      debtsProviderFilter = ['SPaylater', 'SLoan'].includes(provider) ? provider : 'all';
+      renderDebtsPage();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function buildDividedWeeksScheduleHTML(d, slots, isActivePanel) {
       if (!slots || slots.length === 0) return '';
       const paidCount = slots.filter(s => s.isPaid).length;
@@ -10049,15 +10377,13 @@ npm run dist</div>
 
       const tilesHtml = slots.map(sl => {
         const btnClass = sl.isPaid
-          ? 'px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer hover:bg-emerald-500/25 whitespace-nowrap shrink-0'
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer hover:bg-emerald-500/25 whitespace-nowrap shrink-0'
           : 'px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0';
 
         return `
           <div class="p-2.5 rounded-xl border transition min-w-0 flex flex-col justify-between gap-2 ${sl.isPaid ? 'bg-emerald-500/8 border-emerald-500/25' : 'app-card'}">
             <div class="flex items-center justify-between gap-1.5 min-w-0">
-              <div class="flex items-center gap-1 min-w-0">
-                <span class="debt-wk-label text-[11px] font-bold whitespace-nowrap ${sl.isPaid ? 'text-emerald-400' : ''}">Wk ${sl.weekNumber}</span>
-              </div>
+              <span class="debt-wk-label text-[11px] font-bold whitespace-nowrap ${sl.isPaid ? 'text-emerald-400' : ''}">Alloc ${sl.weekNumber}</span>
               <span class="text-[11px] font-bold mono-num whitespace-nowrap ${sl.isPaid ? 'line-through text-emerald-400/80' : 'text-amber-400'}">
                 ${formatPHP(sl.amount)}
               </span>
@@ -10066,11 +10392,11 @@ npm run dist</div>
             <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
               <span class="text-[10px] truncate min-w-0 mono-num" style="color: var(--text-muted)">${escapeHtml(sl.rangeLabel)}</span>
               <button type="button" onclick="event.stopPropagation(); toggleDebtWeekPaid('${d.id}', ${sl.weekIndex})"
-                title="${sl.isPaid ? 'Marked Paid — click to undo' : 'Mark this week Paid'}"
+                title="${sl.isPaid ? 'Saved toward bill — click to undo' : 'Mark this allocation as saved toward the bill'}"
                 class="${btnClass}">
                 ${sl.isPaid
-                  ? `<i data-lucide="check" class="w-3 h-3 shrink-0"></i><span>Paid</span>`
-                  : `<span>Mark Paid</span>`}
+                  ? `<i data-lucide="check" class="w-3 h-3 shrink-0"></i><span>Saved</span>`
+                  : `<span>Mark Saved</span>`}
               </button>
             </div>
           </div>
@@ -10078,17 +10404,17 @@ npm run dist</div>
       }).join('');
 
       return `
-        <div class="pt-2.5 border-t app-divider min-w-0">
+        <div class="pt-3 border-t app-divider min-w-0">
           <button type="button" onclick="event.stopPropagation(); toggleDebtDividedWeeks('${d.id}', ${!!isActivePanel})"
-            class="w-full flex flex-wrap items-center justify-between gap-2 text-[11px] cursor-pointer group min-w-0">
+            class="w-full flex flex-wrap items-center justify-between gap-2 text-xs cursor-pointer group min-w-0">
             <span class="font-semibold flex items-center gap-1.5 min-w-0 group-hover:text-blue-400 transition" style="color: var(--text-secondary)">
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isWeeksOpen ? '' : '-rotate-90'}" style="color: var(--text-muted)"></i>
-              <span class="truncate">Divided Weeks &middot; <span class="mono-num">${paidCount}/${slots.length} paid</span></span>
+              <span class="truncate">Per-Allocation Savings Tracker &middot; <span class="mono-num">${paidCount}/${slots.length} saved</span></span>
             </span>
           </button>
           <div class="accordion-content ${isWeeksOpen ? 'open' : ''}">
-            <div class="accordion-inner pt-2">
-              <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2 debt-divided-weeks-grid">
+            <div class="accordion-inner pt-2.5">
+              <div class="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-0.5 debt-divided-weeks-grid">
                 ${tilesHtml}
               </div>
             </div>
@@ -10100,12 +10426,17 @@ npm run dist</div>
     function buildDebtCardHTML(d, mode) {
       const m = calculateDebtMetrics(d);
       const slots = getDebtInstallmentSchedule(d);
-      const dueFormatted = formatRangeLabel(d.dueDate, d.dueDate);
+      const dueFormatted = formatRangeLabel(m.finalDueDate, m.finalDueDate);
+      const firstDueFormatted = formatCompactRangeLabel(m.firstDueDate, m.firstDueDate);
       const startFormatted = formatCompactRangeLabel(d.startDate, d.startDate);
       const isEditingLocked = mode === 'locked' && editingLockedDebtIds.has(d.id);
       const effectiveDebtBank = resolveDebtItemBank(d);
-      const debtBankPillCls = getBankPillClass(effectiveDebtBank);
+      const bankDisplayName = getBankDisplayName(effectiveDebtBank);
       const inheritLabel = `Follow Debt Wallet (${getBankDisplayName(getEffectiveDefaultDebtBank())})`;
+
+      const planMetaText = m.installmentMonths > 1
+        ? `${m.installmentMonths} mos${m.interestRate > 0 ? ` @ ${m.interestRate}%${m.interestMode === 'total' ? ' total' : '/mo'}` : ''} · Due ${m.dueDayOrdinal} monthly`
+        : `${m.interestRate > 0 ? `${m.interestRate}% interest · ` : ''}Due ${dueFormatted}`;
 
       if (mode === 'paid') {
         return `
@@ -10114,10 +10445,9 @@ npm run dist</div>
               <div class="flex items-center gap-1.5 min-w-0">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
                 <span class="text-xs font-bold line-through truncate">${escapeHtml(d.label || d.provider)}</span>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold max-w-[90px] truncate shrink-0 ${debtBankPillCls}">${escapeHtml(getBankDisplayName(effectiveDebtBank))}</span>
               </div>
               <div class="text-[11px] mt-0.5 mono-num truncate" style="color: var(--text-muted)">
-                ${formatPHP(m.total)} &middot; ${m.totalWeeks}/${m.totalWeeks} wks &middot; Due ${dueFormatted}
+                ${escapeHtml(bankDisplayName)} &middot; ${formatPHP(m.total)} &middot; ${m.totalWeeks}/${m.totalWeeks} allocs
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0 ml-auto">
@@ -10140,32 +10470,31 @@ npm run dist</div>
         if (!isAllocatingNow) {
           const isScheduledOpen = expandedScheduledLockedDebtIds.has(d.id);
           return `
-            <div class="p-3 sm:p-3.5 rounded-xl app-subcard border border-sky-500/25 min-w-0">
+            <div class="p-3.5 rounded-xl app-subcard border border-sky-500/25 min-w-0">
               <div class="flex flex-wrap items-center justify-between gap-2 min-w-0 cursor-pointer"
                 onclick="toggleScheduledLockedDebtExpand('${d.id}')">
                 <div class="flex items-center gap-2 min-w-0 flex-1 basis-[170px]">
                   <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isScheduledOpen ? '' : '-rotate-90'}" style="color: var(--text-muted)"></i>
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                      <span class="text-xs font-bold truncate">${escapeHtml(d.label || d.provider)}</span>
-                      <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold max-w-[85px] truncate shrink-0 ${debtBankPillCls}">${escapeHtml(getBankDisplayName(effectiveDebtBank))}</span>
-                      <span class="text-[10px] font-semibold text-sky-400 whitespace-nowrap shrink-0 flex items-center gap-1" title="Locked in — weekly allocation starts on ${escapeHtml(d.startDate || '')}">
+                      <span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(d.label || d.provider)}</span>
+                      <span class="text-[11px] font-semibold text-sky-400 whitespace-nowrap shrink-0 flex items-center gap-1">
                         <i data-lucide="lock" class="w-3 h-3"></i>
                         <span>Starts ${escapeHtml(startFormatted)}</span>
                       </span>
                     </div>
-                    <div class="text-[10px] mono-num truncate mt-0.5" style="color: var(--text-muted)">
-                      Due ${dueFormatted} &middot; <span class="text-sky-400 font-semibold">${formatPHP(m.weeklyNeeded)}/wk on ${escapeHtml(startFormatted)}</span>
+                    <div class="text-[11px] mono-num truncate mt-0.5" style="color: var(--text-muted)">
+                      ${escapeHtml(bankDisplayName)} &middot; ${escapeHtml(planMetaText)} &middot; <span class="text-sky-400 font-semibold">${formatPHP(m.weeklyNeeded)}/wk</span>
                     </div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0 ml-auto" onclick="event.stopPropagation()">
-                  <button type="button" onclick="toggleEditLockedDebt('${d.id}')" title="Edit Debt Details"
-                    class="px-2 py-1 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-[10px] font-semibold transition cursor-pointer whitespace-nowrap">
+                  <button type="button" onclick="toggleEditLockedDebt('${d.id}')" title="Edit Loan Details"
+                    class="px-2.5 py-1 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">
                     Edit
                   </button>
-                  <button type="button" onclick="toggleDebtLock('${d.id}')" title="Unlock & Stage"
-                    class="px-2 py-1 rounded-lg app-card hover:border-amber-500/40 text-amber-400 text-[10px] font-semibold transition cursor-pointer whitespace-nowrap">
+                  <button type="button" onclick="toggleDebtLock('${d.id}')" title="Unlock & Pause"
+                    class="px-2.5 py-1 rounded-lg app-card hover:border-amber-500/40 text-amber-400 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">
                     Unlock
                   </button>
                 </div>
@@ -10173,18 +10502,32 @@ npm run dist</div>
 
               <div class="accordion-content ${isScheduledOpen ? 'open' : ''}">
                 <div class="accordion-inner ${isScheduledOpen ? 'pt-3 space-y-3' : ''} min-w-0">
-                  <div class="grid grid-cols-3 gap-2 py-2 border-y app-divider text-[11px] min-w-0">
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] mono-num">
+                      <span class="text-emerald-400 font-semibold">${formatPHP(m.totalSavedAll)} saved (${m.pctSaved}%)</span>
+                      <span style="color: var(--text-muted)">${formatPHP(m.deficit)} left of ${formatPHP(m.total)}</span>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-slate-500/20 overflow-hidden">
+                      <div class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: ${m.pctSaved}%"></div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2.5 border-y app-divider text-[11px] min-w-0">
                     <div class="min-w-0">
-                      <div class="text-[10px] truncate" style="color: var(--text-muted)">Total Bill</div>
-                      <div class="font-bold mono-num truncate">${formatPHP(m.total)}</div>
+                      <div class="text-[10px] truncate" style="color: var(--text-muted)">Whole Bill</div>
+                      <div class="font-bold mono-num truncate">${formatPHP(m.principal)}</div>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-[10px] truncate" style="color: var(--text-muted)">Monthly Due</div>
+                      <div class="font-bold mono-num truncate">${formatPHP(m.monthlyPayment)}/mo</div>
                     </div>
                     <div class="min-w-0">
                       <div class="text-[10px] truncate" style="color: var(--text-muted)">Cash Saved</div>
-                      <div class="font-bold text-emerald-400 mono-num truncate">${formatPHP(m.saved + m.paidViaWeeksAmount)}</div>
+                      <div class="font-bold text-emerald-400 mono-num truncate">${formatPHP(m.totalSavedAll)}</div>
                     </div>
-                    <div class="min-w-0 text-right">
-                      <div class="text-[10px] truncate" style="color: var(--text-muted)">Remaining</div>
-                      <div class="font-bold text-rose-400 mono-num truncate">${formatPHP(m.deficit)}</div>
+                    <div class="min-w-0 sm:text-right">
+                      <div class="text-[10px] truncate" style="color: var(--text-muted)">Starts ${escapeHtml(startFormatted)}</div>
+                      <div class="font-bold text-sky-400 mono-num truncate">${formatPHP(m.weeklyNeeded)}/wk</div>
                     </div>
                   </div>
 
@@ -10196,7 +10539,7 @@ npm run dist</div>
                       <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
                       <span>Mark All Paid</span>
                     </button>
-                    <span class="text-[11px] font-bold text-sky-400 mono-num whitespace-nowrap ml-auto">Starts ${escapeHtml(startFormatted)} (${formatPHP(m.weeklyNeeded)}/wk)</span>
+                    <span class="text-[11px] font-bold text-sky-400 mono-num whitespace-nowrap ml-auto">Final Due ${dueFormatted}</span>
                   </div>
                 </div>
               </div>
@@ -10205,58 +10548,74 @@ npm run dist</div>
         }
 
         return `
-          <div class="p-3.5 sm:p-4 rounded-xl app-subcard space-y-3 min-w-0">
+          <div class="p-4 rounded-xl app-subcard space-y-3 min-w-0">
             <div class="flex flex-wrap items-start justify-between gap-2 min-w-0">
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
                   <span class="text-sm font-bold truncate">${escapeHtml(d.label || d.provider)}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold max-w-[100px] truncate shrink-0 ${debtBankPillCls}">${escapeHtml(getBankDisplayName(effectiveDebtBank))}</span>
-                  <span class="text-[10px] font-semibold text-amber-400 whitespace-nowrap shrink-0 flex items-center gap-1">
+                  <span class="text-[11px] font-semibold text-amber-400 whitespace-nowrap shrink-0 flex items-center gap-1">
                     <i data-lucide="lock" class="w-3 h-3"></i>
                     <span>Locked</span>
                   </span>
                 </div>
-                <div class="text-[11px] mt-0.5 mono-num truncate" style="color: var(--text-secondary)">
-                  Due <strong class="text-rose-400">${dueFormatted}</strong> &middot; ${m.weeksRemaining} wk${m.weeksRemaining > 1 ? 's' : ''} from ${startFormatted}
+                <div class="text-[11px] mono-num truncate" style="color: var(--text-secondary)">
+                  ${escapeHtml(bankDisplayName)} &middot; ${escapeHtml(planMetaText)}
                 </div>
               </div>
-              <div class="flex items-center gap-1 shrink-0 ml-auto">
-                <button type="button" onclick="toggleEditLockedDebt('${d.id}')" title="Edit Debt Details"
+              <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                <button type="button" onclick="toggleEditLockedDebt('${d.id}')" title="Edit Loan Details"
                   class="px-2.5 py-1 rounded-lg app-card hover:border-blue-500/40 text-blue-400 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">
                   Edit
                 </button>
-                <button type="button" onclick="toggleDebtLock('${d.id}')" title="Unlock & Stage"
+                <button type="button" onclick="toggleDebtLock('${d.id}')" title="Unlock & Pause"
                   class="px-2.5 py-1 rounded-lg app-card hover:border-amber-500/40 text-amber-400 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap">
                   Unlock
                 </button>
               </div>
             </div>
 
-            <!-- Minimalist Hairline Financial Row -->
-            <div class="grid grid-cols-3 gap-2 py-2 border-y app-divider text-[11px] min-w-0">
+            <!-- Savings Monitoring Progress Bar -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] mono-num">
+                <span class="text-emerald-400 font-semibold">${formatPHP(m.totalSavedAll)} saved (${m.pctSaved}%)</span>
+                <span style="color: var(--text-muted)">${formatPHP(m.deficit)} remaining of ${formatPHP(m.total)}</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-slate-500/20 overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: ${m.pctSaved}%"></div>
+              </div>
+            </div>
+
+            <!-- Structured Financial Metrics Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2.5 border-y app-divider text-[11px] min-w-0">
               <div class="min-w-0">
-                <div class="text-[10px] truncate" style="color: var(--text-muted)">Total Bill</div>
-                <div class="font-bold mono-num truncate">${formatPHP(m.total)}</div>
+                <div class="text-[10px] truncate" style="color: var(--text-muted)">Whole Bill${m.totalInterest > 0 ? ' (+Int)' : ''}</div>
+                <div class="font-bold mono-num truncate">${formatPHP(m.principal)}${m.totalInterest > 0 ? ` <span class="text-[10px] font-medium" style="color:var(--text-muted)">→ ${formatPHP(m.total)}</span>` : ''}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] truncate" style="color: var(--text-muted)">Monthly Due</div>
+                <div class="font-bold mono-num truncate">${formatPHP(m.monthlyPayment)}/mo</div>
               </div>
               <div class="min-w-0">
                 <div class="text-[10px] truncate" style="color: var(--text-muted)">Cash Saved</div>
-                <div class="font-bold text-emerald-400 mono-num truncate">${formatPHP(m.saved + m.paidViaWeeksAmount)}</div>
+                <div class="font-bold text-emerald-400 mono-num truncate">${formatPHP(m.totalSavedAll)}</div>
               </div>
-              <div class="min-w-0 text-right">
-                <div class="text-[10px] truncate" style="color: var(--text-muted)">Remaining</div>
-                <div class="font-bold text-rose-400 mono-num truncate">${formatPHP(m.deficit)}</div>
+              <div class="min-w-0 sm:text-right">
+                <div class="text-[10px] truncate" style="color: var(--text-muted)">Weekly Alloc.</div>
+                <div class="font-extrabold text-amber-400 mono-num truncate">${formatPHP(m.weeklyNeeded)}/wk</div>
               </div>
             </div>
 
             ${buildDividedWeeksScheduleHTML(d, slots, true)}
 
-            <div class="flex flex-wrap items-center justify-between pt-2 border-t app-divider gap-2">
+            <div class="flex flex-wrap items-center justify-between pt-2 border-t app-divider gap-2 text-[11px]">
               <button type="button" onclick="toggleDebtPaid('${d.id}')"
-                class="text-[11px] font-semibold text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                class="font-semibold text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
                 <span>Mark All Paid</span>
               </button>
-              <span class="text-xs font-extrabold text-amber-400 mono-num whitespace-nowrap ml-auto">${formatPHP(m.weeklyNeeded)}/wk</span>
+              <span class="mono-num whitespace-nowrap ml-auto" style="color: var(--text-secondary)">
+                Start ${escapeHtml(startFormatted)} &middot; Final Due <strong class="text-rose-400">${dueFormatted}</strong>
+              </span>
             </div>
           </div>
         `;
@@ -10264,9 +10623,12 @@ npm run dist</div>
 
       const borderClass = isEditingLocked ? 'border-blue-500/45' : 'border-dashed border-slate-500/40';
       const isStagedOpen = isEditingLocked || expandedStagedDebtIds.has(d.id);
+      const monthOptionsHtml = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(num =>
+        `<option value="${num}" ${m.installmentMonths === num ? 'selected' : ''}>${num} Month${num > 1 ? 's' : ''}${num === 1 ? ' (Direct)' : ''}</option>`
+      ).join('');
 
       return `
-        <div class="p-3 sm:p-3.5 rounded-xl app-subcard border ${borderClass} min-w-0">
+        <div class="p-3.5 rounded-xl app-subcard border ${borderClass} min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 min-w-0 ${isEditingLocked ? '' : 'cursor-pointer'}"
             ${isEditingLocked ? '' : `onclick="toggleStagedDebtExpand('${d.id}')"`}>
             <div class="flex items-center gap-2 min-w-0 flex-1 basis-[150px]">
@@ -10277,29 +10639,28 @@ npm run dist</div>
                 <input type="text" value="${escapeHtml(d.label || d.provider)}"
                   onclick="event.stopPropagation()"
                   onchange="updateDebtField('${d.id}', 'label', this.value)"
-                  class="text-xs font-bold bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none min-w-0 flex-1" />
+                  class="text-xs sm:text-sm font-bold bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none min-w-0 flex-1" />
               ` : `
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-xs font-bold truncate">${escapeHtml(d.label || d.provider)}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold max-w-[85px] truncate shrink-0 ${debtBankPillCls}">${escapeHtml(getBankDisplayName(effectiveDebtBank))}</span>
+                    <span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(d.label || d.provider)}</span>
                   </div>
-                  <div class="text-[10px] mono-num truncate" style="color: var(--text-muted)">
-                    Due ${dueFormatted} &middot; <span class="text-amber-400 font-semibold">${formatPHP(m.weeklyNeeded)}/wk</span>
+                  <div class="text-[11px] mono-num truncate" style="color: var(--text-muted)">
+                    ${escapeHtml(bankDisplayName)} &middot; ${escapeHtml(planMetaText)} &middot; <span class="text-amber-400 font-semibold">${formatPHP(m.weeklyNeeded)}/wk</span>
                   </div>
                 </div>
               `}
             </div>
-            <div class="flex items-center gap-1 shrink-0 ml-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-1.5 shrink-0 ml-auto" onclick="event.stopPropagation()">
               ${isEditingLocked ? `
                 <button type="button" onclick="toggleEditLockedDebt('${d.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
+                  class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
                   <i data-lucide="check" class="w-3 h-3"></i>
                   <span>Done</span>
                 </button>
               ` : `
                 <button type="button" onclick="toggleDebtLock('${d.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
+                  class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap">
                   <i data-lucide="lock" class="w-3 h-3"></i>
                   <span>Lock In</span>
                 </button>
@@ -10312,47 +10673,73 @@ npm run dist</div>
           </div>
 
           <div class="accordion-content ${isStagedOpen ? 'open' : ''}">
-            <div class="accordion-inner ${isStagedOpen ? 'pt-2.5' : ''} space-y-2.5 min-w-0">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] min-w-0">
+            <div class="accordion-inner ${isStagedOpen ? 'pt-3' : ''} space-y-3 min-w-0">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] min-w-0">
                 <div class="min-w-0">
-                  <span class="block text-[9px] uppercase mb-0.5" style="color: var(--text-muted)">Total Bill</span>
+                  <span class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted)">Whole Bill (Principal)</span>
                   <div class="relative min-w-0">
-                    <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-500">₱</span>
-                    <input type="text" inputmode="decimal" value="${d.totalBill}"
-                      onchange="updateDebtField('${d.id}', 'totalBill', this.value)"
-                      class="w-full pl-5 pr-2 py-1.5 rounded-lg app-input text-xs font-bold mono-num" />
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-500">₱</span>
+                    <input type="text" inputmode="decimal" value="${m.principal}"
+                      onchange="updateDebtField('${d.id}', 'principalAmount', this.value)"
+                      class="w-full pl-6 pr-2 py-1.5 rounded-lg app-input text-xs font-bold mono-num" />
                   </div>
                 </div>
                 <div class="min-w-0">
-                  <span class="block text-[9px] uppercase mb-0.5" style="color: var(--text-muted)">Cash Saved</span>
+                  <span class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted)">Cash Saved (Direct)</span>
                   <div class="relative min-w-0">
-                    <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-500">₱</span>
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-500">₱</span>
                     <input type="text" inputmode="decimal" value="${d.cashSaved}"
                       onchange="updateDebtField('${d.id}', 'cashSaved', this.value)"
-                      class="w-full pl-5 pr-2 py-1.5 rounded-lg app-input text-xs font-bold text-emerald-400 mono-num" />
+                      class="w-full pl-6 pr-2 py-1.5 rounded-lg app-input text-xs font-bold text-emerald-400 mono-num" />
                   </div>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] min-w-0">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] min-w-0">
                 <div class="min-w-0">
-                  <span class="block text-[9px] uppercase mb-0.5" style="color: var(--text-muted)">Start Date</span>
-                  <input type="date" value="${d.startDate}"
-                    onchange="updateDebtField('${d.id}', 'startDate', this.value)"
-                    class="w-full px-2 py-1.5 rounded-lg app-input text-[11px] font-semibold" />
+                  <span class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted)">Installment Plan</span>
+                  <select onchange="updateDebtField('${d.id}', 'installmentMonths', this.value)"
+                    class="w-full px-2.5 py-1.5 rounded-lg app-input text-xs font-semibold cursor-pointer">
+                    ${monthOptionsHtml}
+                  </select>
                 </div>
                 <div class="min-w-0">
-                  <span class="block text-[9px] uppercase mb-0.5" style="color: var(--text-muted)">Due Date</span>
-                  <input type="date" value="${d.dueDate}"
-                    onchange="updateDebtField('${d.id}', 'dueDate', this.value)"
-                    class="w-full px-2 py-1.5 rounded-lg app-input text-[11px] font-semibold" />
+                  <span class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted)">Interest Rate</span>
+                  <div class="flex items-center gap-1.5">
+                    <div class="relative flex-1 min-w-0">
+                      <input type="text" inputmode="decimal" value="${m.interestRate}"
+                        onchange="updateDebtField('${d.id}', 'interestRate', this.value)"
+                        class="w-full pl-2.5 pr-6 py-1.5 rounded-lg app-input text-xs font-bold mono-num" />
+                      <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-500">%</span>
+                    </div>
+                    <select onchange="updateDebtField('${d.id}', 'interestMode', this.value)"
+                      class="px-2 py-1.5 rounded-lg app-input text-[11px] font-semibold cursor-pointer shrink-0">
+                      <option value="monthly" ${m.interestMode === 'monthly' ? 'selected' : ''}>/ mo</option>
+                      <option value="total" ${m.interestMode === 'total' ? 'selected' : ''}>total</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] min-w-0">
+                <div class="min-w-0">
+                  <span class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted)">First Monthly Due (Every ${m.dueDayOrdinal})</span>
+                  <input type="date" value="${m.firstDueDate}"
+                    onchange="updateDebtField('${d.id}', 'firstDueDate', this.value)"
+                    class="w-full px-2.5 py-1.5 rounded-lg app-input text-xs font-semibold" />
+                </div>
+                <div class="min-w-0">
+                  <span class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted)">Start of Allocation</span>
+                  <input type="date" value="${d.startDate}"
+                    onchange="updateDebtField('${d.id}', 'startDate', this.value)"
+                    class="w-full px-2.5 py-1.5 rounded-lg app-input text-xs font-semibold" />
                 </div>
               </div>
 
               <div class="min-w-0 text-[11px]">
-                <span class="block text-[9px] uppercase mb-0.5" style="color: var(--text-muted)">Bank / Wallet Allocation</span>
+                <span class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted)">Bank / Wallet Allocation</span>
                 <select onchange="updateDebtField('${d.id}', 'bank', this.value)"
-                  class="w-full px-2 py-1.5 rounded-lg app-input text-[11px] font-semibold cursor-pointer">
+                  class="w-full px-2.5 py-1.5 rounded-lg app-input text-xs font-semibold cursor-pointer">
                   ${buildBankSelectOptionsHtml(d.bank || '', { inheritLabel })}
                 </select>
               </div>
@@ -10361,11 +10748,13 @@ npm run dist</div>
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t app-divider text-[11px]">
                 <button type="button" onclick="toggleDebtPaid('${d.id}')"
-                  class="text-[11px] font-semibold text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                  class="font-semibold text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap">
                   <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
                   <span>Mark All Paid</span>
                 </button>
-                <span class="font-bold text-amber-400 mono-num whitespace-nowrap ml-auto">${formatPHP(m.weeklyNeeded)} / wk</span>
+                <span class="font-bold text-amber-400 mono-num whitespace-nowrap ml-auto">
+                  Total ${formatPHP(m.total)} &middot; ${formatPHP(m.weeklyNeeded)}/wk
+                </span>
               </div>
             </div>
           </div>
@@ -10378,12 +10767,12 @@ npm run dist</div>
       recalculateDebtsWeekly(false);
       initAddDebtFormDates(false);
 
+      const todayIso = getLocalTodayISO();
       const debts = appState.debts || [];
       const activeLocked = debts.filter(d => d.locked && !d.paid);
-      const totalSaved = activeLocked.reduce((acc, d) => {
-        const m = calculateDebtMetrics(d);
-        return acc + m.saved + m.paidViaWeeksAmount;
-      }, 0);
+      const allocatingCount = activeLocked.filter(d => isDebtAllocationActive(d, todayIso)).length;
+      const scheduledCount = Math.max(0, activeLocked.length - allocatingCount);
+      const totalSaved = activeLocked.reduce((acc, d) => acc + calculateDebtMetrics(d).totalSavedAll, 0);
       const totalDeficit = activeLocked.reduce((acc, d) => acc + calculateDebtMetrics(d).deficit, 0);
       const totalWeekly = Number(((Number(appState.spaylaterWeekly) || 0) + (Number(appState.sloanWeekly) || 0)).toFixed(2));
 
@@ -10410,12 +10799,40 @@ npm run dist</div>
       }
 
       document.getElementById('debts-overview-count').textContent = String(activeLocked.length);
+      const subEl = document.getElementById('debts-overview-sub');
+      if (subEl) {
+        subEl.textContent = `${allocatingCount} active · ${scheduledCount} scheduled`;
+      }
       document.getElementById('debts-overview-saved').textContent = formatPHP(totalSaved);
       document.getElementById('debts-overview-deficit').textContent = formatPHP(totalDeficit);
       document.getElementById('debts-overview-weekly').textContent = `${formatPHP(totalWeekly)}/wk`;
 
       document.getElementById('spaylater-panel-total').textContent = `${formatPHP(appState.spaylaterWeekly)}/wk`;
       document.getElementById('sloan-panel-total').textContent = `${formatPHP(appState.sloanWeekly)}/wk`;
+
+      // Provider filter tabs & column visibility
+      const filterMap = {
+        all: 'debts-filter-all',
+        SPaylater: 'debts-filter-spaylater',
+        SLoan: 'debts-filter-sloan'
+      };
+      Object.entries(filterMap).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = debtsProviderFilter === key
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold opacity-75 hover:opacity-100 transition cursor-pointer whitespace-nowrap';
+      });
+      const colsGrid = document.getElementById('debts-columns-grid');
+      const colSpay = document.getElementById('debts-col-spaylater');
+      const colSloan = document.getElementById('debts-col-sloan');
+      if (colsGrid) {
+        colsGrid.className = debtsProviderFilter === 'all'
+          ? 'grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start min-w-0'
+          : 'grid grid-cols-1 gap-4 sm:gap-5 items-start min-w-0';
+      }
+      if (colSpay) colSpay.classList.toggle('hidden', debtsProviderFilter === 'SLoan');
+      if (colSloan) colSloan.classList.toggle('hidden', debtsProviderFilter === 'SPaylater');
 
       const sortByDue = (a, b) => String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
 
@@ -10429,12 +10846,12 @@ npm run dist</div>
 
       document.getElementById('debts-spaylater-list').innerHTML = spayLocked.length
         ? spayLocked.map(d => buildDebtCardHTML(d, 'locked')).join('')
-        : `<div class="p-3 rounded-xl app-subcard text-center text-xs" style="color: var(--text-muted)">No locked SPaylater bills.</div>`;
+        : `<div class="p-4 rounded-xl app-subcard text-center text-xs" style="color: var(--text-muted)">No locked SPaylater loans or bills yet. Click <strong>Add Loan / Debt</strong> above to add one.</div>`;
 
       document.getElementById('spaylater-staged-count').textContent = String(spayStaged.length);
       document.getElementById('debts-spaylater-staged-list').innerHTML = spayStaged.length
         ? spayStaged.map(d => buildDebtCardHTML(d, 'staged')).join('')
-        : `<div class="p-2.5 rounded-xl app-subcard text-center text-[11px]" style="color: var(--text-muted)">No advance SPaylater bills staged.</div>`;
+        : `<div class="p-2.5 rounded-xl app-subcard text-center text-[11px]" style="color: var(--text-muted)">No unlocked / paused SPaylater items.</div>`;
 
       const spayPaidWrap = document.getElementById('debts-spaylater-paid-wrapper');
       if (spayPaid.length > 0) {
@@ -10447,12 +10864,12 @@ npm run dist</div>
 
       document.getElementById('debts-sloan-list').innerHTML = sloanLocked.length
         ? sloanLocked.map(d => buildDebtCardHTML(d, 'locked')).join('')
-        : `<div class="p-3 rounded-xl app-subcard text-center text-xs" style="color: var(--text-muted)">No locked SLoan bills.</div>`;
+        : `<div class="p-4 rounded-xl app-subcard text-center text-xs" style="color: var(--text-muted)">No locked SLoan installments yet. Click <strong>Add Loan / Debt</strong> above to add one.</div>`;
 
       document.getElementById('sloan-staged-count').textContent = String(sloanStaged.length);
       document.getElementById('debts-sloan-staged-list').innerHTML = sloanStaged.length
         ? sloanStaged.map(d => buildDebtCardHTML(d, 'staged')).join('')
-        : `<div class="p-2.5 rounded-xl app-subcard text-center text-[11px]" style="color: var(--text-muted)">No advance SLoan bills staged.</div>`;
+        : `<div class="p-2.5 rounded-xl app-subcard text-center text-[11px]" style="color: var(--text-muted)">No unlocked / paused SLoan items.</div>`;
 
       const sloanPaidWrap = document.getElementById('debts-sloan-paid-wrapper');
       if (sloanPaid.length > 0) {
