@@ -1617,6 +1617,31 @@
           <span class="text-xs font-semibold text-amber-400 whitespace-nowrap shrink-0">View</span>
         </button>
 
+        <!-- Minimalist Debt-Free Coach & Graduation Roadmap -->
+        <div id="debt-coach-card" class="app-card rounded-2xl overflow-hidden min-w-0">
+          <button type="button" onclick="toggleDebtCoachOpen()"
+            class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-500/[0.03] transition cursor-pointer min-w-0">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <div class="w-8 h-8 rounded-xl doom-brass-surface flex items-center justify-center shrink-0">
+                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-semibold truncate">Debt-Free Before Graduation</div>
+                <div id="debt-coach-summary-line" class="text-xs truncate mono-num" style="color: var(--text-muted)">
+                  Set your graduation date for a step-by-step payoff plan
+                </div>
+              </div>
+            </div>
+            <i id="debt-coach-chev" data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 shrink-0" style="color: var(--text-muted)"></i>
+          </button>
+
+          <div id="debt-coach-body-wrap" class="accordion-content open">
+            <div class="accordion-inner">
+              <div id="debt-coach-body" class="px-4 sm:px-5 pb-4 pt-2 border-t app-divider space-y-4 min-w-0"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Quiet Filter Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 min-w-0">
           <div class="inline-flex items-center gap-1 p-1 rounded-xl app-card" role="group" aria-label="Filter Debts">
@@ -3272,6 +3297,30 @@
           </div>
         </div>
 
+        <!-- Installment Plan & Sequential Queue -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <label for="debt-modal-installments" class="block text-xs font-medium" style="color: var(--text-secondary)">Installment Plan</label>
+            <select id="debt-modal-installments" onchange="updateDebtModalPreview()"
+              class="w-full px-3 py-2.5 rounded-xl app-input text-xs sm:text-sm font-medium cursor-pointer">
+              <option value="1">1 mo (Full Bill)</option>
+              <option value="2">2 months</option>
+              <option value="3">3 months</option>
+              <option value="4">4 months</option>
+              <option value="6">6 months</option>
+              <option value="9">9 months</option>
+              <option value="12">12 months</option>
+            </select>
+          </div>
+          <div class="space-y-1.5 min-w-0">
+            <label for="debt-modal-queue-after" class="block text-xs font-medium" style="color: var(--text-secondary)">Wait Until Paid <span class="opacity-60">(optional)</span></label>
+            <select id="debt-modal-queue-after" onchange="updateDebtModalPreview()"
+              class="w-full px-3 py-2.5 rounded-xl app-input text-xs sm:text-sm font-medium cursor-pointer">
+              <option value="">None — start on schedule</option>
+            </select>
+          </div>
+        </div>
+
         <!-- Allocation Phase: Start Date & Due Date -->
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1.5 min-w-0">
@@ -3280,7 +3329,7 @@
               class="w-full px-3 py-2.5 rounded-xl app-input text-xs sm:text-sm font-medium" />
           </div>
           <div class="space-y-1.5 min-w-0">
-            <label for="debt-modal-due" class="block text-xs font-medium" style="color: var(--text-secondary)">Due Date</label>
+            <label id="debt-modal-due-label" for="debt-modal-due" class="block text-xs font-medium" style="color: var(--text-secondary)">Due Date</label>
             <input id="debt-modal-due" type="date" onchange="updateDebtModalPreview()"
               class="w-full px-3 py-2.5 rounded-xl app-input text-xs sm:text-sm font-medium" />
           </div>
@@ -4019,6 +4068,8 @@ npm run dist</div>
         tightWeekModeActive: false,
         tightWeekBackup: null,
         debtBank: '',
+        debtFreeGoalDate: '',
+        debtCoachStrategy: 'snowball',
         spaylaterWeekly: 0,
         sloanWeekly: 0,
         otherDebtsWeekly: 0,
@@ -6968,15 +7019,21 @@ npm run dist</div>
         merged.masterVariableCategories = JSON.parse(JSON.stringify(merged.variableCategories));
       }
       if (!Array.isArray(merged.debts)) merged.debts = [];
+      merged.debtFreeGoalDate = typeof p.debtFreeGoalDate === 'string' ? p.debtFreeGoalDate : (merged.debtFreeGoalDate || '');
+      merged.debtCoachStrategy = p.debtCoachStrategy === 'avalanche' ? 'avalanche' : 'snowball';
       const todayIsoForDebts = getLocalTodayISO();
       merged.debts = merged.debts.map(d => {
+        const instMonths = Math.max(1, Math.min(12, Math.round(Number(d.installmentMonths) || 1)));
+        const paidInst = Math.max(0, Math.min(instMonths - (d.paid ? 0 : 1), Math.round(Number(d.paidInstallments) || 0)));
         const nextDebt = {
           ...d,
           provider: String(d.provider || 'SPaylater').trim() || 'SPaylater',
           sourceName: String(d.sourceName || '').trim(),
           bank: typeof d.bank === 'string' ? d.bank : '',
           principalAmount: d.principalAmount !== undefined ? Math.max(0, Number(d.principalAmount) || 0) : Math.max(0, Number(d.totalBill) || 0),
-          installmentMonths: Math.max(1, Math.min(12, Math.round(Number(d.installmentMonths) || 1))),
+          installmentMonths: instMonths,
+          paidInstallments: d.paid ? instMonths : paidInst,
+          queueAfterDebtId: typeof d.queueAfterDebtId === 'string' ? d.queueAfterDebtId.trim() : '',
           interestRate: Math.max(0, Number(d.interestRate) || 0),
           interestMode: d.interestMode === 'total' ? 'total' : 'monthly',
           firstDueDate: String(d.firstDueDate || d.dueDate || ''),
@@ -9765,7 +9822,9 @@ npm run dist</div>
       }
     }
 
-    // ==================== MINIMALIST DEBTS ENGINE ====================
+    // ==================== MINIMALIST DEBTS, SEQUENTIAL INSTALLMENTS & GRADUATION COACH ENGINE ====================
+    let debtCoachOpen = true;
+
     function getDebtDisplayProvider(debt) {
       if (!debt) return 'Other';
       const p = String(debt.provider || '').trim();
@@ -9782,10 +9841,35 @@ npm run dist</div>
       return 'Other';
     }
 
+    function getDebtQueueInfo(debt) {
+      if (!debt || debt.paid || !debt.queueAfterDebtId) {
+        return { isQueued: false, waitingFor: null };
+      }
+      const target = (appState.debts || []).find(item => item.id === debt.queueAfterDebtId && item.id !== debt.id);
+      if (!target || target.paid) {
+        return { isQueued: false, waitingFor: null };
+      }
+      return { isQueued: true, waitingFor: target };
+    }
+
+    function wouldCreateDebtQueueCycle(debtId, targetId) {
+      if (!debtId || !targetId) return false;
+      if (debtId === targetId) return true;
+      const visited = new Set([debtId]);
+      let cursor = targetId;
+      while (cursor) {
+        if (visited.has(cursor)) return true;
+        visited.add(cursor);
+        const found = (appState.debts || []).find(d => d.id === cursor);
+        cursor = found && found.queueAfterDebtId ? found.queueAfterDebtId : '';
+      }
+      return false;
+    }
+
     function getDebtDaysUntilDue(debt, todayIso = getLocalTodayISO()) {
       if (!debt || debt.paid) return null;
       const m = calculateDebtMetrics(debt);
-      const targetIso = m.finalDueDate || debt.dueDate || debt.firstDueDate;
+      const targetIso = m.activeBillDueDate || m.finalDueDate || debt.dueDate || debt.firstDueDate;
       if (!targetIso) return null;
       return Math.round((parseISODateLocal(targetIso) - parseISODateLocal(todayIso)) / 86400000);
     }
@@ -9801,7 +9885,7 @@ npm run dist</div>
 
     function getDueSoonDebts(todayIso = getLocalTodayISO()) {
       return (appState.debts || [])
-        .filter(d => !d.paid)
+        .filter(d => !d.paid && !getDebtQueueInfo(d).isQueued)
         .map(d => ({ debt: d, metrics: calculateDebtMetrics(d), daysLeft: getDebtDaysUntilDue(d, todayIso) }))
         .filter(x => x.daysLeft !== null && x.daysLeft >= 1 && x.daysLeft <= 7)
         .sort((a, b) => a.daysLeft - b.daysLeft);
@@ -9809,7 +9893,7 @@ npm run dist</div>
 
     function getDueAlertDebts(todayIso = getLocalTodayISO()) {
       return (appState.debts || [])
-        .filter(d => !d.paid)
+        .filter(d => !d.paid && !getDebtQueueInfo(d).isQueued)
         .map(d => ({ debt: d, metrics: calculateDebtMetrics(d), daysLeft: getDebtDaysUntilDue(d, todayIso) }))
         .filter(x => x.daysLeft !== null && x.daysLeft <= 7)
         .sort((a, b) => a.daysLeft - b.daysLeft);
@@ -9829,8 +9913,20 @@ npm run dist</div>
       const total = Number((principal + totalInterest).toFixed(2));
       const monthlyPayment = Number((total / installmentMonths).toFixed(2));
 
+      const rawPaidInst = Math.max(0, Math.round(Number(debt.paidInstallments) || 0));
+      const paidInstallments = debt.paid ? installmentMonths : Math.min(installmentMonths - 1, rawPaidInst);
+      const activeBillNumber = debt.paid ? installmentMonths : Math.min(installmentMonths, paidInstallments + 1);
+      const remainingBillsCount = debt.paid ? 0 : Math.max(1, installmentMonths - paidInstallments);
+
+      // Sequential bill logic: ONLY the active bill allocates right now
+      const currentBillAmount = installmentMonths > 1
+        ? (activeBillNumber === installmentMonths
+            ? Math.max(0, Number((total - (monthlyPayment * (installmentMonths - 1))).toFixed(2)))
+            : monthlyPayment)
+        : total;
+
       const saved = Math.max(0, Number(debt.cashSaved) || 0);
-      const initialDeficit = Math.max(0, Number((total - saved).toFixed(2)));
+      const initialDeficit = Math.max(0, Number((currentBillAmount - saved).toFixed(2)));
 
       const todayIso = getLocalTodayISO();
       const startIso = String(debt.startDate || todayIso);
@@ -9838,10 +9934,13 @@ npm run dist</div>
       const finalDueDate = installmentMonths > 1
         ? addMonthsISO(firstDueDate, installmentMonths - 1)
         : String(debt.dueDate || firstDueDate);
+      const activeBillDueDate = installmentMonths > 1
+        ? addMonthsISO(firstDueDate, paidInstallments)
+        : String(debt.dueDate || firstDueDate);
 
       const start = parseISODateLocal(startIso);
-      const due = parseISODateLocal(finalDueDate);
-      const diffDays = Math.max(1, Math.round((due - start) / 86400000));
+      const billDue = parseISODateLocal(activeBillDueDate);
+      const diffDays = Math.max(1, Math.round((billDue - start) / 86400000));
       const totalWeeks = Math.max(1, Math.round(diffDays / 7));
       const dueDayOrdinal = getOrdinalSuffix(parseISODateLocal(firstDueDate).getDate());
 
@@ -9863,14 +9962,25 @@ npm run dist</div>
         ? 0
         : baseWeeklyInstallment;
 
+      const priorBillsPaidAmt = Math.min(total, Number((paidInstallments * monthlyPayment).toFixed(2)));
       const totalSavedAll = debt.paid
         ? total
-        : Math.min(total, Number((saved + paidViaWeeksAmount).toFixed(2)));
+        : Math.min(total, Number((priorBillsPaidAmt + saved + paidViaWeeksAmount).toFixed(2)));
+      const totalRemainingAllBills = debt.paid
+        ? 0
+        : Math.max(0, Number((total - totalSavedAll).toFixed(2)));
       const pctSaved = total > 0 ? Math.min(100, Math.round((totalSavedAll / total) * 100)) : 0;
+      const billSavedAmt = debt.paid ? currentBillAmount : Math.min(currentBillAmount, Number((saved + paidViaWeeksAmount).toFixed(2)));
 
       return {
         principal,
         installmentMonths,
+        paidInstallments,
+        activeBillNumber,
+        remainingBillsCount,
+        currentBillAmount,
+        billSavedAmt,
+        activeBillDueDate,
         interestRate,
         interestMode,
         totalInterest,
@@ -9881,6 +9991,7 @@ npm run dist</div>
         total,
         saved,
         totalSavedAll,
+        totalRemainingAllBills,
         pctSaved,
         initialDeficit,
         deficit,
@@ -9966,6 +10077,7 @@ npm run dist</div>
       if (d.paid && !nextPaid) {
         const mPrev = calculateDebtMetrics(d);
         d.paid = false;
+        d.paidInstallments = Math.max(0, mPrev.installmentMonths - 1);
         for (let i = 0; i < mPrev.totalWeeks; i++) {
           d.paidWeeks[i] = (i !== weekIndex);
         }
@@ -9975,6 +10087,10 @@ npm run dist</div>
 
       const mNow = calculateDebtMetrics(d);
       if (mNow.unpaidWeeksCount === 0 && mNow.totalWeeks > 0) {
+        if (mNow.installmentMonths > 1 && mNow.paidInstallments < mNow.installmentMonths - 1) {
+          advanceDebtInstallmentBill(debtId);
+          return;
+        }
         d.paid = true;
       }
 
@@ -10007,6 +10123,7 @@ npm run dist</div>
 
       debts.forEach(d => {
         if (!d || d.paid || d.locked) return;
+        if (getDebtQueueInfo(d).isQueued) return;
         const startIso = String(d.startDate || '').trim();
         if (!startIso) return;
         if (d.manuallyUnlockedOn === todayIso) return;
@@ -10049,6 +10166,7 @@ npm run dist</div>
 
     function isDebtAllocationActive(debt, todayIso = getLocalTodayISO()) {
       if (!debt || !debt.locked || debt.paid) return false;
+      if (getDebtQueueInfo(debt).isQueued) return false;
       const startIso = String(debt.startDate || '').trim();
       return !startIso || startIso <= todayIso;
     }
@@ -10121,6 +10239,21 @@ npm run dist</div>
       }
 
       const existing = editDebtId ? (appState.debts || []).find(d => d.id === editDebtId) : null;
+      const queueSel = document.getElementById('debt-modal-queue-after');
+      if (queueSel) {
+        const candidates = (appState.debts || []).filter(d =>
+          !d.paid &&
+          (!existing || (d.id !== existing.id && !wouldCreateDebtQueueCycle(existing.id, d.id)))
+        );
+        queueSel.innerHTML = `<option value="">None — start on schedule</option>` +
+          candidates.map(c => {
+            const cLabel = c.label || getDebtDisplayProvider(c);
+            const cm = calculateDebtMetrics(c);
+            return `<option value="${escapeHtml(c.id)}">After ${escapeHtml(cLabel)} (${formatPHP(cm.currentBillAmount)})</option>`;
+          }).join('');
+      }
+
+      const instSel = document.getElementById('debt-modal-installments');
       document.getElementById('debt-modal-edit-id').value = existing ? existing.id : '';
       document.getElementById('debt-modal-title').textContent = existing ? 'Edit Debt' : 'Add Debt';
       document.getElementById('debt-modal-submit-btn').textContent = existing ? 'Save Changes' : 'Save & Lock';
@@ -10136,7 +10269,9 @@ npm run dist</div>
         document.getElementById('debt-modal-total').value = m.total > 0 ? String(m.total) : '';
         document.getElementById('debt-modal-saved').value = Number(existing.cashSaved) > 0 ? String(existing.cashSaved) : '';
         document.getElementById('debt-modal-start').value = existing.startDate || todayIso;
-        document.getElementById('debt-modal-due').value = m.finalDueDate || existing.dueDate || addDaysISO(todayIso, 28);
+        document.getElementById('debt-modal-due').value = existing.firstDueDate || existing.dueDate || addDaysISO(todayIso, 28);
+        if (instSel) instSel.value = String([1, 2, 3, 4, 6, 9, 12].includes(m.installmentMonths) ? m.installmentMonths : 1);
+        if (queueSel) queueSel.value = existing.queueAfterDebtId || '';
         if (bankSel) bankSel.value = existing.bank || '';
       } else {
         const defaultProvider = debtsProviderFilter === 'SLoan'
@@ -10149,6 +10284,8 @@ npm run dist</div>
         document.getElementById('debt-modal-saved').value = '';
         document.getElementById('debt-modal-start').value = todayIso;
         document.getElementById('debt-modal-due').value = addDaysISO(todayIso, 28);
+        if (instSel) instSel.value = '1';
+        if (queueSel) queueSel.value = '';
         if (bankSel) bankSel.value = '';
       }
 
@@ -10172,12 +10309,18 @@ npm run dist</div>
       const todayIso = getLocalTodayISO();
       const total = Math.max(0, evaluateMathExpression(document.getElementById('debt-modal-total')?.value));
       const saved = Math.max(0, evaluateMathExpression(document.getElementById('debt-modal-saved')?.value));
+      const instMonths = Math.max(1, Math.min(12, parseInt(document.getElementById('debt-modal-installments')?.value || '1', 10) || 1));
+      const queueAfterId = (document.getElementById('debt-modal-queue-after')?.value || '').trim();
       const startStr = document.getElementById('debt-modal-start')?.value || todayIso;
       const dueStr = document.getElementById('debt-modal-due')?.value || addDaysISO(todayIso, 28);
 
+      const dueLbl = document.getElementById('debt-modal-due-label');
+      if (dueLbl) dueLbl.textContent = instMonths > 1 ? 'First Bill Due' : 'Due Date';
+
       const m = calculateDebtMetrics({
         principalAmount: total,
-        installmentMonths: 1,
+        installmentMonths: instMonths,
+        paidInstallments: 0,
         interestRate: 0,
         cashSaved: saved,
         startDate: startStr,
@@ -10187,16 +10330,24 @@ npm run dist</div>
 
       const metaEl = document.getElementById('debt-modal-preview-meta');
       const wkEl = document.getElementById('debt-modal-preview-weekly');
+      const queueTarget = queueAfterId ? (appState.debts || []).find(d => d.id === queueAfterId) : null;
       const daysUntilDue = Math.round((parseISODateLocal(dueStr) - parseISODateLocal(todayIso)) / 86400000);
-      const dueNote = daysUntilDue >= 1 && daysUntilDue <= 7
-        ? ` · Warning: ${daysUntilDue}d left`
-        : (startStr > todayIso ? ` · Starts ${formatCompactRangeLabel(startStr, startStr)}` : '');
 
       if (metaEl) {
-        metaEl.textContent = `${m.totalWeeks} wk${m.totalWeeks > 1 ? 's' : ''} before due${dueNote}`;
+        if (queueTarget) {
+          const qName = queueTarget.label || getDebtDisplayProvider(queueTarget);
+          metaEl.textContent = `Queued after ${qName} · ${instMonths > 1 ? `${formatPHP(m.currentBillAmount)}/bill × ${instMonths}` : `${m.totalWeeks} wk plan`}`;
+        } else if (instMonths > 1) {
+          metaEl.textContent = `Bill 1/${instMonths}: ${formatPHP(m.currentBillAmount)} over ${m.totalWeeks} wk${m.totalWeeks > 1 ? 's' : ''} (next bills wait)`;
+        } else {
+          const dueNote = daysUntilDue >= 1 && daysUntilDue <= 7
+            ? ` · Warning: ${daysUntilDue}d left`
+            : (startStr > todayIso ? ` · Starts ${formatCompactRangeLabel(startStr, startStr)}` : '');
+          metaEl.textContent = `${m.totalWeeks} wk${m.totalWeeks > 1 ? 's' : ''} before due${dueNote}`;
+        }
       }
       if (wkEl) {
-        wkEl.textContent = `${formatPHP(m.weeklyNeeded)} / wk`;
+        wkEl.textContent = queueTarget ? '₱0.00 / wk (Queued)' : `${formatPHP(m.weeklyNeeded)} / wk`;
       }
     }
 
@@ -10211,6 +10362,8 @@ npm run dist</div>
       const labelRaw = (document.getElementById('debt-modal-label')?.value || '').trim();
       const total = Math.max(0, evaluateMathExpression(document.getElementById('debt-modal-total')?.value));
       const cashSaved = Math.max(0, evaluateMathExpression(document.getElementById('debt-modal-saved')?.value));
+      const installmentMonths = Math.max(1, Math.min(12, parseInt(document.getElementById('debt-modal-installments')?.value || '1', 10) || 1));
+      const queueAfterDebtId = (document.getElementById('debt-modal-queue-after')?.value || '').trim();
       const startDate = document.getElementById('debt-modal-start')?.value || todayIso;
       const dueDate = document.getElementById('debt-modal-due')?.value || addDaysISO(todayIso, 28);
       const bank = (document.getElementById('debt-modal-bank')?.value || '').trim();
@@ -10229,6 +10382,10 @@ npm run dist</div>
         showToast('Due date should be on or after the start date.');
         return;
       }
+      if (editId && queueAfterDebtId && wouldCreateDebtQueueCycle(editId, queueAfterDebtId)) {
+        showToast('That queue creates a loop — pick an earlier debt.');
+        return;
+      }
 
       const displaySource = sourceName || provider;
       const finalLabel = labelRaw || displaySource;
@@ -10241,7 +10398,9 @@ npm run dist</div>
           existing.sourceName = sourceName;
           existing.label = finalLabel;
           existing.principalAmount = total;
-          existing.installmentMonths = 1;
+          existing.installmentMonths = installmentMonths;
+          existing.paidInstallments = Math.min(Math.max(0, existing.paidInstallments || 0), installmentMonths - 1);
+          existing.queueAfterDebtId = queueAfterDebtId;
           existing.interestRate = 0;
           existing.interestMode = 'monthly';
           existing.totalBill = total;
@@ -10261,7 +10420,9 @@ npm run dist</div>
           bank,
           label: finalLabel,
           principalAmount: total,
-          installmentMonths: 1,
+          installmentMonths,
+          paidInstallments: 0,
+          queueAfterDebtId,
           interestRate: 0,
           interestMode: 'monthly',
           totalBill: total,
@@ -10285,16 +10446,21 @@ npm run dist</div>
       syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
 
+      const qInfo = targetDebt ? getDebtQueueInfo(targetDebt) : { isQueued: false };
       const daysLeft = targetDebt ? getDebtDaysUntilDue(targetDebt, todayIso) : null;
       if (editId) {
         showToast('Debt updated.');
+      } else if (qInfo.isQueued) {
+        showToast(`${finalLabel} queued after ${qInfo.waitingFor.label || getDebtDisplayProvider(qInfo.waitingFor)}.`);
       } else if (startDate <= todayIso) {
-        showToast(`${finalLabel} added & allocating now.`);
+        showToast(installmentMonths > 1
+          ? `${finalLabel} added — Bill 1/${installmentMonths} allocating now.`
+          : `${finalLabel} added & allocating now.`);
       } else {
         showToast(`${finalLabel} saved. Allocation starts ${formatCompactRangeLabel(startDate, startDate)}.`);
       }
 
-      if (daysLeft !== null && daysLeft >= 1 && daysLeft <= 7) {
+      if (!qInfo.isQueued && daysLeft !== null && daysLeft >= 1 && daysLeft <= 7) {
         openDebtDueWarningModal(true);
       }
     }
@@ -10316,6 +10482,118 @@ npm run dist</div>
       const chev = document.getElementById('debts-paid-chev');
       if (wrap) wrap.classList.toggle('open', debtsPaidSectionOpen);
       if (chev) chev.classList.toggle('-rotate-90', !debtsPaidSectionOpen);
+    }
+
+    function toggleDebtCoachOpen() {
+      debtCoachOpen = !debtCoachOpen;
+      const wrap = document.getElementById('debt-coach-body-wrap');
+      const chev = document.getElementById('debt-coach-chev');
+      if (wrap) wrap.classList.toggle('open', debtCoachOpen);
+      if (chev) chev.classList.toggle('rotate-180', debtCoachOpen);
+    }
+
+    function updateDebtFreeGoalDate(isoVal) {
+      appState.debtFreeGoalDate = String(isoVal || '').trim();
+      persistUserData(true);
+      renderDebtCoachCard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setDebtCoachStrategy(strategy) {
+      appState.debtCoachStrategy = strategy === 'avalanche' ? 'avalanche' : 'snowball';
+      persistUserData(true);
+      renderDebtCoachCard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getOrderedDebtsForStrategy(unpaidDebts, strategy) {
+      const todayIso = getLocalTodayISO();
+      return [...unpaidDebts].sort((a, b) => {
+        const aDays = getDebtDaysUntilDue(a, todayIso);
+        const bDays = getDebtDaysUntilDue(b, todayIso);
+        const aUrgent = aDays !== null && aDays <= 7 ? 0 : 1;
+        const bUrgent = bDays !== null && bDays <= 7 ? 0 : 1;
+        if (aUrgent !== bUrgent) return aUrgent - bUrgent;
+        const ma = calculateDebtMetrics(a);
+        const mb = calculateDebtMetrics(b);
+        if (strategy === 'avalanche') {
+          if (aDays !== null && bDays !== null && aDays !== bDays) return aDays - bDays;
+          return mb.totalRemainingAllBills - ma.totalRemainingAllBills;
+        }
+        return ma.totalRemainingAllBills - mb.totalRemainingAllBills;
+      });
+    }
+
+    function applyRecommendedDebtQueue() {
+      const unpaid = (appState.debts || []).filter(d => !d.paid);
+      if (unpaid.length <= 1) {
+        showToast('Add at least 2 debts to queue them sequentially.');
+        return;
+      }
+      const strategy = appState.debtCoachStrategy === 'avalanche' ? 'avalanche' : 'snowball';
+      const ordered = getOrderedDebtsForStrategy(unpaid, strategy);
+      ordered.forEach((d, idx) => {
+        d.queueAfterDebtId = idx === 0 ? '' : ordered[idx - 1].id;
+        d.locked = true;
+      });
+      recalculateDebtsWeekly(false);
+      persistUserData(true);
+      renderDebtsPage();
+      syncLinkedViewsAfterDebtChange();
+      if (window.lucide) lucide.createIcons();
+      const firstName = ordered[0].label || getDebtDisplayProvider(ordered[0]);
+      showToast(`Queued ${ordered.length} debts — focusing on ${firstName} first.`);
+    }
+
+    function clearAllDebtQueues() {
+      (appState.debts || []).forEach(d => { d.queueAfterDebtId = ''; });
+      recalculateDebtsWeekly(false);
+      persistUserData(true);
+      renderDebtsPage();
+      syncLinkedViewsAfterDebtChange();
+      if (window.lucide) lucide.createIcons();
+      showToast('Queue cleared — all debts follow their own dates.');
+    }
+
+    function advanceDebtInstallmentBill(debtId) {
+      const d = (appState.debts || []).find(item => item.id === debtId);
+      if (!d) return;
+      const m = calculateDebtMetrics(d);
+      if (m.installmentMonths <= 1 || m.paidInstallments >= m.installmentMonths - 1) {
+        toggleDebtPaid(debtId);
+        return;
+      }
+      const todayIso = getLocalTodayISO();
+      const finishedBillNum = m.activeBillNumber;
+      d.paidInstallments = m.paidInstallments + 1;
+      d.cashSaved = 0;
+      d.paidWeeks = {};
+      d.startDate = todayIso;
+      d.locked = true;
+
+      recalculateDebtsWeekly(false);
+      recordAccountActivity('Paid Installment Bill', `${getDebtDisplayProvider(d)} (${d.label || getDebtDisplayProvider(d)}) — Bill ${finishedBillNum}/${m.installmentMonths}`, false);
+      persistUserData(true);
+      renderDebtsPage();
+      syncLinkedViewsAfterDebtChange();
+      if (window.lucide) lucide.createIcons();
+
+      const nextM = calculateDebtMetrics(d);
+      showToast(`Bill ${finishedBillNum}/${m.installmentMonths} paid! Bill ${nextM.activeBillNumber}/${nextM.installmentMonths} now allocating.`);
+    }
+
+    function undoDebtInstallmentBill(debtId) {
+      const d = (appState.debts || []).find(item => item.id === debtId);
+      if (!d || !(Number(d.paidInstallments) > 0)) return;
+      d.paidInstallments = Math.max(0, Number(d.paidInstallments) - 1);
+      d.paidWeeks = {};
+      d.cashSaved = 0;
+      recalculateDebtsWeekly(false);
+      persistUserData(true);
+      renderDebtsPage();
+      syncLinkedViewsAfterDebtChange();
+      if (window.lucide) lucide.createIcons();
+      showToast(`Moved back to Bill ${(d.paidInstallments || 0) + 1}/${d.installmentMonths || 1}.`);
     }
 
     function toggleDebtLock(debtId) {
@@ -10345,14 +10623,28 @@ npm run dist</div>
       d.paid = !d.paid;
       if (!d.paidWeeks || typeof d.paidWeeks !== 'object') d.paidWeeks = {};
       const m = calculateDebtMetrics(d);
+      const unlockedNames = [];
 
       if (d.paid) {
         d.locked = false;
+        d.paidInstallments = m.installmentMonths;
         delete d.autoLockOnStart;
         expandedDebtIds.delete(debtId);
         for (let i = 0; i < m.totalWeeks; i++) d.paidWeeks[i] = true;
+
+        // Automatically unlock any debts queued behind this one!
+        const todayIso = getLocalTodayISO();
+        (appState.debts || []).forEach(other => {
+          if (!other.paid && other.queueAfterDebtId === debtId) {
+            other.queueAfterDebtId = '';
+            other.startDate = todayIso;
+            other.locked = true;
+            unlockedNames.push(other.label || getDebtDisplayProvider(other));
+          }
+        });
       } else {
         const todayIso = getLocalTodayISO();
+        d.paidInstallments = Math.max(0, m.installmentMonths - 1);
         if (!d.startDate || d.startDate <= todayIso) d.locked = true;
         for (let i = 0; i < m.totalWeeks; i++) d.paidWeeks[i] = false;
       }
@@ -10363,14 +10655,21 @@ npm run dist</div>
       renderDebtsPage();
       syncLinkedViewsAfterDebtChange();
       if (window.lucide) lucide.createIcons();
-      showToast(d.paid ? 'Marked as paid.' : 'Debt reopened.');
+
+      if (d.paid && unlockedNames.length > 0) {
+        showToast(`Paid! Next unlocked: ${unlockedNames.join(', ')}`);
+      } else {
+        showToast(d.paid ? 'Marked as paid.' : 'Debt reopened.');
+      }
 
       if (d.paid) {
         const label = d.label || getDebtDisplayProvider(d);
         triggerPopCelebration({
           badge: 'Debt Settled',
           title: `${label} paid off!`,
-          subtitle: `${formatPHP(m.total)} settled across ${m.totalWeeks} week${m.totalWeeks > 1 ? 's' : ''}.`,
+          subtitle: unlockedNames.length > 0
+            ? `${formatPHP(m.total)} settled. ${unlockedNames[0]} now starts allocating.`
+            : `${formatPHP(m.total)} settled.`,
           icon: 'check-circle-2',
           accent: 'emerald',
           primaryBtnText: 'Done',
@@ -10384,6 +10683,10 @@ npm run dist</div>
       if (idx === -1) return;
       const removed = appState.debts[idx];
       appState.debts.splice(idx, 1);
+      // Clear references if anything was waiting on deleted debt
+      (appState.debts || []).forEach(other => {
+        if (other.queueAfterDebtId === debtId) other.queueAfterDebtId = '';
+      });
       expandedDebtIds.delete(debtId);
       recalculateDebtsWeekly(false);
       recordAccountActivity('Deleted Debt', `${getDebtDisplayProvider(removed)} (${removed.label || getDebtDisplayProvider(removed)})`, false);
@@ -10430,17 +10733,18 @@ npm run dist</div>
         const name = debt.label || src;
         const label = getDueUrgencyLabel(daysLeft);
         const isCritical = daysLeft <= 2;
-        const dueText = formatCompactRangeLabel(metrics.finalDueDate, metrics.finalDueDate);
+        const dueText = formatCompactRangeLabel(metrics.activeBillDueDate, metrics.activeBillDueDate);
+        const billTag = metrics.installmentMonths > 1 ? ` · Bill ${metrics.activeBillNumber}/${metrics.installmentMonths}` : '';
         return `
           <div class="py-3 flex items-center justify-between gap-3 min-w-0">
             <div class="min-w-0 flex-1">
               <div class="text-sm font-semibold truncate">${escapeHtml(name)}</div>
               <div class="text-xs truncate mt-0.5" style="color: var(--text-muted)">
-                ${escapeHtml(src)} &middot; Due ${escapeHtml(dueText)}
+                ${escapeHtml(src)}${billTag} &middot; Due ${escapeHtml(dueText)}
               </div>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-sm font-bold mono-num">${formatPHP(metrics.deficit > 0 ? metrics.deficit : metrics.total)}</div>
+              <div class="text-sm font-bold mono-num">${formatPHP(metrics.deficit > 0 ? metrics.deficit : metrics.currentBillAmount)}</div>
               <div class="text-[11px] font-semibold ${isCritical ? 'text-rose-400' : 'text-amber-400'}">${escapeHtml(label)}</div>
             </div>
           </div>
@@ -10468,6 +10772,147 @@ npm run dist</div>
       navigateTo('debts');
     }
 
+    // ==================== DEBT-FREE COACH & GRADUATION ROADMAP ====================
+    function renderDebtCoachCard() {
+      const sumLine = document.getElementById('debt-coach-summary-line');
+      const bodyEl = document.getElementById('debt-coach-body');
+      const wrap = document.getElementById('debt-coach-body-wrap');
+      const chev = document.getElementById('debt-coach-chev');
+      if (wrap) wrap.classList.toggle('open', debtCoachOpen);
+      if (chev) chev.classList.toggle('rotate-180', debtCoachOpen);
+      if (!bodyEl) return;
+
+      const todayIso = getLocalTodayISO();
+      const unpaid = (appState.debts || []).filter(d => !d.paid);
+      const strategy = appState.debtCoachStrategy === 'avalanche' ? 'avalanche' : 'snowball';
+      const gradDate = String(appState.debtFreeGoalDate || '').trim();
+      const totalAllRemaining = unpaid.reduce((s, d) => s + calculateDebtMetrics(d).totalRemainingAllBills, 0);
+      const currentWeekly = Number(((Number(appState.spaylaterWeekly) || 0) + (Number(appState.sloanWeekly) || 0) + (Number(appState.otherDebtsWeekly) || 0)).toFixed(2));
+      const baseIncome = getEffectiveBaseIncome();
+
+      let weeksToGrad = null;
+      let neededWeekly = null;
+      let paceGap = 0;
+      if (gradDate) {
+        const days = Math.round((parseISODateLocal(gradDate) - parseISODateLocal(todayIso)) / 86400000);
+        weeksToGrad = Math.max(1, Math.ceil(days / 7));
+        neededWeekly = totalAllRemaining > 0 ? Number((totalAllRemaining / weeksToGrad).toFixed(2)) : 0;
+        paceGap = Number((neededWeekly - currentWeekly).toFixed(2));
+      }
+
+      if (sumLine) {
+        if (unpaid.length === 0) {
+          sumLine.textContent = 'Zero unpaid debts — keep it clean until graduation!';
+        } else if (gradDate && weeksToGrad !== null) {
+          sumLine.textContent = paceGap <= 0
+            ? `${weeksToGrad} wks left · On track to graduate debt-free`
+            : `${weeksToGrad} wks left · Add ~${formatPHP(paceGap)}/wk to clear on time`;
+        } else {
+          sumLine.textContent = `${formatPHP(totalAllRemaining)} total left · Set graduation date for payoff pace`;
+        }
+      }
+
+      const ordered = getOrderedDebtsForStrategy(unpaid, strategy);
+      const activeCount = unpaid.filter(d => isDebtAllocationActive(d, todayIso)).length;
+      const queuedCount = unpaid.filter(d => getDebtQueueInfo(d).isQueued).length;
+      const urgent = getDueAlertDebts(todayIso);
+
+      const tips = [];
+      if (unpaid.length === 0) {
+        tips.push('You’re currently debt-free. Avoid opening new BNPL bills and save small wins in Goals instead.');
+      } else {
+        if (urgent.length > 0) {
+          const u = urgent[0];
+          tips.push(`Prioritize <strong>${escapeHtml(u.debt.label || getDebtDisplayProvider(u.debt))}</strong> (${getDueUrgencyLabel(u.daysLeft)}) first so you avoid late fees or penalties.`);
+        }
+        if (ordered.length > 0) {
+          const first = ordered[0];
+          const fm = calculateDebtMetrics(first);
+          const fName = first.label || getDebtDisplayProvider(first);
+          tips.push(
+            strategy === 'snowball'
+              ? `Next focus (Snowball): <strong>${escapeHtml(fName)}</strong> — smallest balance (${formatPHP(fm.totalRemainingAllBills)}) so you score a fast win and free cash sooner.`
+              : `Next focus (Avalanche): <strong>${escapeHtml(fName)}</strong> — closest due / largest balance (${formatPHP(fm.totalRemainingAllBills)}) to protect your cash flow.`
+          );
+        }
+        if (gradDate && paceGap > 1) {
+          const pctIncome = baseIncome > 0 ? Math.round((neededWeekly / baseIncome) * 100) : null;
+          tips.push(
+            `To finish before <strong>${escapeHtml(formatCompactRangeLabel(gradDate, gradDate))}</strong>, aim for <strong>${formatPHP(neededWeekly)}/wk</strong> (+${formatPHP(paceGap)}/wk above current${pctIncome !== null ? `, ~${pctIncome}% of base income` : ''}).`
+          );
+        } else if (gradDate && totalAllRemaining > 0) {
+          tips.push(`Great pace — at ${formatPHP(currentWeekly)}/wk you are on track to finish before ${escapeHtml(formatCompactRangeLabel(gradDate, gradDate))}.`);
+        }
+        if (activeCount > 1) {
+          tips.push(`You have ${activeCount} debts allocating simultaneously. Use <strong>Auto-Queue</strong> below so only 1 bill allocates at a time and the next starts after it’s paid.`);
+        }
+        if (unpaid.some(d => (Number(d.installmentMonths) || 1) > 1)) {
+          tips.push(`Multi-month installments only allocate their <strong>current bill</strong>. Once you click Pay Bill, the next month unlocks automatically.`);
+        }
+      }
+
+      bodyEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1">
+          <div class="space-y-1 flex-1 max-w-[230px]">
+            <label for="debt-grad-date-input" class="block text-[11px] font-medium" style="color: var(--text-muted)">Target Graduation Date</label>
+            <input id="debt-grad-date-input" type="date" value="${escapeHtml(gradDate)}"
+              onchange="updateDebtFreeGoalDate(this.value)"
+              class="w-full px-3 py-2 rounded-xl app-input text-xs font-semibold" />
+          </div>
+
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl app-subcard self-start sm:self-end" role="group" aria-label="Payoff Strategy">
+            <button type="button" onclick="setDebtCoachStrategy('snowball')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                strategy === 'snowball' ? 'bg-blue-600 text-white' : 'opacity-75 hover:opacity-100'
+              }">Snowball</button>
+            <button type="button" onclick="setDebtCoachStrategy('avalanche')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                strategy === 'avalanche' ? 'bg-blue-600 text-white' : 'opacity-75 hover:opacity-100'
+              }">Avalanche</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-3 border-t app-divider text-xs">
+          <div>
+            <div class="text-[11px]" style="color: var(--text-muted)">All Bills Left</div>
+            <div class="text-sm font-bold mono-num mt-0.5">${formatPHP(totalAllRemaining)}</div>
+          </div>
+          <div>
+            <div class="text-[11px]" style="color: var(--text-muted)">Weeks Left</div>
+            <div class="text-sm font-bold mono-num mt-0.5">${weeksToGrad !== null ? `${weeksToGrad} wks` : '—'}</div>
+          </div>
+          <div>
+            <div class="text-[11px]" style="color: var(--text-muted)">Target Pace</div>
+            <div class="text-sm font-bold mono-num mt-0.5 ${neededWeekly !== null && paceGap > 1 ? 'text-amber-400' : 'text-emerald-400'}">
+              ${neededWeekly !== null ? `${formatPHP(neededWeekly)}/wk` : '—'}
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-3 border-t app-divider">
+          <div class="text-[11px] font-medium" style="color: var(--text-muted)">Recommended Next Steps</div>
+          <ul class="space-y-1.5 text-xs leading-relaxed" style="color: var(--text-secondary)">
+            ${tips.slice(0, 4).map(t => `<li class="flex items-start gap-2"><span class="doom-brass-text font-bold leading-5 shrink-0">&bull;</span><span>${t}</span></li>`).join('')}
+          </ul>
+        </div>
+
+        ${unpaid.length > 1 ? `
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="applyRecommendedDebtQueue()"
+              class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+              Auto-Queue (${strategy === 'snowball' ? 'Smallest First' : 'Urgent First'})
+            </button>
+            ${queuedCount > 0 ? `
+              <button type="button" onclick="clearAllDebtQueues()"
+                class="px-3 py-2 rounded-xl app-subcard hover:text-rose-400 text-xs font-medium transition cursor-pointer whitespace-nowrap">
+                Clear Queue (${queuedCount})
+              </button>
+            ` : ''}
+          </div>
+        ` : ''}
+      `;
+    }
+
     // ==================== MINIMALIST RENDERING ====================
     function buildMinimalDebtRowHTML(d, isPaid = false) {
       const m = calculateDebtMetrics(d);
@@ -10476,9 +10921,10 @@ npm run dist</div>
       const src = getDebtDisplayProvider(d);
       const name = d.label || src;
       const bankName = getBankDisplayName(resolveDebtItemBank(d));
-      const dueShort = formatCompactRangeLabel(m.finalDueDate, m.finalDueDate);
+      const billDueShort = formatCompactRangeLabel(m.activeBillDueDate, m.activeBillDueDate);
       const startShort = formatCompactRangeLabel(d.startDate || todayIso, d.startDate || todayIso);
       const isExpanded = !isPaid && expandedDebtIds.has(d.id);
+      const qInfo = getDebtQueueInfo(d);
 
       if (isPaid) {
         return `
@@ -10486,7 +10932,7 @@ npm run dist</div>
             <div class="min-w-0 flex-1">
               <div class="text-sm font-medium line-through truncate">${escapeHtml(name)}</div>
               <div class="text-xs truncate mt-0.5 mono-num" style="color: var(--text-muted)">
-                ${escapeHtml(src)} &middot; ${formatPHP(m.total)}
+                ${escapeHtml(src)} &middot; ${m.installmentMonths > 1 ? `${m.installmentMonths} bills · ` : ''}${formatPHP(m.total)}
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -10501,23 +10947,30 @@ npm run dist</div>
         `;
       }
 
-      const daysLeft = getDebtDaysUntilDue(d, todayIso);
+      const daysLeft = qInfo.isQueued ? null : getDebtDaysUntilDue(d, todayIso);
       const urgencyLabel = getDueUrgencyLabel(daysLeft);
       const isCritical = daysLeft !== null && daysLeft <= 2;
       const isAllocatingNow = isDebtAllocationActive(d, todayIso);
 
-      const metaParts = [escapeHtml(src)];
-      if (d.label && d.label.toLowerCase() === src.toLowerCase() && metaParts.length === 1) {
-        // Avoid repeating identical label and provider
-        metaParts.length = 0;
+      const metaParts = [];
+      if (!(d.label && d.label.toLowerCase() === src.toLowerCase())) {
+        metaParts.push(escapeHtml(src));
       }
-      metaParts.push(`${formatPHP(m.total)} total`);
-      metaParts.push(`${m.totalWeeks} wk${m.totalWeeks > 1 ? 's' : ''}`);
-      metaParts.push(`Due ${escapeHtml(dueShort)}`);
-      if (!d.locked) {
-        metaParts.push('Paused');
-      } else if (!isAllocatingNow) {
-        metaParts.push(`Starts ${escapeHtml(startShort)}`);
+      if (m.installmentMonths > 1) {
+        metaParts.push(`Bill ${m.activeBillNumber}/${m.installmentMonths} (${formatPHP(m.currentBillAmount)})`);
+      } else {
+        metaParts.push(`${formatPHP(m.total)} total`);
+      }
+      if (qInfo.isQueued) {
+        metaParts.push(`After ${escapeHtml(qInfo.waitingFor.label || getDebtDisplayProvider(qInfo.waitingFor))}`);
+      } else {
+        metaParts.push(`${m.totalWeeks} wk${m.totalWeeks > 1 ? 's' : ''}`);
+        metaParts.push(`Due ${escapeHtml(billDueShort)}`);
+        if (!d.locked) {
+          metaParts.push('Paused');
+        } else if (!isAllocatingNow) {
+          metaParts.push(`Starts ${escapeHtml(startShort)}`);
+        }
       }
       metaParts.push(escapeHtml(bankName));
 
@@ -10542,13 +10995,16 @@ npm run dist</div>
       `).join('');
 
       return `
-        <div class="min-w-0 ${d.locked ? '' : 'opacity-80'}">
+        <div class="min-w-0 ${d.locked && !qInfo.isQueued ? '' : 'opacity-80'}">
           <div class="px-4 sm:px-5 py-4 cursor-pointer hover:bg-slate-500/[0.03] transition space-y-2.5 min-w-0"
             onclick="toggleDebtRowExpand('${d.id}')">
             <div class="flex items-start justify-between gap-3 min-w-0">
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
                   <span class="text-sm sm:text-[15px] font-semibold truncate">${escapeHtml(name)}</span>
+                  ${qInfo.isQueued ? `
+                    <span class="text-[11px] font-medium doom-brass-text whitespace-nowrap shrink-0">Queued</span>
+                  ` : ''}
                   ${urgencyLabel ? `
                     <span class="text-[11px] font-semibold whitespace-nowrap shrink-0 flex items-center gap-1 ${isCritical ? 'text-rose-400' : 'text-amber-400'}">
                       <i data-lucide="alert-triangle" class="w-3 h-3"></i>
@@ -10563,13 +11019,15 @@ npm run dist</div>
 
               <div class="flex items-center gap-2.5 shrink-0 pt-0.5">
                 <div class="text-right">
-                  <div class="text-sm font-bold mono-num ${d.locked && isAllocatingNow ? 'text-amber-400' : ''}">${formatPHP(m.weeklyNeeded)}<span class="text-[11px] font-normal ml-0.5" style="color: var(--text-muted)">/wk</span></div>
+                  <div class="text-sm font-bold mono-num ${d.locked && isAllocatingNow ? 'text-amber-400' : ''}">
+                    ${qInfo.isQueued ? '₱0.00' : formatPHP(m.weeklyNeeded)}<span class="text-[11px] font-normal ml-0.5" style="color: var(--text-muted)">/wk</span>
+                  </div>
                 </div>
                 <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 shrink-0 ${isExpanded ? 'rotate-180' : ''}" style="color: var(--text-muted)"></i>
               </div>
             </div>
 
-            <!-- Quiet Saved Progress Line -->
+            <!-- Quiet Overall Saved Progress Line -->
             <div class="h-1 rounded-full bg-slate-500/15 overflow-hidden">
               <div class="h-full rounded-full ${m.pctSaved >= 100 ? 'bg-emerald-500' : 'bg-blue-500'} transition-all duration-300" style="width: ${m.pctSaved}%"></div>
             </div>
@@ -10581,26 +11039,28 @@ npm run dist</div>
                 <!-- Clean Key Figures -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t app-divider text-xs min-w-0">
                   <div>
-                    <div class="text-[11px]" style="color: var(--text-muted)">Total</div>
+                    <div class="text-[11px]" style="color: var(--text-muted)">${m.installmentMonths > 1 ? `Full Plan (${m.installmentMonths} mo)` : 'Total'}</div>
                     <div class="font-semibold mono-num mt-0.5">${formatPHP(m.total)}</div>
                   </div>
                   <div>
-                    <div class="text-[11px]" style="color: var(--text-muted)">Saved</div>
+                    <div class="text-[11px]" style="color: var(--text-muted)">Saved Overall</div>
                     <div class="font-semibold text-emerald-400 mono-num mt-0.5">${formatPHP(m.totalSavedAll)} (${m.pctSaved}%)</div>
                   </div>
                   <div>
-                    <div class="text-[11px]" style="color: var(--text-muted)">Remaining</div>
+                    <div class="text-[11px]" style="color: var(--text-muted)">${m.installmentMonths > 1 ? `Bill ${m.activeBillNumber} Left` : 'Remaining'}</div>
                     <div class="font-semibold mono-num mt-0.5">${formatPHP(m.deficit)}</div>
                   </div>
                   <div>
-                    <div class="text-[11px]" style="color: var(--text-muted)">Allocation Phase</div>
-                    <div class="font-semibold mono-num mt-0.5">${escapeHtml(startShort)} &rarr; ${escapeHtml(dueShort)}</div>
+                    <div class="text-[11px]" style="color: var(--text-muted)">Active Phase</div>
+                    <div class="font-semibold mono-num mt-0.5">${qInfo.isQueued ? 'Waiting in queue' : `${escapeHtml(startShort)} &rarr; ${escapeHtml(billDueShort)}`}</div>
                   </div>
                 </div>
 
-                <!-- Divided Weekly Checklist -->
+                <!-- Divided Weekly Checklist (for active bill only) -->
                 <div class="space-y-1">
-                  <div class="text-[11px] font-medium" style="color: var(--text-muted)">Weekly Split (${m.paidWeeksCount}/${m.totalWeeks} saved)</div>
+                  <div class="text-[11px] font-medium" style="color: var(--text-muted)">
+                    ${m.installmentMonths > 1 ? `Bill ${m.activeBillNumber}/${m.installmentMonths} Weekly Split (${m.paidWeeksCount}/${m.totalWeeks} saved)` : `Weekly Split (${m.paidWeeksCount}/${m.totalWeeks} saved)`}
+                  </div>
                   <div class="divide-y app-divider max-h-56 overflow-y-auto pr-1">
                     ${weeksListHtml}
                   </div>
@@ -10609,17 +11069,31 @@ npm run dist</div>
                 <!-- Quiet Actions -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t app-divider text-xs">
                   <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" onclick="event.stopPropagation(); toggleDebtLock('${d.id}')"
-                      class="font-medium hover:underline cursor-pointer ${d.locked ? 'text-amber-400' : 'text-blue-400'}">
-                      ${d.locked ? 'Pause' : 'Lock & Resume'}
-                    </button>
+                    ${!qInfo.isQueued ? `
+                      <button type="button" onclick="event.stopPropagation(); toggleDebtLock('${d.id}')"
+                        class="font-medium hover:underline cursor-pointer ${d.locked ? 'text-amber-400' : 'text-blue-400'}">
+                        ${d.locked ? 'Pause' : 'Lock & Resume'}
+                      </button>
+                    ` : ''}
                     <button type="button" onclick="event.stopPropagation(); openDebtFormModal('${d.id}')"
                       class="font-medium hover:underline cursor-pointer" style="color: var(--text-secondary)">
                       Edit
                     </button>
+                    ${m.installmentMonths > 1 && m.activeBillNumber < m.installmentMonths ? `
+                      <button type="button" onclick="event.stopPropagation(); advanceDebtInstallmentBill('${d.id}')"
+                        class="font-semibold text-emerald-400 hover:underline cursor-pointer">
+                        Pay Bill ${m.activeBillNumber}/${m.installmentMonths}
+                      </button>
+                    ` : ''}
+                    ${m.installmentMonths > 1 && m.paidInstallments > 0 ? `
+                      <button type="button" onclick="event.stopPropagation(); undoDebtInstallmentBill('${d.id}')"
+                        class="font-medium opacity-75 hover:opacity-100 hover:underline cursor-pointer" style="color: var(--text-muted)">
+                        Undo Bill
+                      </button>
+                    ` : ''}
                     <button type="button" onclick="event.stopPropagation(); toggleDebtPaid('${d.id}')"
                       class="font-medium text-emerald-400 hover:underline cursor-pointer">
-                      Mark Paid
+                      ${m.installmentMonths > 1 && m.activeBillNumber < m.installmentMonths ? 'Settle All' : 'Mark Paid'}
                     </button>
                   </div>
                   <button type="button" onclick="event.stopPropagation(); deleteDebtItem('${d.id}')"
@@ -10644,8 +11118,9 @@ npm run dist</div>
       const paidAll = debts.filter(d => d.paid);
 
       const activeLocked = unpaidAll.filter(d => isDebtAllocationActive(d, todayIso));
+      const queuedAll = unpaidAll.filter(d => getDebtQueueInfo(d).isQueued);
       const totalWeekly = Number(((Number(appState.spaylaterWeekly) || 0) + (Number(appState.sloanWeekly) || 0) + (Number(appState.otherDebtsWeekly) || 0)).toFixed(2));
-      const totalRemaining = unpaidAll.reduce((acc, d) => acc + calculateDebtMetrics(d).deficit, 0);
+      const totalRemaining = unpaidAll.reduce((acc, d) => acc + calculateDebtMetrics(d).totalRemainingAllBills, 0);
       const totalSaved = unpaidAll.reduce((acc, d) => acc + calculateDebtMetrics(d).totalSavedAll, 0);
 
       // Summary Row
@@ -10657,7 +11132,7 @@ npm run dist</div>
       if (subEl) {
         subEl.textContent = unpaidAll.length === 0
           ? 'No active debts'
-          : `${formatPHP(totalRemaining)} remaining · ${activeLocked.length} active`;
+          : `${formatPHP(totalRemaining)} remaining · ${activeLocked.length} active${queuedAll.length > 0 ? ` · ${queuedAll.length} queued` : ''}`;
       }
       const savedSumEl = document.getElementById('debts-saved-summary');
       if (savedSumEl) {
@@ -10688,13 +11163,16 @@ npm run dist</div>
           const soonest = dueAlerts[0];
           const soonestName = soonest.debt.label || getDebtDisplayProvider(soonest.debt);
           alertText.textContent = dueAlerts.length === 1
-            ? `${soonestName} — ${getDueUrgencyLabel(soonest.daysLeft)} (${formatPHP(soonest.metrics.deficit || soonest.metrics.total)})`
+            ? `${soonestName} — ${getDueUrgencyLabel(soonest.daysLeft)} (${formatPHP(soonest.metrics.deficit || soonest.metrics.currentBillAmount)})`
             : `${dueAlerts.length} debts due within 7 days (nearest: ${soonestName}, ${getDueUrgencyLabel(soonest.daysLeft)})`;
           alertBanner.classList.remove('hidden');
         } else {
           alertBanner.classList.add('hidden');
         }
       }
+
+      // Render Debt-Free Coach & Graduation Roadmap
+      renderDebtCoachCard();
 
       // Filter tabs
       const filterMap = {
@@ -10716,15 +11194,21 @@ npm run dist</div>
         return getDebtCategoryBucket(d) === debtsProviderFilter;
       };
 
-      const sortByDue = (a, b) => {
+      const sortDebtsCalm = (a, b) => {
+        const aQ = getDebtQueueInfo(a).isQueued ? 1 : 0;
+        const bQ = getDebtQueueInfo(b).isQueued ? 1 : 0;
+        if (aQ !== bQ) return aQ - bQ;
+        const aActive = isDebtAllocationActive(a, todayIso) ? 0 : 1;
+        const bActive = isDebtAllocationActive(b, todayIso) ? 0 : 1;
+        if (aActive !== bActive) return aActive - bActive;
         const aDays = getDebtDaysUntilDue(a, todayIso);
         const bDays = getDebtDaysUntilDue(b, todayIso);
         if (aDays !== null && bDays !== null) return aDays - bDays;
         return String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
       };
 
-      const filteredUnpaid = unpaidAll.filter(matchesFilter).sort(sortByDue);
-      const filteredPaid = paidAll.filter(matchesFilter).sort(sortByDue);
+      const filteredUnpaid = unpaidAll.filter(matchesFilter).sort(sortDebtsCalm);
+      const filteredPaid = paidAll.filter(matchesFilter);
 
       const mainList = document.getElementById('debts-main-list');
       if (mainList) {
