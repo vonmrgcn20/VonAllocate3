@@ -8,14 +8,17 @@
   <meta property="og:title" content="Von Allocator" />
   <meta property="og:description" content="Budget Allocation for Vhon — Weekly budget planner, priority debts, categorized To Buy checklist with cross-list drag-and-drop, goals, and Firebase Live sync." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Montserrat,Arial,sans-serif' font-weight='800' font-size='36' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
-  <meta name="theme-color" content="#0b0f17" id="meta-theme-color" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1511'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%23c9a452' stroke-opacity='0.65' stroke-width='2.5'/%3E%3Cpath d='M16 18 L32 48 L48 18 L39 18 L32 34 L25 18 Z' fill='%2323945a'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#080c0a" id="meta-theme-color" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Von Allocator" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Montserrat,Arial,sans-serif' font-weight='800' font-size='280' fill='white'%3EV%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230d1511'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23c9a452' stroke-opacity='0.7' stroke-width='18'/%3E%3Cpath d='M128 144 L256 384 L384 144 L312 144 L256 268 L200 144 Z' fill='%2323945a'/%3E%3C/svg%3E" />
   <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,{}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- QRPh EMVCo Scanner & Dynamic QR Code Generator -->
@@ -27,38 +30,78 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
-            display: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
-            num: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            display: ['"Outfit"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            num: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            // Remap primary blue tokens to Doctor Doom Cloak Emerald
+            blue: {
+              50: '#eef8f2',
+              100: '#d6efe1',
+              200: '#b0dfc6',
+              300: '#7ac79f',
+              400: '#45ab78',
+              500: '#23945a',
+              600: '#1a7a49',
+              700: '#15613b',
+              800: '#124d30',
+              900: '#0f3f28',
+              950: '#072416',
+            },
+            // Subtle cool titanium-steel neutrals
+            slate: {
+              50: '#f3f6f4',
+              100: '#e5ece8',
+              200: '#ced8d2',
+              300: '#aebcb4',
+              400: '#84968c',
+              500: '#62756b',
+              600: '#4a5a52',
+              700: '#37453e',
+              800: '#222d27',
+              900: '#131a16',
+              950: '#080c0a',
+            },
           }
         }
       }
     }
   </script>
   <style>
-    /* Theme CSS Variables: Dark Mode Primary, Light Mode Toggleable */
+    /* Doctor Doom Theme CSS Variables: Armored Titanium, Cloak Emerald & Antique Brass */
     :root {
-      --bg-canvas: #f4f6fa;
+      --bg-canvas: #edf2ee;
       --bg-surface: #ffffff;
-      --bg-surface-2: #f8fafc;
-      --bg-input: #f1f5f9;
-      --border-subtle: #e5e9f0;
-      --border-strong: #cbd5e1;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
+      --bg-surface-2: #f4f7f5;
+      --bg-input: #e9efeb;
+      --border-subtle: #d2dcd6;
+      --border-strong: #b1c2b8;
+      --text-primary: #0f1914;
+      --text-secondary: #43574d;
+      --text-muted: #5d7367;
+      --doom-emerald: #1a7a49;
+      --doom-emerald-bright: #15613b;
+      --doom-brass: #9d7b2e;
+      --doom-brass-soft: rgba(157, 123, 46, 0.12);
+      --doom-glow: rgba(26, 122, 73, 0.06);
     }
 
     html.dark {
-      --bg-canvas: #0b0f17;
-      --bg-surface: #131823;
-      --bg-surface-2: #0f141e;
-      --bg-input: #0e131c;
-      --border-subtle: #1f2737;
-      --border-strong: #2c374c;
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
+      --bg-canvas: #080c0a;
+      --bg-surface: #101713;
+      --bg-surface-2: #151e19;
+      --bg-input: #0b110d;
+      --border-subtle: #202d26;
+      --border-strong: #2f4339;
+      --text-primary: #edf3f0;
+      --text-secondary: #9db0a6;
+      --text-muted: #6f8479;
+      --doom-emerald: #23945a;
+      --doom-emerald-bright: #45ab78;
+      --doom-brass: #d4af5f;
+      --doom-brass-soft: rgba(212, 175, 95, 0.12);
+      --doom-glow: rgba(35, 148, 90, 0.09);
     }
 
     *, *::before, *::after {
@@ -87,10 +130,12 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 0.94rem;
-      line-height: 1.48;
+      line-height: 1.5;
       background-color: var(--bg-canvas);
+      background-image: radial-gradient(ellipse 80% 42% at 50% -10%, var(--doom-glow), transparent 70%);
+      background-attachment: fixed;
       color: var(--text-primary);
       user-select: none;
       transition: background-color 0.2s ease, color 0.2s ease;
@@ -99,13 +144,13 @@
     }
 
     h1, h2, h3, h4 {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      letter-spacing: -0.01em;
+      font-family: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+      letter-spacing: -0.015em;
     }
 
     input, textarea, select {
       user-select: text;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       min-width: 0;
       max-width: 100%;
     }
@@ -161,12 +206,57 @@
 
     .app-input:focus {
       outline: none;
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+      border-color: var(--doom-emerald-bright);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--doom-emerald) 24%, transparent);
     }
 
     .app-divider {
       border-color: var(--border-subtle);
+    }
+
+    /* Doctor Doom Crest & Metallic Helpers */
+    .doom-crest {
+      background: linear-gradient(145deg, #1b2821 0%, #0d1511 100%);
+      border: 1px solid rgba(212, 175, 95, 0.52);
+      color: #45ab78;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    html:not(.dark) .doom-crest {
+      background: linear-gradient(145deg, #152b20 0%, #0d1f16 100%);
+      border: 1px solid rgba(181, 145, 65, 0.65);
+      color: #7ac79f;
+    }
+    .doom-brass-text {
+      color: var(--doom-brass);
+    }
+    .doom-brass-surface {
+      background-color: var(--doom-brass-soft);
+      border: 1px solid color-mix(in srgb, var(--doom-brass) 32%, transparent);
+      color: var(--doom-brass);
+    }
+    .doom-step-btn {
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .doom-step-btn:active {
+      transform: scale(0.98);
+    }
+    ::selection {
+      background: rgba(35, 148, 90, 0.32);
+      color: var(--text-primary);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--doom-emerald);
     }
 
     /* Aesthetic Custom Checkboxes across all pages */
@@ -186,8 +276,8 @@
     }
 
     .aesthetic-checkbox:hover {
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+      border-color: var(--doom-emerald-bright);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--doom-emerald) 18%, transparent);
     }
 
     .aesthetic-checkbox::before {
@@ -201,9 +291,9 @@
     }
 
     .aesthetic-checkbox:checked {
-      background: linear-gradient(135deg, #10b981, #059669);
-      border-color: #10b981;
-      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
+      background: linear-gradient(135deg, #23945a, #15613b);
+      border-color: #d4af5f;
+      box-shadow: 0 2px 8px rgba(35, 148, 90, 0.34);
     }
 
     .aesthetic-checkbox:checked::before {
@@ -757,7 +847,7 @@
         <div class="flex items-center gap-3 min-w-0">
           <!-- Brand Logo -->
           <button type="button" onclick="loginWithDemoAccount()" title="Von Allocator" aria-label="Von Allocator"
-            class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 hover:from-blue-400 hover:to-blue-600 text-white shadow-md shadow-blue-600/25 flex items-center justify-center font-extrabold text-lg tracking-tight shrink-0 transition transform hover:scale-105 active:scale-95 cursor-pointer">
+            class="doom-crest w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-lg tracking-tight shrink-0 transition transform hover:scale-105 active:scale-95 cursor-pointer font-display">
             V
           </button>
           <div class="min-w-0">
@@ -765,8 +855,8 @@
             <p class="text-xs truncate" style="color: var(--text-secondary)">Weekly Budget &amp; Cloud Sync</p>
           </div>
         </div>
-        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-bold shrink-0">
-          Firebase Live
+        <span class="doom-brass-text text-[11px] font-semibold shrink-0">
+          Live Sync
         </span>
       </div>
 
@@ -839,11 +929,11 @@
       title="Click sidebar background to collapse or expand"
       class="hidden md:flex w-60 app-card border-r border-t-0 border-b-0 border-l-0 flex-col justify-between shrink-0 sticky top-0 h-screen z-30 cursor-pointer">
       <div>
-        <!-- Brand & Gemini-Style Morph Toggle -->
+        <!-- Brand & Morph Toggle -->
         <div id="sidebar-header-row" class="h-16 px-4 flex items-center justify-between border-b app-divider">
           <button type="button" id="sidebar-collapsed-morph" onclick="event.stopPropagation(); setSidebarCollapsed(false)" title="Open Sidebar"
             class="hidden gemini-logo-morph focus:outline-none">
-            <span class="morph-logo bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-sm font-extrabold text-base">
+            <span class="morph-logo doom-crest font-extrabold text-base font-display">
               V
             </span>
             <span class="morph-open-btn app-subcard text-blue-400 border border-blue-500/40 shadow-sm">
@@ -853,12 +943,12 @@
 
           <div id="sidebar-expanded-header" class="w-full flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-sm flex items-center justify-center font-extrabold text-base shrink-0">
+              <div class="doom-crest w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-base shrink-0 font-display">
                 V
               </div>
               <div class="min-w-0">
-                <div class="font-bold text-sm leading-tight truncate">Von Allocator</div>
-                <div id="sidebar-brand-sub" class="text-[10px] truncate" style="color: var(--text-secondary)">Budget Planner</div>
+                <div class="font-bold text-sm leading-tight truncate font-display">Von Allocator</div>
+                <div id="sidebar-brand-sub" class="text-[10px] truncate doom-brass-text">Weekly Command</div>
               </div>
             </div>
             <button type="button" id="sidebar-collapse-btn" onclick="event.stopPropagation(); setSidebarCollapsed(true)" title="Collapse Sidebar"
@@ -868,61 +958,76 @@
           </div>
         </div>
 
-        <!-- 7 Navigation Pages -->
-        <nav class="p-2.5 space-y-1.5 mt-2">
-          <button type="button" onclick="navigateTo('allocation')" id="nav-allocation" title="Allocation"
-            class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 text-white shadow-sm cursor-pointer">
-            <i data-lucide="pie-chart" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-label whitespace-nowrap">Allocation</span>
-          </button>
+        <!-- Clean 3-Group Navigation -->
+        <nav class="p-2.5 space-y-4 mt-2">
+          <div class="space-y-1">
+            <div class="sidebar-label px-3 pb-1 text-[10px] font-semibold tracking-wider" style="color: var(--text-muted)">Weekly Flow</div>
+            <button type="button" onclick="navigateTo('allocation')" id="nav-allocation" title="Allocate"
+              class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 text-white shadow-sm cursor-pointer">
+              <i data-lucide="pie-chart" class="w-4 h-4 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">Allocate</span>
+            </button>
 
-          <button type="button" onclick="navigateTo('debts')" id="nav-debts" title="Debts"
-            class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
-            <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-label whitespace-nowrap">Debts</span>
-          </button>
+            <button type="button" onclick="navigateTo('saved')" id="nav-saved" title="Saved & QRPh"
+              class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
+              <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">Saved &amp; QRPh</span>
+            </button>
+          </div>
 
-          <button type="button" onclick="navigateTo('to-buy')" id="nav-to-buy" title="To Buy Checklist"
-            class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
-            <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-label whitespace-nowrap">To Buy</span>
-          </button>
+          <div class="space-y-1">
+            <div class="sidebar-label px-3 pb-1 text-[10px] font-semibold tracking-wider" style="color: var(--text-muted)">Trackers</div>
+            <button type="button" onclick="navigateTo('debts')" id="nav-debts" title="Debts"
+              class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
+              <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">Debts</span>
+            </button>
 
-          <button type="button" onclick="navigateTo('goals')" id="nav-goals" title="Wants / Dream / Investment"
-            class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
-            <i data-lucide="target" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-label whitespace-nowrap">Wants / Dream / Invest</span>
-          </button>
+            <button type="button" onclick="navigateTo('to-buy')" id="nav-to-buy" title="To Buy"
+              class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
+              <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">To Buy</span>
+            </button>
 
-          <button type="button" onclick="navigateTo('saved')" id="nav-saved" title="Saved & QRPh Transfer"
-            class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
-            <i data-lucide="landmark" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-label whitespace-nowrap">Saved &amp; QRPh</span>
-          </button>
+            <button type="button" onclick="navigateTo('goals')" id="nav-goals" title="Goals"
+              class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
+              <i data-lucide="target" class="w-4 h-4 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">Goals</span>
+            </button>
+          </div>
 
-          <button type="button" onclick="navigateTo('old-weeks')" id="nav-old-weeks" title="Previous Old Weeks"
-            class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
-            <i data-lucide="archive" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-label whitespace-nowrap">Previous Old Weeks</span>
-          </button>
+          <div class="space-y-1">
+            <div class="sidebar-label px-3 pb-1 text-[10px] font-semibold tracking-wider" style="color: var(--text-muted)">Library</div>
+            <button type="button" onclick="navigateTo('old-weeks')" id="nav-old-weeks" title="History"
+              class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
+              <i data-lucide="archive" class="w-4 h-4 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">History</span>
+            </button>
 
-          <button type="button" onclick="navigateTo('setup')" id="nav-setup" title="Setup Expenses, Banks & QRPh"
-            class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-label whitespace-nowrap">Setup &amp; QRPh</span>
-          </button>
+            <button type="button" onclick="navigateTo('setup')" id="nav-setup" title="Settings"
+              class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">Settings</span>
+            </button>
+          </div>
         </nav>
       </div>
 
-      <!-- Bottom Realtime Cloud Sync & User Controls -->
+      <!-- Bottom Rank Trigger, Cloud Sync & User Controls -->
       <div class="p-2.5 border-t app-divider space-y-1.5">
+        <button type="button" onclick="openConsistencyRanksModal()" title="View consistency & rank progress"
+          class="sidebar-footer-btn w-full flex items-center justify-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold doom-brass-surface hover:opacity-90 transition cursor-pointer">
+          <i data-lucide="shield" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label hidden whitespace-nowrap truncate" id="sidebar-rank-label">Starter &middot; 0 wk</span>
+        </button>
+
         <button type="button" onclick="openAppPackagerModal('install')" title="Install Mobile App (APK) & Desktop Version"
           class="sidebar-footer-btn w-full flex items-center justify-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 transition cursor-pointer">
           <i data-lucide="smartphone" class="w-4 h-4 shrink-0"></i>
           <span class="sidebar-label hidden whitespace-nowrap">Get Mobile / Desktop</span>
         </button>
 
-        <button type="button" onclick="manualCloudSync()" title="Permanent Firebase Cloud Sync — Click to Force Sync Now"
+        <button type="button" onclick="manualCloudSync()" title="Cloud Sync — Click to Force Sync Now"
           class="sidebar-footer-btn w-full flex items-center justify-center gap-3 px-3 py-2 rounded-xl text-xs font-medium opacity-90 hover:opacity-100 hover:bg-slate-500/10 transition cursor-pointer">
           <span id="fb-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <span class="sidebar-label hidden whitespace-nowrap truncate" id="fb-status-text">Connecting...</span>
@@ -934,7 +1039,7 @@
           </div>
           <div class="sidebar-label hidden overflow-hidden flex-1">
             <div id="user-display-name" class="text-xs font-semibold truncate">von</div>
-            <div id="sidebar-live-sub" class="text-[10px] text-emerald-400">Firebase Cloud</div>
+            <div id="sidebar-live-sub" class="text-[10px] text-emerald-400">Cloud Sync</div>
           </div>
         </div>
 
@@ -951,8 +1056,8 @@
       <!-- Top Header Bar -->
       <header class="sticky top-0 z-20 app-card border-t-0 border-l-0 border-r-0 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 backdrop-blur-md">
         <div class="flex items-center gap-2.5 min-w-0 w-full sm:w-auto sm:flex-1">
-          <!-- Mobile V Badge -->
-          <div class="md:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-sm flex items-center justify-center font-extrabold text-sm shrink-0">
+          <!-- Mobile V Crest -->
+          <div class="md:hidden doom-crest w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 font-display">
             V
           </div>
           <div class="min-w-0 flex-1">
@@ -1073,6 +1178,9 @@
 
       <!-- ==================== PAGE 1: MINIMALIST ALLOCATION ==================== -->
       <section id="page-allocation" class="p-3 sm:p-6 max-w-6xl mx-auto space-y-4 sm:space-y-5 min-w-0">
+
+        <!-- 0. GUIDED WEEKLY FLOW & MOMENTUM STRIP -->
+        <div id="doom-momentum-bar" class="app-card rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 space-y-2.5 min-w-0"></div>
 
         <!-- 1. CLEAN MINIMALIST BUDGET OVERVIEW BAR -->
         <div class="app-card rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
@@ -2778,11 +2886,11 @@
 
         <div class="grid grid-cols-3 gap-2 min-w-0">
           <button type="button" onclick="closeMobileMoreDrawer(); navigateTo('goals');"
-            class="p-2.5 sm:p-3 rounded-2xl app-subcard hover:border-purple-500/40 flex flex-col items-start gap-1.5 text-left transition cursor-pointer min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+            class="p-2.5 sm:p-3 rounded-2xl app-subcard hover:border-blue-500/40 flex flex-col items-start gap-1.5 text-left transition cursor-pointer min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
               <i data-lucide="target" class="w-4 h-4"></i>
             </div>
-            <div class="text-xs font-bold truncate w-full">Goals Vault</div>
+            <div class="text-xs font-bold truncate w-full">Goals</div>
             <div class="text-[10px] truncate w-full" style="color: var(--text-secondary)">Wants &amp; Invest</div>
           </button>
 
@@ -2791,8 +2899,8 @@
             <div class="w-8 h-8 rounded-lg bg-slate-500/15 text-slate-300 flex items-center justify-center shrink-0">
               <i data-lucide="archive" class="w-4 h-4"></i>
             </div>
-            <div class="text-xs font-bold truncate w-full">Old Weeks</div>
-            <div class="text-[10px] truncate w-full" style="color: var(--text-secondary)">Completed archive</div>
+            <div class="text-xs font-bold truncate w-full">History</div>
+            <div class="text-[10px] truncate w-full" style="color: var(--text-secondary)">Completed weeks</div>
           </button>
 
           <button type="button" onclick="closeMobileMoreDrawer(); navigateTo('setup');"
@@ -2800,13 +2908,22 @@
             <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
               <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
             </div>
-            <div class="text-xs font-bold truncate w-full">Setup &amp; QRPh</div>
+            <div class="text-xs font-bold truncate w-full">Settings</div>
             <div class="text-[10px] truncate w-full" style="color: var(--text-secondary)">Banks, QR &amp; bills</div>
           </button>
         </div>
 
+        <button type="button" onclick="closeMobileMoreDrawer(); openConsistencyRanksModal();"
+          class="w-full p-3 rounded-2xl doom-brass-surface flex items-center justify-between gap-3 text-left transition cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="shield" class="w-4 h-4 shrink-0"></i>
+            <span class="text-xs font-semibold truncate">Consistency &amp; Ranks</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 opacity-75"></i>
+        </button>
+
         <button type="button" onclick="closeMobileMoreDrawer(); openAppPackagerModal('install');"
-          class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-blue-600/20 to-indigo-600/20 border border-blue-500/35 flex items-center justify-between gap-3 text-left transition cursor-pointer">
+          class="w-full p-3.5 rounded-2xl bg-blue-600/15 hover:bg-blue-600/20 border border-blue-500/35 flex items-center justify-between gap-3 text-left transition cursor-pointer">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
               <i data-lucide="smartphone" class="w-4 h-4"></i>
@@ -2926,8 +3043,8 @@
             <div id="qrph-canvas-wrapper" class="hidden flex flex-col items-center">
               <canvas id="qrph-render-canvas" width="640" height="720" class="w-60 sm:w-64 h-auto block drop-shadow-lg"></canvas>
               <div class="mt-2.5 flex items-center gap-1.5 text-[11px] font-extrabold tracking-tight">
-                <span class="px-1.5 py-0.5 rounded bg-blue-700 text-white text-[9px] font-black">QR</span>
-                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black -ml-1">Ph</span>
+                <span class="px-1.5 py-0.5 rounded text-white text-[9px] font-black" style="background-color:#1d4ed8">QR</span>
+                <span class="px-1.5 py-0.5 rounded text-white text-[9px] font-black -ml-1" style="background-color:#e11d48">Ph</span>
                 <span id="qrph-canvas-caption" class="font-bold ml-1 mono-num" style="color: var(--text-secondary)">₱0.00</span>
               </div>
             </div>
@@ -2935,7 +3052,7 @@
             <div id="qrph-image-fallback-wrapper" class="hidden qrph-frame rounded-2xl p-3 flex flex-col items-center">
               <img id="qrph-fallback-img" src="" alt="Saved QRPh Code" class="max-h-56 sm:max-h-60 w-auto rounded-xl object-contain" />
               <div class="mt-2 text-[11px] font-bold text-slate-700">
-                Saved QR Screenshot &bull; Enter <span id="qrph-img-amount-hint" class="text-blue-600 font-extrabold mono-num">₱0.00</span> in app
+                Saved QR Screenshot &bull; Enter <span id="qrph-img-amount-hint" class="text-emerald-700 font-extrabold mono-num">₱0.00</span> in app
               </div>
             </div>
 
@@ -3256,10 +3373,33 @@
           </button>
           <button id="mission-modal-secondary-btn" type="button" onclick="closeMissionModal(true)"
             class="px-4 py-2.5 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold transition cursor-pointer">
-            View Old Weeks
+            View History
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- CONSISTENCY & RANKS MODAL -->
+  <div id="consistency-ranks-modal" onclick="if(event.target===this) closeConsistencyRanksModal()"
+    class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-card rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl border app-divider overflow-hidden flex flex-col max-h-[90dvh]">
+      <div class="px-5 py-4 border-b app-divider flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="doom-crest w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+            <i data-lucide="shield" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold tracking-tight truncate">Consistency &amp; Ranks</h3>
+            <p class="text-[11px] truncate" style="color: var(--text-secondary)">Real progress from your saved weeks &amp; transfers</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeConsistencyRanksModal()" aria-label="Close"
+          class="p-2 rounded-xl hover:bg-slate-500/15 text-slate-400 hover:text-rose-400 transition cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="consistency-ranks-body" class="p-5 overflow-y-auto space-y-5 pb-safe"></div>
     </div>
   </div>
 
@@ -6381,7 +6521,7 @@ npm run dist</div>
       if (headerLabel) headerLabel.textContent = isDark ? 'Light' : 'Dark';
 
       const metaTheme = document.getElementById('meta-theme-color');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0b0f17' : '#f4f6fa');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#080c0a' : '#edf2ee');
 
       if (window.lucide) lucide.createIcons();
     }
@@ -7487,13 +7627,13 @@ npm run dist</div>
       }
 
       const titles = {
-        allocation: ['Weekly Budget Allocation', 'Debt-first weekly planner • Clean breakdown'],
-        debts: ['Debts', 'Track debts & weekly payoff schedule'],
-        'to-buy': ['To Buy Checklist & Notes', 'Track items, prices, shop links, deadlines & sync directly to Fixed Expenses'],
-        goals: ['Wants, Dreams & Investments', 'Save before buying • Auto-categorized goal vault'],
+        allocation: ['Allocate', 'Set income, save your week, then transfer'],
+        debts: ['Debts', 'Track balances & weekly payoff schedule'],
+        'to-buy': ['To Buy', 'Checklist, prices & links synced to your budget'],
+        goals: ['Goals', 'Save ahead for wants, dreams & investments'],
         saved: ['Saved & QRPh', 'Minimal weekly dispatch & instant QRPh transfers'],
-        'old-weeks': ['Previous Old Weeks', 'Archived completed budget allocations'],
-        setup: ['Setup & QRPh Codes', 'Configure banks, QRPh screenshots, fixed bills & variable %']
+        'old-weeks': ['History', 'Completed weeks archive'],
+        setup: ['Settings', 'Banks, QRPh codes, fixed bills & percentages']
       };
       document.getElementById('page-title').textContent = titles[pageId][0];
       document.getElementById('page-subtitle').textContent = titles[pageId][1];
@@ -8790,6 +8930,7 @@ npm run dist</div>
           </div>
         `;
       }).join('');
+      if (typeof renderDoomMomentumBar === 'function') renderDoomMomentumBar();
     }
 
     function renderAllocationPage(skipInputOverwrite = false) {
@@ -19468,7 +19609,7 @@ npm run dist</div>
 
       if (stage) {
         stage.querySelectorAll('.confetti-piece').forEach(el => el.remove());
-        const palette = ['#34d399', '#60a5fa', '#fbbf24', '#f472b6', '#a78bfa', '#22d3ee'];
+        const palette = ['#23945a', '#45ab78', '#d4af5f', '#fbbf24', '#ced8d2', '#7ac79f'];
         const count = 36;
         for (let i = 0; i < count; i++) {
           const piece = document.createElement('span');
@@ -20110,12 +20251,209 @@ npm run dist</div>
       }, 2800);
     }
 
+    // ==================== CONSISTENCY, GUIDED FLOW & RANKS ENGINE ====================
+    const SOVEREIGN_RANKS = [
+      { min: 0, name: 'Starter', note: 'Save your first weekly plan' },
+      { min: 1, name: 'Apprentice', note: '1 completed week' },
+      { min: 3, name: 'Tactician', note: '3 completed weeks' },
+      { min: 6, name: 'Strategist', note: '6 completed weeks' },
+      { min: 12, name: 'Sovereign', note: '12+ completed weeks' }
+    ];
+
+    const SOVEREIGN_TIPS = [
+      'Pay future-you first — even ₱50 counts.',
+      'One clean payday plan beats ten impulse fixes.',
+      'Check off banks one by one on payday.',
+      'Avoid late fees first; small debts disappear fast.',
+      'Small consistent weeks build real freedom.',
+      'Save the week right after entering income.'
+    ];
+    let currentTipIdx = 0;
+
+    function getConsistencyStats() {
+      const saved = Array.isArray(appState.savedAllocations) ? appState.savedAllocations : [];
+      const completedWeeks = saved.filter(w => isWeekFinished(w)).length;
+      const activeWeeks = saved.length - completedWeeks;
+      let banksChecked = 0;
+      saved.forEach(w => {
+        if (w.checkedBanks && typeof w.checkedBanks === 'object') {
+          banksChecked += Object.values(w.checkedBanks).filter(Boolean).length;
+        }
+      });
+      const debtsPaid = (appState.debts || []).filter(d => d.paid).length;
+      const goalsFunded = (appState.goals || []).filter(g => (Number(g.saved) || 0) > 0).length;
+
+      let rank = SOVEREIGN_RANKS[0];
+      let nextRank = SOVEREIGN_RANKS[1];
+      for (let i = SOVEREIGN_RANKS.length - 1; i >= 0; i--) {
+        if (completedWeeks >= SOVEREIGN_RANKS[i].min) {
+          rank = SOVEREIGN_RANKS[i];
+          nextRank = SOVEREIGN_RANKS[i + 1] || null;
+          break;
+        }
+      }
+      const nextTarget = nextRank ? nextRank.min : completedWeeks || 1;
+      const progressPct = nextRank
+        ? Math.min(100, Math.round(((completedWeeks - rank.min) / Math.max(1, nextRank.min - rank.min)) * 100))
+        : 100;
+
+      return { savedCount: saved.length, completedWeeks, activeWeeks, banksChecked, debtsPaid, goalsFunded, rank, nextRank, nextTarget, progressPct };
+    }
+
+    function cycleSovereignTip() {
+      currentTipIdx = (currentTipIdx + 1) % SOVEREIGN_TIPS.length;
+      renderDoomMomentumBar();
+    }
+
+    function renderDoomMomentumBar() {
+      const stats = getConsistencyStats();
+      const sidebarRankEl = document.getElementById('sidebar-rank-label');
+      if (sidebarRankEl) {
+        sidebarRankEl.textContent = `${stats.rank.name} · ${stats.completedWeeks} wk`;
+      }
+
+      const bar = document.getElementById('doom-momentum-bar');
+      if (!bar) return;
+
+      const incomeDone = getEffectiveBaseIncome() > 0;
+      const weekId = getActiveTargetWeekId();
+      const currentSnap = (appState.savedAllocations || []).find(s => s.id === weekId);
+      const saveDone = !!currentSnap && !hasUnsavedAllocationEdits;
+      const transferDone = !!currentSnap && isWeekFinished(currentSnap);
+
+      const doneCount = [incomeDone, saveDone, transferDone].filter(Boolean).length;
+      const stepPct = Math.round((doneCount / 3) * 100);
+
+      const stepHtml = (num, label, done, actionJs) => `
+        <button type="button" onclick="${actionJs}"
+          class="doom-step-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+            done
+              ? 'bg-emerald-600/15 text-emerald-400'
+              : 'app-subcard hover:border-blue-500/40'
+          }" style="${done ? '' : 'color: var(--text-primary)'}">
+          <span class="w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold shrink-0 ${
+            done ? 'bg-emerald-600 text-white' : 'border border-current opacity-60'
+          }">${done ? '✓' : num}</span>
+          <span>${label}</span>
+        </button>
+      `;
+
+      bar.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            <span class="text-[11px] font-semibold mr-1 whitespace-nowrap" style="color: var(--text-muted)">Weekly flow</span>
+            ${stepHtml(1, 'Income', incomeDone, "document.getElementById('base-income-box')?.focus()")}
+            <span class="text-xs opacity-40" aria-hidden="true">&rarr;</span>
+            ${stepHtml(2, 'Save week', saveDone, 'saveCurrentAllocation()')}
+            <span class="text-xs opacity-40" aria-hidden="true">&rarr;</span>
+            ${stepHtml(3, 'Transfers', transferDone, "navigateTo('saved')")}
+          </div>
+
+          <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0">
+            <button type="button" onclick="openConsistencyRanksModal()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg doom-brass-surface text-xs font-semibold hover:opacity-90 transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="shield" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>${escapeHtml(stats.rank.name)}</span>
+              <span class="opacity-70 mono-num">&middot; ${doneCount}/3</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+          <div class="flex-1 min-w-[120px] h-1 rounded-full overflow-hidden" style="background: var(--bg-input)">
+            <div class="h-full rounded-full transition-all duration-300" style="width: ${stepPct}%; background: linear-gradient(90deg, #1a7a49, #d4af5f);"></div>
+          </div>
+          <button type="button" onclick="cycleSovereignTip()" title="Tap for another quick tip"
+            class="inline-flex items-center gap-1.5 hover:text-emerald-400 transition cursor-pointer truncate max-w-full" style="color: var(--text-muted)">
+            <span class="truncate">${escapeHtml(SOVEREIGN_TIPS[currentTipIdx])}</span>
+            <i data-lucide="refresh-cw" class="w-3 h-3 shrink-0 opacity-70"></i>
+          </button>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openConsistencyRanksModal() {
+      const modal = document.getElementById('consistency-ranks-modal');
+      const body = document.getElementById('consistency-ranks-body');
+      if (!modal || !body) return;
+
+      const s = getConsistencyStats();
+      body.innerHTML = `
+        <div class="flex items-center justify-between gap-3 pb-4 border-b app-divider">
+          <div>
+            <div class="text-xs font-medium" style="color: var(--text-muted)">Current rank</div>
+            <div class="text-2xl font-bold tracking-tight doom-brass-text font-display">${escapeHtml(s.rank.name)}</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-secondary)">
+              ${s.nextRank ? `${s.nextRank.min - s.completedWeeks} more completed week${s.nextRank.min - s.completedWeeks === 1 ? '' : 's'} to ${s.nextRank.name}` : 'Top rank reached — stay consistent!'}
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-2xl font-bold mono-num text-emerald-400">${s.completedWeeks}</div>
+            <div class="text-[11px]" style="color: var(--text-muted)">done weeks</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs" style="color: var(--text-secondary)">
+            <span>Next rank progress</span>
+            <span class="mono-num font-semibold">${s.progressPct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-input)">
+            <div class="h-full rounded-full transition-all duration-300" style="width: ${s.progressPct}%; background: linear-gradient(90deg, #1a7a49, #d4af5f);"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="app-subcard rounded-xl p-3">
+            <div class="text-lg font-bold mono-num">${s.banksChecked}</div>
+            <div class="text-[11px]" style="color: var(--text-muted)">Banks sent</div>
+          </div>
+          <div class="app-subcard rounded-xl p-3">
+            <div class="text-lg font-bold mono-num">${s.debtsPaid}</div>
+            <div class="text-[11px]" style="color: var(--text-muted)">Debts paid</div>
+          </div>
+          <div class="app-subcard rounded-xl p-3">
+            <div class="text-lg font-bold mono-num">${s.goalsFunded}</div>
+            <div class="text-[11px]" style="color: var(--text-muted)">Goals started</div>
+          </div>
+        </div>
+
+        <div class="divide-y app-divider border-t app-divider pt-1">
+          ${SOVEREIGN_RANKS.map(r => {
+            const unlocked = s.completedWeeks >= r.min;
+            const current = s.rank.name === r.name;
+            return `
+              <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-semibold ${current ? 'doom-brass-text' : (unlocked ? 'text-emerald-400' : 'opacity-60')}">${escapeHtml(r.name)}</span>
+                  <span style="color: var(--text-muted)">${escapeHtml(r.note)}</span>
+                </div>
+                <span class="text-[11px] font-medium shrink-0 ${unlocked ? 'text-emerald-400' : ''}" style="${unlocked ? '' : 'color: var(--text-muted)'}">
+                  ${current ? 'Current' : (unlocked ? 'Unlocked' : `${r.min} wk`)}
+                </span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeConsistencyRanksModal() {
+      const modal = document.getElementById('consistency-ranks-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
     function renderAll() {
       autoLockDueStartDateDebts({ notify: true, triggerPersist: hasCompletedInitialLoad });
       recalculateDebtsWeekly(false);
       renderCalendar();
       renderMiniCalendar();
       renderAllocationPage();
+      renderDoomMomentumBar();
       if (currentPage === 'debts') renderDebtsPage();
       if (currentPage === 'to-buy') renderToBuyPage();
       if (currentPage === 'goals') renderGoalsPage();
@@ -20131,7 +20469,7 @@ npm run dist</div>
 
     function registerMobileAndDesktopPwa() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2563eb"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="280" fill="white">V</text></svg>`;
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0d1511"/><rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#c9a452" stroke-opacity="0.7" stroke-width="18"/><path d="M128 144 L256 384 L384 144 L312 144 L256 268 L200 144 Z" fill="#23945a"/></svg>`;
         const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
 
         const manifestObj = {
@@ -20141,8 +20479,8 @@ npm run dist</div>
           start_url: window.location.href.split('#')[0],
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#0b0f17',
-          theme_color: '#0b0f17',
+          background_color: '#080c0a',
+          theme_color: '#080c0a',
           icons: [
             { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
             { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
@@ -20279,7 +20617,7 @@ npm run dist</div>
         webDir: 'www',
         bundledWebRuntime: false,
         android: {
-          backgroundColor: '#0b0f17'
+          backgroundColor: '#080c0a'
         }
       }, null, 2);
 
@@ -20321,7 +20659,7 @@ function createWindow() {
     minWidth: 390,
     minHeight: 700,
     title: 'Von Allocator — Budget Allocation for Vhon',
-    backgroundColor: '#0b0f17',
+    backgroundColor: '#080c0a',
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
