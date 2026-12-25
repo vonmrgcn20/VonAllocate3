@@ -4122,6 +4122,8 @@ npm run dist</div>
         tightWeekModeActive: false,
         tightWeekBackup: null,
         debtBank: 'ShopeePay',
+        debtFreeGoalDate: '',
+        debtCoachStrategy: 'snowball',
         spaylaterWeekly: 367.50,
         sloanWeekly: 0,
         otherDebtsWeekly: 0,
@@ -6980,6 +6982,7 @@ npm run dist</div>
 
       const def = isCleanMode ? createCleanBlankAppState() : createDefaultAppState();
       const merged = { ...def, ...p };
+      delete merged.aiServerUrl;
       merged.accountProfileMode = isCleanMode ? 'clean' : 'demo';
       merged.showIncomePresets = false;
       merged.incomeCycleMode = merged.incomeCycleMode === 'monthly' ? 'monthly' : 'weekly';
@@ -7203,9 +7206,26 @@ npm run dist</div>
     let activeCloudPushPromise = null;
     let pendingCloudPushWorkspaceId = null;
 
+    const ALLOWED_BUDGET_STATE_KEYS = new Set([
+      'accountProfileMode', 'showIncomePresets', 'incomeCycleMode', 'monthlyIncomeExpr', 'monthlyIncomeValue',
+      'bankAllocationSchemaVersion', 'calYear', 'calMonth', 'selectedDate',
+      'incomeStartDate', 'incomeEndDate', 'targetStartDate', 'targetEndDate',
+      'activeIncomePresets', 'baseIncomeExpr', 'baseIncomeValue', 'bufferTopUpValue',
+      'extraIncomeExpr', 'extraIncomeValue', 'minDailyFood', 'tightWeekModeActive', 'tightWeekBackup',
+      'debtBank', 'debtFreeGoalDate', 'debtCoachStrategy',
+      'spaylaterWeekly', 'sloanWeekly', 'otherDebtsWeekly',
+      'spaylaterLocked', 'sloanLocked', 'otherDebtsLocked',
+      'banks', 'bankQrProfiles', 'fixedItems', 'variableCategories',
+      'masterFixedItems', 'masterVariableCategories', 'debts', 'goals',
+      'toBuyCategories', 'toBuyItems', 'toBuyViewSettings',
+      'savedAllocations', 'activityLog', 'syncRevision'
+    ]);
+
     function buildSanitizedBudgetMap(state) {
       const clean = JSON.parse(JSON.stringify(state || createDefaultAppState()));
-      delete clean._needsSchemaPersist;
+      Object.keys(clean).forEach(key => {
+        if (!ALLOWED_BUDGET_STATE_KEYS.has(key)) delete clean[key];
+      });
 
       clean.syncRevision = Math.max(1, Number(clean.syncRevision) || 1);
       clean.banks = sanitizeObjectList(clean.banks, 50);
