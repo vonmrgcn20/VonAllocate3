@@ -8,14 +8,15 @@
   <meta property="og:title" content="Von Allocator" />
   <meta property="og:description" content="Budget Allocation for Vhon — Weekly budget planner, priority debts, categorized To Buy checklist with cross-list drag-and-drop, goals, and Firebase Live sync." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1511'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%23c9a452' stroke-opacity='0.65' stroke-width='2.5'/%3E%3Cpath d='M16 18 L32 48 L48 18 L39 18 L32 34 L25 18 Z' fill='%2323945a'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
   <meta name="theme-color" content="#080c0a" id="meta-theme-color" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Von Allocator" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230d1511'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23c9a452' stroke-opacity='0.7' stroke-width='18'/%3E%3Cpath d='M128 144 L256 384 L384 144 L312 144 L256 268 L200 144 Z' fill='%2323945a'/%3E%3C/svg%3E" />
-  <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,{}" />
+  <meta name="apple-mobile-web-app-title" content="VonAlloc" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link id="pwa-manifest-link" rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -968,6 +969,12 @@
               <span class="sidebar-label whitespace-nowrap">Allocate</span>
             </button>
 
+            <button type="button" onclick="navigateTo('tracker')" id="nav-tracker" title="Money & Expenses"
+              class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
+              <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+              <span class="sidebar-label whitespace-nowrap">Money &amp; Expenses</span>
+            </button>
+
             <button type="button" onclick="navigateTo('saved')" id="nav-saved" title="Saved & QRPh"
               class="nav-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-slate-500/10 cursor-pointer">
               <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
@@ -1021,10 +1028,10 @@
           <span class="sidebar-label hidden whitespace-nowrap truncate" id="sidebar-rank-label">Starter &middot; 0 wk</span>
         </button>
 
-        <button type="button" onclick="openAppPackagerModal('install')" title="Install Mobile App (APK) & Desktop Version"
+        <button type="button" id="sidebar-install-app-btn" onclick="openAppPackagerModal('install')" title="Install App for Phone & PC (Works Offline)"
           class="sidebar-footer-btn w-full flex items-center justify-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 transition cursor-pointer">
-          <i data-lucide="smartphone" class="w-4 h-4 shrink-0"></i>
-          <span class="sidebar-label hidden whitespace-nowrap">Get Mobile / Desktop</span>
+          <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label hidden whitespace-nowrap">Install App</span>
         </button>
 
         <button type="button" onclick="manualCloudSync()" title="Cloud Sync — Click to Force Sync Now"
@@ -1161,10 +1168,10 @@
             </div>
 
             <!-- App & Light / Dark Mode Toggle on Top Right -->
-            <button type="button" onclick="openAppPackagerModal('install')" title="Install Mobile APK or Desktop App"
+            <button type="button" id="header-install-app-btn" onclick="openAppPackagerModal('install')" title="Install App for Phone & PC (Works Offline)"
               class="p-2 rounded-full app-subcard hover:border-blue-500/50 text-blue-400 transition flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer">
               <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
-              <span class="hidden sm:inline pr-1">Get App</span>
+              <span class="hidden sm:inline pr-1">Install</span>
             </button>
 
             <button type="button" onclick="toggleTheme()" title="Switch Light / Dark Mode"
@@ -2548,6 +2555,212 @@
         </div>
       </section>
 
+      <!-- ==================== PAGE: MONEY & EXPENSES TRACKER ==================== -->
+      <section id="page-tracker" class="hidden p-4 sm:p-8 max-w-5xl mx-auto space-y-6 min-w-0">
+
+        <!-- 1. Calm Cash Flow Summary Strip -->
+        <div class="app-card rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1">
+              <div class="text-xs font-medium" style="color: var(--text-muted)">Net cash left &middot; <span id="tracker-period-label">This Week</span></div>
+              <div id="tracker-net-total" class="text-3xl sm:text-4xl font-bold font-display mono-num tracking-tight">₱0.00</div>
+              <div id="tracker-net-sub" class="text-xs" style="color: var(--text-secondary)">Log your income &amp; expenses to see where your money goes</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="openMoneyTransferModal()"
+                class="px-3 py-2 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                <span>Transfer</span>
+              </button>
+              <button type="button" onclick="exportMoneyTrackerCsv()"
+                class="px-3 py-2 rounded-xl app-subcard hover:border-blue-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export CSV</span>
+              </button>
+              <button type="button" onclick="openMoneyEntryModal('expense')"
+                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shadow-sm">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Log Entry</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Proportional In vs Out Bar -->
+          <div class="space-y-2 pt-1">
+            <div class="w-full h-2 rounded-full overflow-hidden flex" style="background: var(--bg-input)">
+              <div id="tracker-in-bar" class="h-full transition-all duration-300" style="width: 0%; background: #23945a;"></div>
+              <div id="tracker-out-bar" class="h-full transition-all duration-300" style="width: 0%; background: #e11d48;"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 pt-1 text-xs">
+              <div>
+                <div class="text-[11px]" style="color: var(--text-muted)">Money In</div>
+                <div id="tracker-in-total" class="text-sm sm:text-base font-bold mono-num text-emerald-400 mt-0.5">₱0.00</div>
+              </div>
+              <div>
+                <div class="text-[11px]" style="color: var(--text-muted)">Expenses Out</div>
+                <div id="tracker-out-total" class="text-sm sm:text-base font-bold mono-num text-rose-400 mt-0.5">₱0.00</div>
+              </div>
+              <div>
+                <div class="text-[11px]" style="color: var(--text-muted)">Entries</div>
+                <div id="tracker-entry-count" class="text-sm sm:text-base font-bold mono-num mt-0.5">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1B. Actual Balances: Cash, E-Wallets & Banks -->
+        <div id="tracker-wallets-card" class="app-card rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-xs font-medium" style="color: var(--text-muted)">Actual money on hand &middot; Cash, E-Wallets &amp; Banks</div>
+              <div id="tracker-wallets-total" class="text-2xl sm:text-3xl font-bold font-display mono-num tracking-tight">₱0.00</div>
+              <div id="tracker-wallets-sub" class="text-[11px] sm:text-xs" style="color: var(--text-secondary)">Cash ₱0.00 &middot; E-Wallets ₱0.00 &middot; Banks ₱0.00</div>
+            </div>
+
+            <div class="inline-flex items-center gap-1 p-1 rounded-xl app-subcard self-start sm:self-end shrink-0" role="group" aria-label="Wallet Type Filter">
+              <button type="button" id="tracker-wf-all" onclick="setMoneyWalletFilter('all')"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap">All</button>
+              <button type="button" id="tracker-wf-cash" onclick="setMoneyWalletFilter('cash')"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap">Cash</button>
+              <button type="button" id="tracker-wf-ewallet" onclick="setMoneyWalletFilter('ewallet')"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap">E-Wallets</button>
+              <button type="button" id="tracker-wf-bank" onclick="setMoneyWalletFilter('bank')"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap">Banks</button>
+            </div>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full overflow-hidden flex" style="background: var(--bg-input)">
+            <div id="tracker-wallets-bar-cash" class="h-full transition-all duration-300" style="width: 0%; background: #d4af5f;"></div>
+            <div id="tracker-wallets-bar-ewallet" class="h-full transition-all duration-300" style="width: 0%; background: #23945a;"></div>
+            <div id="tracker-wallets-bar-bank" class="h-full transition-all duration-300" style="width: 0%; background: #3b82f6;"></div>
+          </div>
+
+          <div id="tracker-wallets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 min-w-0"></div>
+        </div>
+
+        <!-- 1C. AI Money Recommendation Panel -->
+        <div id="tracker-ai-panel" class="app-card rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <h3 class="text-sm sm:text-base font-bold font-display">AI Money Advisor</h3>
+              </div>
+              <p class="text-[11px] sm:text-xs" style="color: var(--text-muted)">
+                Practical Taglish advice based on your actual wallets, debts &amp; side businesses
+              </p>
+            </div>
+            <button type="button" id="tracker-biz-toggle-btn" onclick="toggleMoneyBusinessProfile()"
+              class="self-start px-3 py-1.5 rounded-xl app-subcard hover:border-emerald-500/40 text-[11px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+              <span>Business Profile</span>
+            </button>
+          </div>
+
+          <!-- Editable Business & Income Profile Database -->
+          <div id="tracker-business-profile-box" class="hidden rounded-xl app-subcard p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold">Saved Income &amp; Business Profile</div>
+              <span class="text-[10px]" style="color: var(--text-muted)">Used by AI recommendations</span>
+            </div>
+            <textarea id="tracker-business-notes-input" rows="4" maxlength="1500"
+              class="w-full px-3 py-2.5 rounded-xl app-input text-xs leading-relaxed resize-y"
+              placeholder="List your side hustles, services, and business rules..."></textarea>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="toggleMoneyBusinessProfile(false)"
+                class="px-3 py-1.5 rounded-xl app-input text-[11px] font-semibold transition cursor-pointer">Close</button>
+              <button type="button" onclick="saveMoneyBusinessNotes()"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition cursor-pointer">Save Profile</button>
+            </div>
+          </div>
+
+          <form onsubmit="handleMoneyAiSubmit(event)" class="flex flex-col sm:flex-row gap-2">
+            <input id="tracker-ai-question" type="text" maxlength="400"
+              placeholder="Ask e.g. Saan ko ilalagay ang ₱1,500 ko sa GCash ngayon?"
+              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl app-input text-xs" />
+            <button type="submit" id="tracker-ai-ask-btn"
+              class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>Get Advice</span>
+            </button>
+          </form>
+
+          <div id="tracker-ai-body" class="space-y-3 min-w-0"></div>
+        </div>
+
+        <!-- 2. Insights Row: Where Money Goes + Where to Allocate Next -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 min-w-0">
+          <!-- Where Your Money Goes -->
+          <div class="app-card rounded-2xl p-5 space-y-4 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold font-display">Where your money goes</h3>
+                <p class="text-[11px]" style="color: var(--text-muted)">Actual spending vs your weekly plan</p>
+              </div>
+              <div class="inline-flex items-center gap-1 p-1 rounded-xl app-subcard shrink-0" role="group" aria-label="Breakdown Mode">
+                <button type="button" id="tracker-bd-category" onclick="setMoneyBreakdownMode('category')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap">Category</button>
+                <button type="button" id="tracker-bd-wallet" onclick="setMoneyBreakdownMode('wallet')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap">Wallet</button>
+              </div>
+            </div>
+            <div id="tracker-breakdown-body" class="space-y-3 min-w-0"></div>
+          </div>
+
+          <!-- Smart Allocation Guide -->
+          <div class="app-card rounded-2xl p-5 space-y-4 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold font-display">Where to allocate next</h3>
+                <p class="text-[11px]" style="color: var(--text-muted)">Based on your cash flow &amp; active bills</p>
+              </div>
+              <button type="button" onclick="navigateTo('allocation')"
+                class="text-xs font-semibold text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer">
+                Open Allocate &rarr;
+              </button>
+            </div>
+            <div id="tracker-advice-body" class="space-y-3 min-w-0"></div>
+          </div>
+        </div>
+
+        <!-- 3. Filter Bar & Transaction Ledger -->
+        <div class="app-card rounded-2xl p-5 space-y-4 min-w-0">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1 p-1 rounded-xl app-subcard" role="group" aria-label="Time Period">
+                <button type="button" id="tracker-period-week" onclick="setMoneyPeriod('week')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap">This Week</button>
+                <button type="button" id="tracker-period-month" onclick="setMoneyPeriod('month')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap">This Month</button>
+                <button type="button" id="tracker-period-all" onclick="setMoneyPeriod('all')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap">All Time</button>
+              </div>
+
+              <div class="inline-flex items-center gap-1 p-1 rounded-xl app-subcard" role="group" aria-label="Entry Type Filter">
+                <button type="button" id="tracker-type-all" onclick="setMoneyTypeFilter('all')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap">All</button>
+                <button type="button" id="tracker-type-expense" onclick="setMoneyTypeFilter('expense')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap">Expenses</button>
+                <button type="button" id="tracker-type-income" onclick="setMoneyTypeFilter('income')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap">Income</button>
+                <button type="button" id="tracker-type-transfer" onclick="setMoneyTypeFilter('transfer')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap">Transfers</button>
+              </div>
+            </div>
+
+            <div class="relative w-full md:w-56">
+              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none"></i>
+              <input id="tracker-search-input" type="text" placeholder="Search note, item, wallet..."
+                oninput="setMoneySearch(this.value)"
+                class="w-full pl-9 pr-3 py-2 rounded-xl app-input text-xs" />
+            </div>
+          </div>
+
+          <div id="tracker-ledger-list" class="divide-y app-divider min-w-0"></div>
+        </div>
+
+      </section>
+
       <!-- ==================== PAGE 5: PREVIOUS OLD WEEKS ==================== -->
       <section id="page-old-weeks" class="hidden p-3.5 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-5">
         <div class="app-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5 min-w-0">
@@ -2864,16 +3077,16 @@
           <span class="truncate max-w-full">Allocate</span>
         </button>
 
+        <button type="button" onclick="navigateTo('tracker')" id="mnav-tracker"
+          class="mnav-item flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold opacity-70 hover:opacity-100 transition cursor-pointer">
+          <i data-lucide="wallet" class="w-4 h-4 mb-0.5"></i>
+          <span class="truncate max-w-full">Tracker</span>
+        </button>
+
         <button type="button" onclick="navigateTo('debts')" id="mnav-debts"
           class="mnav-item flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold opacity-70 hover:opacity-100 transition cursor-pointer">
           <i data-lucide="credit-card" class="w-4 h-4 mb-0.5"></i>
           <span class="truncate max-w-full">Debts</span>
-        </button>
-
-        <button type="button" onclick="navigateTo('to-buy')" id="mnav-to-buy"
-          class="mnav-item flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold opacity-70 hover:opacity-100 transition cursor-pointer">
-          <i data-lucide="shopping-bag" class="w-4 h-4 mb-0.5"></i>
-          <span class="truncate max-w-full">To Buy</span>
         </button>
 
         <button type="button" onclick="navigateTo('saved')" id="mnav-saved"
@@ -2909,9 +3122,18 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 min-w-0">
+        <div class="grid grid-cols-2 gap-2 min-w-0">
+          <button type="button" onclick="closeMobileMoreDrawer(); navigateTo('to-buy');"
+            class="p-3 rounded-2xl app-subcard hover:border-blue-500/40 flex flex-col items-start gap-1.5 text-left transition cursor-pointer min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs font-bold truncate w-full">To Buy</div>
+            <div class="text-[10px] truncate w-full" style="color: var(--text-secondary)">Checklist &amp; prices</div>
+          </button>
+
           <button type="button" onclick="closeMobileMoreDrawer(); navigateTo('goals');"
-            class="p-2.5 sm:p-3 rounded-2xl app-subcard hover:border-blue-500/40 flex flex-col items-start gap-1.5 text-left transition cursor-pointer min-w-0">
+            class="p-3 rounded-2xl app-subcard hover:border-blue-500/40 flex flex-col items-start gap-1.5 text-left transition cursor-pointer min-w-0">
             <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
               <i data-lucide="target" class="w-4 h-4"></i>
             </div>
@@ -2920,7 +3142,7 @@
           </button>
 
           <button type="button" onclick="closeMobileMoreDrawer(); navigateTo('old-weeks');"
-            class="p-2.5 sm:p-3 rounded-2xl app-subcard hover:border-blue-500/40 flex flex-col items-start gap-1.5 text-left transition cursor-pointer min-w-0">
+            class="p-3 rounded-2xl app-subcard hover:border-blue-500/40 flex flex-col items-start gap-1.5 text-left transition cursor-pointer min-w-0">
             <div class="w-8 h-8 rounded-lg bg-slate-500/15 text-slate-300 flex items-center justify-center shrink-0">
               <i data-lucide="archive" class="w-4 h-4"></i>
             </div>
@@ -2929,7 +3151,7 @@
           </button>
 
           <button type="button" onclick="closeMobileMoreDrawer(); navigateTo('setup');"
-            class="p-2.5 sm:p-3 rounded-2xl app-subcard hover:border-blue-500/40 flex flex-col items-start gap-1.5 text-left transition cursor-pointer min-w-0">
+            class="p-3 rounded-2xl app-subcard hover:border-blue-500/40 flex flex-col items-start gap-1.5 text-left transition cursor-pointer min-w-0">
             <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
               <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
             </div>
@@ -2975,6 +3197,67 @@
           </button>
         </div>
       </div>
+    </div>
+
+    <!-- ==================== QUICK MONEY WIDGET ==================== -->
+    <div id="quick-money-widget" class="fixed bottom-20 md:bottom-5 right-3.5 sm:right-5 z-30 flex flex-col items-end gap-2 pointer-events-none">
+      <div id="qmw-panel" class="hidden pointer-events-auto app-card rounded-2xl border border-emerald-500/25 shadow-2xl w-64 p-3.5 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-medium" style="color: var(--text-muted)">Total actual money</div>
+            <div id="qmw-panel-total" class="text-lg font-bold font-display mono-num tracking-tight">&#8369;0.00</div>
+          </div>
+          <button type="button" onclick="toggleQuickMoneyWidget(false)" aria-label="Collapse quick widget"
+            class="p-1.5 rounded-lg hover:bg-slate-500/15 opacity-70 hover:opacity-100 transition cursor-pointer shrink-0">
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 pt-2 border-t app-divider text-[10px]">
+          <div class="min-w-0">
+            <div style="color: var(--text-muted)">Cash</div>
+            <div id="qmw-cash" class="font-bold mono-num truncate" style="color: #d4af5f;">&#8369;0</div>
+          </div>
+          <div class="min-w-0">
+            <div style="color: var(--text-muted)">E-Wallet</div>
+            <div id="qmw-ewallet" class="font-bold mono-num truncate text-emerald-400">&#8369;0</div>
+          </div>
+          <div class="min-w-0">
+            <div style="color: var(--text-muted)">Banks</div>
+            <div id="qmw-bank" class="font-bold mono-num truncate text-blue-400">&#8369;0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="openMoneyEntryModal('expense'); toggleQuickMoneyWidget(false);"
+            class="py-2 rounded-xl app-subcard hover:border-rose-500/40 text-rose-400 text-[11px] font-semibold flex flex-col items-center gap-1 transition cursor-pointer">
+            <i data-lucide="minus-circle" class="w-4 h-4"></i>
+            <span>Expense</span>
+          </button>
+          <button type="button" onclick="openMoneyEntryModal('income'); toggleQuickMoneyWidget(false);"
+            class="py-2 rounded-xl app-subcard hover:border-emerald-500/40 text-emerald-400 text-[11px] font-semibold flex flex-col items-center gap-1 transition cursor-pointer">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Income</span>
+          </button>
+          <button type="button" onclick="openMoneyTransferModal(); toggleQuickMoneyWidget(false);"
+            class="py-2 rounded-xl app-subcard hover:border-blue-500/40 text-blue-400 text-[11px] font-semibold flex flex-col items-center gap-1 transition cursor-pointer">
+            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            <span>Transfer</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="navigateTo('tracker'); toggleQuickMoneyWidget(false);"
+          class="w-full py-1.5 rounded-xl text-[11px] font-semibold text-center text-emerald-400 hover:bg-emerald-500/10 transition cursor-pointer">
+          Open Money &amp; Balances &rarr;
+        </button>
+      </div>
+
+      <button type="button" id="qmw-toggle-btn" onclick="toggleQuickMoneyWidget()" aria-label="Open Quick Money Widget"
+        class="pointer-events-auto app-card border border-emerald-500/30 hover:border-emerald-400/60 shadow-xl rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 transition cursor-pointer">
+        <i data-lucide="wallet" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="qmw-total" class="text-xs sm:text-sm font-bold mono-num">&#8369;0.00</span>
+        <i data-lucide="plus" class="w-3.5 h-3.5 opacity-70 shrink-0"></i>
+      </button>
     </div>
   </div>
 
@@ -3506,6 +3789,203 @@
         <p id="tobuy-dup-summary-text" class="text-[11px] font-medium" style="color: var(--text-secondary)"></p>
         <div id="tobuy-dup-footer-actions" class="flex flex-wrap items-center justify-end gap-2"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== OFFLINE STATUS BANNER ==================== -->
+  <div id="offline-status-banner" class="hidden fixed bottom-20 md:bottom-4 left-3 right-3 sm:right-auto z-50 px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold shadow-lg flex items-center gap-2 max-w-sm">
+    <span class="w-2 h-2 rounded-full bg-slate-950 animate-pulse shrink-0"></span>
+    <span>Offline mode &mdash; cached locally &amp; will sync when back online.</span>
+  </div>
+
+  <!-- ==================== WALLET ACTUAL BALANCE MODAL ==================== -->
+  <div id="wallet-balance-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-card rounded-t-3xl sm:rounded-3xl max-w-sm w-full shadow-2xl border border-blue-500/30 overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b app-divider flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="wallet-bal-modal-title" class="text-sm font-bold font-display truncate">Update Balance</h3>
+          <p class="text-[11px]" style="color: var(--text-muted)">Set the actual amount in your account right now</p>
+        </div>
+        <button type="button" onclick="closeWalletBalanceModal()"
+          class="p-2 rounded-xl hover:bg-slate-500/15 opacity-70 hover:opacity-100 hover:text-rose-400 transition cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="wallet-balance-form" onsubmit="handleSaveWalletBalance(event)" class="p-5 space-y-4 pb-safe">
+        <input type="hidden" id="wallet-bal-name" value="" />
+
+        <div class="space-y-1.5">
+          <label for="wallet-bal-amount" class="block text-[11px] font-medium" style="color: var(--text-muted)">Actual Balance Now (&#8369;) &middot; supports + - * /</label>
+          <input id="wallet-bal-amount" type="text" inputmode="decimal" required placeholder="e.g. 2450.50"
+            oninput="updateWalletBalancePreview(this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl app-input text-base font-bold mono-num" />
+          <div id="wallet-bal-preview" class="hidden text-[11px] font-semibold text-emerald-400 mono-num"></div>
+          <div id="wallet-bal-current-hint" class="text-[11px]" style="color: var(--text-muted)"></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="wallet-bal-kind" class="block text-[11px] font-medium" style="color: var(--text-muted)">Account Type</label>
+          <select id="wallet-bal-kind" class="w-full px-3 py-2.5 rounded-xl app-input text-xs font-medium">
+            <option value="cash">Cash</option>
+            <option value="ewallet">E-Wallet</option>
+            <option value="bank">Bank</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t app-divider">
+          <button type="button" onclick="closeWalletBalanceModal()"
+            class="px-4 py-2 rounded-xl app-subcard text-xs font-semibold transition cursor-pointer">Cancel</button>
+          <button type="submit"
+            class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer">Save Balance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MONEY TRANSFER MODAL ==================== -->
+  <div id="money-transfer-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-card rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-2xl border border-blue-500/30 overflow-hidden flex flex-col max-h-[92dvh]">
+      <div class="px-5 py-4 border-b app-divider flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="transfer-modal-title" class="text-sm font-bold font-display">Transfer Money</h3>
+          <p class="text-[11px]" style="color: var(--text-muted)">Moves funds between wallets without counting as spending</p>
+        </div>
+        <button type="button" onclick="closeMoneyTransferModal()"
+          class="p-2 rounded-xl hover:bg-slate-500/15 opacity-70 hover:opacity-100 hover:text-rose-400 transition cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="money-transfer-form" onsubmit="handleSaveMoneyTransfer(event)" class="p-5 overflow-y-auto space-y-4 pb-safe">
+        <input type="hidden" id="transfer-entry-id" value="" />
+
+        <div class="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+          <div class="space-y-1.5 min-w-0">
+            <label for="transfer-from-bank" class="block text-[11px] font-medium" style="color: var(--text-muted)">From</label>
+            <select id="transfer-from-bank" class="w-full px-3 py-2.5 rounded-xl app-input text-xs font-medium"></select>
+          </div>
+          <button type="button" onclick="swapTransferWallets()" title="Swap accounts"
+            class="p-2.5 rounded-xl app-subcard hover:border-blue-500/40 text-blue-400 transition cursor-pointer shrink-0">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="space-y-1.5 min-w-0">
+            <label for="transfer-to-bank" class="block text-[11px] font-medium" style="color: var(--text-muted)">To</label>
+            <select id="transfer-to-bank" class="w-full px-3 py-2.5 rounded-xl app-input text-xs font-medium"></select>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="transfer-amount" class="block text-[11px] font-medium" style="color: var(--text-muted)">Amount (&#8369;) &middot; supports + - * /</label>
+          <input id="transfer-amount" type="text" inputmode="decimal" required placeholder="e.g. 500 or 250+250"
+            oninput="updateTransferAmountPreview(this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl app-input text-base font-bold mono-num" />
+          <div id="transfer-amount-preview" class="hidden text-[11px] font-semibold text-emerald-400 mono-num"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="transfer-date" class="block text-[11px] font-medium" style="color: var(--text-muted)">Date</label>
+            <input id="transfer-date" type="date" required class="w-full px-3 py-2.5 rounded-xl app-input text-xs font-medium mono-num" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="transfer-note" class="block text-[11px] font-medium" style="color: var(--text-muted)">Note (optional)</label>
+            <input id="transfer-note" type="text" maxlength="100" placeholder="e.g. Cash in to GCash"
+              class="w-full px-3 py-2.5 rounded-xl app-input text-xs" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t app-divider">
+          <button type="button" id="transfer-delete-btn" onclick="deleteMoneyTransferFromModal()"
+            class="hidden px-3 py-2 rounded-xl text-rose-400 hover:bg-rose-500/10 text-xs font-semibold transition cursor-pointer">
+            Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeMoneyTransferModal()"
+              class="px-4 py-2 rounded-xl app-subcard text-xs font-semibold transition cursor-pointer">Cancel</button>
+            <button type="submit" id="transfer-save-btn"
+              class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer">Save Transfer</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MONEY & EXPENSE ENTRY MODAL ==================== -->
+  <div id="money-entry-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-card rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-2xl border border-blue-500/30 overflow-hidden flex flex-col max-h-[92dvh]">
+      <div class="px-5 py-4 border-b app-divider flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="money-modal-title" class="text-sm font-bold font-display">Log Expense</h3>
+          <p class="text-[11px]" style="color: var(--text-muted)">Tracks your real cash flow &amp; syncs offline first</p>
+        </div>
+        <button type="button" onclick="closeMoneyEntryModal()"
+          class="p-2 rounded-xl hover:bg-slate-500/15 opacity-70 hover:opacity-100 hover:text-rose-400 transition cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="money-entry-form" onsubmit="handleSaveMoneyEntry(event)" class="p-5 overflow-y-auto space-y-4 pb-safe">
+        <input type="hidden" id="money-entry-id" value="" />
+        <input type="hidden" id="money-entry-type" value="expense" />
+
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl app-subcard" role="group" aria-label="Entry Type">
+          <button type="button" id="money-modal-type-expense" onclick="setMoneyEntryModalType('expense')"
+            class="py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white transition cursor-pointer">Expense Out</button>
+          <button type="button" id="money-modal-type-income" onclick="setMoneyEntryModalType('income')"
+            class="py-2 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer">Money In</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="money-entry-amount" class="block text-[11px] font-medium" style="color: var(--text-muted)">Amount (&#8369;) &middot; supports + - * /</label>
+          <input id="money-entry-amount" type="text" inputmode="decimal" required placeholder="e.g. 120 or 85+35"
+            oninput="updateMoneyAmountPreview(this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl app-input text-base font-bold mono-num" />
+          <div id="money-entry-amount-preview" class="hidden text-[11px] font-semibold text-emerald-400 mono-num"></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="money-entry-desc" class="block text-[11px] font-medium" style="color: var(--text-muted)">What was it for?</label>
+          <input id="money-entry-desc" type="text" maxlength="80" required placeholder="e.g. Lunch, Jeepney fare, Kuya work pay"
+            class="w-full px-3.5 py-2.5 rounded-xl app-input text-xs sm:text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="money-entry-category" class="block text-[11px] font-medium" style="color: var(--text-muted)">Category</label>
+            <select id="money-entry-category" class="w-full px-3 py-2.5 rounded-xl app-input text-xs font-medium"></select>
+          </div>
+          <div class="space-y-1.5">
+            <label for="money-entry-bank" class="block text-[11px] font-medium" style="color: var(--text-muted)">Wallet / Bank</label>
+            <select id="money-entry-bank" class="w-full px-3 py-2.5 rounded-xl app-input text-xs font-medium"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="money-entry-date" class="block text-[11px] font-medium" style="color: var(--text-muted)">Date</label>
+            <input id="money-entry-date" type="date" required class="w-full px-3 py-2.5 rounded-xl app-input text-xs font-medium mono-num" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="money-entry-note" class="block text-[11px] font-medium" style="color: var(--text-muted)">Note (optional)</label>
+            <input id="money-entry-note" type="text" maxlength="100" placeholder="Receipt / detail"
+              class="w-full px-3 py-2.5 rounded-xl app-input text-xs" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t app-divider">
+          <button type="button" id="money-entry-delete-btn" onclick="deleteMoneyEntryFromModal()"
+            class="hidden px-3 py-2 rounded-xl text-rose-400 hover:bg-rose-500/10 text-xs font-semibold transition cursor-pointer">
+            Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeMoneyEntryModal()"
+              class="px-4 py-2 rounded-xl app-subcard text-xs font-semibold transition cursor-pointer">Cancel</button>
+            <button type="submit" id="money-entry-save-btn"
+              class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer">Save Entry</button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -6906,6 +7386,9 @@ npm run dist</div>
         hasCompletedInitialLoad = true;
         renderAll();
       }
+      setTimeout(() => {
+        if (typeof handlePwaLaunchShortcuts === 'function') handlePwaLaunchShortcuts();
+      }, 150);
     }
 
     function attachWorkspaceRealtimeListener(workspaceId) {
@@ -7343,6 +7826,7 @@ npm run dist</div>
         }
         const qrProfiles = appState.bankQrProfiles || {};
         for (const key of Object.keys(qrProfiles)) {
+          if (key === '__moneyTracker') continue;
           const p = qrProfiles[key];
           if (!p) continue;
           if (stripDecodedQrImg && p.rawPayload && parseEmvTlv(p.rawPayload) && p.qrImageDataUrl) {
@@ -7664,7 +8148,7 @@ npm run dist</div>
     // ==================== NAVIGATION ====================
     function navigateTo(pageId) {
       currentPage = pageId;
-      ['allocation', 'debts', 'to-buy', 'goals', 'saved', 'old-weeks', 'setup'].forEach(p => {
+      ['allocation', 'tracker', 'debts', 'to-buy', 'goals', 'saved', 'old-weeks', 'setup'].forEach(p => {
         const el = document.getElementById(`page-${p}`);
         if (el) el.classList.toggle('hidden', p !== pageId);
 
@@ -7682,14 +8166,15 @@ npm run dist</div>
 
       const mobileMap = {
         allocation: 'mnav-allocation',
+        tracker: 'mnav-tracker',
         debts: 'mnav-debts',
-        'to-buy': 'mnav-to-buy',
+        'to-buy': 'mnav-more',
         goals: 'mnav-more',
         saved: 'mnav-saved',
         'old-weeks': 'mnav-more',
         setup: 'mnav-more'
       };
-      ['mnav-allocation', 'mnav-debts', 'mnav-to-buy', 'mnav-saved', 'mnav-more'].forEach(id => {
+      ['mnav-allocation', 'mnav-tracker', 'mnav-debts', 'mnav-saved', 'mnav-more'].forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
         const isActive = mobileMap[pageId] === id;
@@ -7705,6 +8190,7 @@ npm run dist</div>
 
       const titles = {
         allocation: ['Allocate', 'Set income, save your week, then transfer'],
+        tracker: ['Money & Expenses', 'Track real cash flow & where to allocate next'],
         debts: ['Debts', 'Track balances & weekly payoff schedule'],
         'to-buy': ['To Buy', 'Checklist, prices & links synced to your budget'],
         goals: ['Goals', 'Save ahead for wants, dreams & investments'],
@@ -7716,6 +8202,7 @@ npm run dist</div>
       document.getElementById('page-subtitle').textContent = titles[pageId][1];
 
       if (pageId === 'allocation') renderAllocationPage();
+      if (pageId === 'tracker') renderMoneyTrackerPage();
       if (pageId === 'debts') renderDebtsPage();
       if (pageId === 'to-buy') renderToBuyPage();
       if (pageId === 'goals') renderGoalsPage();
@@ -20853,7 +21340,12 @@ npm run dist</div>
             ${stepHtml(3, 'Transfers', transferDone, "navigateTo('saved')")}
           </div>
 
-          <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0">
+          <div class="flex items-center justify-between lg:justify-end gap-2 shrink-0">
+            <button type="button" onclick="openMoneyEntryModal('expense')"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg app-subcard hover:border-blue-500/40 text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+              <span>Log expense</span>
+            </button>
             <button type="button" onclick="openConsistencyRanksModal()"
               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg doom-brass-surface text-xs font-semibold hover:opacity-90 transition cursor-pointer whitespace-nowrap">
               <i data-lucide="shield" class="w-3.5 h-3.5 shrink-0"></i>
@@ -20951,6 +21443,1437 @@ npm run dist</div>
       if (modal) modal.classList.add('hidden');
     }
 
+    // ==================== MONEY & EXPENSES TRACKER ENGINE ====================
+    const MONEY_EXPENSE_CATEGORIES = [
+      'Food', 'Transpo', 'Bills', 'Debt Payment', 'School', 'Health', 'Wants', 'Savings', 'Other'
+    ];
+    const MONEY_INCOME_CATEGORIES = [
+      'Base Pay', 'Allowance', 'Side Hustle', 'Bonus / Gift', 'Refund', 'Other Income'
+    ];
+    const DEFAULT_MONEY_BUSINESS_NOTES = [
+      '- Nagbebenta ako ng mga keychains, pins, badges, at trinkets.',
+      '- Nagaaccept ako ng mga services kay Mama (mga layouts at design).',
+      '- Nagaaccept din kami ng mga printing services sa family business ni Mama na JEMALY PRINT Signs & Services (any kind of printing services, pinapaoutsource namin ito para kumita ng profit margin).'
+    ].join('\n');
+    const MONEY_MAX_ENTRIES = 500;
+    const QMW_OPEN_KEY = 'von_qmw_open';
+    let moneyPeriodFilter = 'week';
+    let moneyTypeFilter = 'all';
+    let moneyBreakdownMode = 'category';
+    let moneySearchQuery = '';
+    let isMoneyAiLoading = false;
+
+    function getMoneyLocalStorageKey() {
+      const ws = (typeof currentUser === 'string' && currentUser.trim()) ? currentUser.trim() : 'default';
+      return `von_money_tracker_${ws}`;
+    }
+
+    function normalizeMoneyEntry(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const type = raw.type === 'income' ? 'income' : (raw.type === 'transfer' ? 'transfer' : 'expense');
+      const amount = Math.max(0, Number(Number(raw.amount).toFixed(2)) || 0);
+      if (amount <= 0) return null;
+      const todayIso = getLocalTodayISO();
+      const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || '')) ? String(raw.date) : todayIso;
+      const bank = String(raw.bank || 'Cash').trim().slice(0, 40) || 'Cash';
+
+      if (type === 'transfer') {
+        const toBank = String(raw.toBank || '').trim().slice(0, 40);
+        if (!toBank || toBank === bank) return null;
+        return {
+          id: String(raw.id || ('mt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))).slice(0, 64),
+          type: 'transfer',
+          amount,
+          category: 'Transfer',
+          bank,
+          toBank,
+          desc: String(raw.desc || `${bank} → ${toBank}`).trim().slice(0, 80) || `${bank} → ${toBank}`,
+          date: dateStr,
+          note: String(raw.note || '').trim().slice(0, 100),
+          createdAt: Number(raw.createdAt) || Date.now()
+        };
+      }
+
+      const catPool = type === 'income' ? MONEY_INCOME_CATEGORIES : MONEY_EXPENSE_CATEGORIES;
+      const rawCat = String(raw.category || '').trim();
+      return {
+        id: String(raw.id || ('mt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))).slice(0, 64),
+        type,
+        amount,
+        category: catPool.includes(rawCat) ? rawCat : catPool[0],
+        bank,
+        desc: String(raw.desc || '').trim().slice(0, 80) || rawCat || 'Entry',
+        date: dateStr,
+        note: String(raw.note || '').trim().slice(0, 100),
+        createdAt: Number(raw.createdAt) || Date.now()
+      };
+    }
+
+    let moneyWalletFilter = 'all';
+
+    function getMoneyTrackerStore() {
+      const remoteObj = appState && appState.bankQrProfiles && appState.bankQrProfiles.__moneyTracker;
+      let localObj = null;
+      try {
+        const cached = localStorage.getItem(getMoneyLocalStorageKey());
+        if (cached) localObj = JSON.parse(cached);
+      } catch (_e) {}
+
+      const remoteUpdated = Number(remoteObj && remoteObj.updatedAt) || 0;
+      const localUpdated = Number(localObj && localObj.updatedAt) || 0;
+      const chosenObj = (remoteObj && typeof remoteObj === 'object' && remoteUpdated >= localUpdated)
+        ? remoteObj
+        : ((localObj && typeof localObj === 'object') ? localObj : (remoteObj || {}));
+
+      const rawEntries = Array.isArray(chosenObj.entries) ? chosenObj.entries : [];
+      const rawOpening = (chosenObj.openingBalances && typeof chosenObj.openingBalances === 'object' && !Array.isArray(chosenObj.openingBalances))
+        ? chosenObj.openingBalances
+        : {};
+      const rawTypes = (chosenObj.walletTypes && typeof chosenObj.walletTypes === 'object' && !Array.isArray(chosenObj.walletTypes))
+        ? chosenObj.walletTypes
+        : {};
+
+      const openingBalances = {};
+      Object.keys(rawOpening).forEach(k => {
+        const val = Number(rawOpening[k]);
+        if (k && Number.isFinite(val)) openingBalances[k] = Number(val.toFixed(2));
+      });
+
+      const walletTypes = {};
+      Object.keys(rawTypes).forEach(k => {
+        if (k && ['cash', 'ewallet', 'bank'].includes(rawTypes[k])) {
+          walletTypes[k] = rawTypes[k];
+        }
+      });
+
+      const entries = rawEntries
+        .map(normalizeMoneyEntry)
+        .filter(Boolean)
+        .sort((a, b) => (a.date !== b.date ? b.date.localeCompare(a.date) : (b.createdAt || 0) - (a.createdAt || 0)));
+
+      const businessNotes = (typeof chosenObj.businessNotes === 'string' && chosenObj.businessNotes.trim())
+        ? chosenObj.businessNotes.trim().slice(0, 1500)
+        : DEFAULT_MONEY_BUSINESS_NOTES;
+
+      const lastAiAdvice = (chosenObj.lastAiAdvice && typeof chosenObj.lastAiAdvice === 'object' && chosenObj.lastAiAdvice.summary)
+        ? chosenObj.lastAiAdvice
+        : null;
+
+      return {
+        entries,
+        openingBalances,
+        walletTypes,
+        businessNotes,
+        lastAiAdvice,
+        updatedAt: Math.max(remoteUpdated, localUpdated)
+      };
+    }
+
+    function saveMoneyTrackerStore(store) {
+      const cleanedEntries = (store && Array.isArray(store.entries) ? store.entries : [])
+        .map(normalizeMoneyEntry)
+        .filter(Boolean)
+        .sort((a, b) => (a.date !== b.date ? b.date.localeCompare(a.date) : (b.createdAt || 0) - (a.createdAt || 0)))
+        .slice(0, MONEY_MAX_ENTRIES);
+      const openingBalances = (store && store.openingBalances && typeof store.openingBalances === 'object')
+        ? { ...store.openingBalances }
+        : {};
+      const walletTypes = (store && store.walletTypes && typeof store.walletTypes === 'object')
+        ? { ...store.walletTypes }
+        : {};
+      const businessNotes = (store && typeof store.businessNotes === 'string' && store.businessNotes.trim())
+        ? store.businessNotes.trim().slice(0, 1500)
+        : DEFAULT_MONEY_BUSINESS_NOTES;
+      const lastAiAdvice = (store && store.lastAiAdvice && typeof store.lastAiAdvice === 'object' && store.lastAiAdvice.summary)
+        ? store.lastAiAdvice
+        : null;
+
+      const payload = {
+        entries: cleanedEntries,
+        openingBalances,
+        walletTypes,
+        businessNotes,
+        lastAiAdvice,
+        updatedAt: Date.now()
+      };
+      if (!appState.bankQrProfiles || typeof appState.bankQrProfiles !== 'object') {
+        appState.bankQrProfiles = {};
+      }
+      appState.bankQrProfiles.__moneyTracker = payload;
+      try {
+        localStorage.setItem(getMoneyLocalStorageKey(), JSON.stringify(payload));
+      } catch (_e) {}
+      persistUserData(true);
+      if (typeof renderQuickMoneyWidget === 'function') renderQuickMoneyWidget();
+      return payload;
+    }
+
+    function getMoneyTrackerEntries() {
+      return getMoneyTrackerStore().entries;
+    }
+
+    function saveMoneyTrackerEntries(entries) {
+      const current = getMoneyTrackerStore();
+      return saveMoneyTrackerStore({
+        ...current,
+        entries
+      }).entries;
+    }
+
+    function inferWalletKind(name, overrides = {}) {
+      const clean = String(name || '').trim();
+      if (overrides && ['cash', 'ewallet', 'bank'].includes(overrides[clean])) {
+        return overrides[clean];
+      }
+      const n = clean.toLowerCase();
+      if (
+        n.includes('gcash') || n.includes('maya') || n.includes('paymaya') ||
+        n.includes('shopeepay') || n.includes('spay') || n.includes('grabpay') ||
+        n.includes('palawan') || n.includes('beep') || n.includes('vybe') ||
+        n.includes('coins.ph') || n.includes('e-wallet') || n.includes('ewallet')
+      ) {
+        return 'ewallet';
+      }
+      if (n.includes('cash') || n.includes('wallet') || n.includes('pocket') || n.includes('petty') || n.includes('coin')) {
+        return 'cash';
+      }
+      return 'bank';
+    }
+
+    function getWalletBalancesSummary(store = null) {
+      const st = store || getMoneyTrackerStore();
+      const nameSet = new Set();
+      (appState.banks || []).forEach(b => {
+        const nm = String(b && b.name ? b.name : '').trim();
+        if (nm) nameSet.add(nm);
+      });
+      nameSet.add('Cash');
+      Object.keys(st.openingBalances || {}).forEach(nm => {
+        if (String(nm || '').trim()) nameSet.add(nm.trim());
+      });
+      (st.entries || []).forEach(e => {
+        if (e && e.bank) nameSet.add(e.bank);
+        if (e && e.type === 'transfer' && e.toBank) nameSet.add(e.toBank);
+      });
+
+      const netByWallet = {};
+      (st.entries || []).forEach(e => {
+        if (!e) return;
+        const key = e.bank || 'Cash';
+        if (e.type === 'transfer' && e.toBank) {
+          netByWallet[key] = Number(((netByWallet[key] || 0) - e.amount).toFixed(2));
+          netByWallet[e.toBank] = Number(((netByWallet[e.toBank] || 0) + e.amount).toFixed(2));
+        } else {
+          const delta = e.type === 'income' ? e.amount : -e.amount;
+          netByWallet[key] = Number(((netByWallet[key] || 0) + delta).toFixed(2));
+        }
+      });
+
+      const totalsByKind = { cash: 0, ewallet: 0, bank: 0 };
+      const wallets = [...nameSet].map(name => {
+        const kind = inferWalletKind(name, st.walletTypes);
+        const hasOpening = Object.prototype.hasOwnProperty.call(st.openingBalances || {}, name);
+        const opening = hasOpening ? Number(st.openingBalances[name]) || 0 : 0;
+        const netEntries = Number(netByWallet[name] || 0);
+        const actual = Number((opening + netEntries).toFixed(2));
+        totalsByKind[kind] = Number((totalsByKind[kind] + actual).toFixed(2));
+        return { name, kind, hasOpening, opening, netEntries, actual };
+      }).sort((a, b) => {
+        const kindRank = { cash: 0, ewallet: 1, bank: 2 };
+        if (kindRank[a.kind] !== kindRank[b.kind]) return kindRank[a.kind] - kindRank[b.kind];
+        return b.actual - a.actual;
+      });
+
+      const totalActual = Number(wallets.reduce((sum, w) => sum + w.actual, 0).toFixed(2));
+      return { wallets, totalActual, totalsByKind };
+    }
+
+    function setMoneyWalletFilter(filter) {
+      moneyWalletFilter = ['all', 'cash', 'ewallet', 'bank'].includes(filter) ? filter : 'all';
+      renderWalletBalancesSection();
+    }
+
+    function updateWalletBalancePreview(raw) {
+      const prev = document.getElementById('wallet-bal-preview');
+      if (!prev) return;
+      const text = String(raw || '').trim();
+      if (!text || !hasMathEquationOperators(text)) {
+        prev.classList.add('hidden');
+        return;
+      }
+      const val = Number(evaluateLiveMathExpression(text).toFixed(2)) || 0;
+      prev.textContent = `= ${formatPHP(val)}`;
+      prev.classList.remove('hidden');
+    }
+
+    function openWalletBalanceModal(walletName) {
+      const modal = document.getElementById('wallet-balance-modal');
+      if (!modal) return;
+      const st = getMoneyTrackerStore();
+      const summary = getWalletBalancesSummary(st);
+      const info = summary.wallets.find(w => w.name === walletName) || {
+        name: walletName,
+        kind: inferWalletKind(walletName, st.walletTypes),
+        actual: 0,
+        netEntries: 0
+      };
+
+      const nameEl = document.getElementById('wallet-bal-name');
+      const titleEl = document.getElementById('wallet-bal-modal-title');
+      const amtEl = document.getElementById('wallet-bal-amount');
+      const kindEl = document.getElementById('wallet-bal-kind');
+      const hintEl = document.getElementById('wallet-bal-current-hint');
+      const prevEl = document.getElementById('wallet-bal-preview');
+
+      if (nameEl) nameEl.value = info.name;
+      if (titleEl) titleEl.textContent = `Update ${info.name}`;
+      if (amtEl) amtEl.value = info.actual !== 0 ? String(info.actual) : '';
+      if (kindEl) kindEl.value = info.kind;
+      if (prevEl) prevEl.classList.add('hidden');
+      if (hintEl) {
+        hintEl.textContent = info.netEntries !== 0
+          ? `Logged transactions net: ${info.netEntries >= 0 ? '+' : ''}${formatPHP(info.netEntries)} (kept intact)`
+          : 'No logged entries yet — this becomes your starting balance.';
+      }
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => amtEl && amtEl.focus(), 60);
+    }
+
+    function closeWalletBalanceModal() {
+      const modal = document.getElementById('wallet-balance-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleSaveWalletBalance(e) {
+      e.preventDefault();
+      const walletName = String(document.getElementById('wallet-bal-name')?.value || '').trim();
+      if (!walletName) return;
+      const rawAmt = String(document.getElementById('wallet-bal-amount')?.value || '').trim();
+      const targetActual = Number(evaluateLiveMathExpression(rawAmt).toFixed(2));
+      if (!Number.isFinite(targetActual)) {
+        showToast('Enter a valid balance amount.');
+        return;
+      }
+      const chosenKind = document.getElementById('wallet-bal-kind')?.value || 'bank';
+      const st = getMoneyTrackerStore();
+      const summary = getWalletBalancesSummary(st);
+      const info = summary.wallets.find(w => w.name === walletName);
+      const netEntries = info ? info.netEntries : 0;
+
+      // Keep history 100% intact by adjusting the wallet's starting balance baseline
+      const newOpening = Number((targetActual - netEntries).toFixed(2));
+      st.openingBalances[walletName] = newOpening;
+      if (['cash', 'ewallet', 'bank'].includes(chosenKind)) {
+        st.walletTypes[walletName] = chosenKind;
+      }
+      saveMoneyTrackerStore(st);
+      closeWalletBalanceModal();
+      renderWalletBalancesSection();
+      if (window.lucide) lucide.createIcons();
+      showToast(`${walletName} balance updated to ${formatPHP(targetActual)}.`);
+    }
+
+    function renderWalletBalancesSection() {
+      const totalEl = document.getElementById('tracker-wallets-total');
+      const subEl = document.getElementById('tracker-wallets-sub');
+      const gridEl = document.getElementById('tracker-wallets-grid');
+      if (!gridEl) return;
+
+      const summary = getWalletBalancesSummary();
+      if (totalEl) {
+        totalEl.textContent = formatPHP(summary.totalActual);
+        totalEl.className = `text-2xl sm:text-3xl font-bold font-display mono-num tracking-tight ${summary.totalActual < 0 ? 'text-rose-400' : ''}`;
+      }
+      if (subEl) {
+        subEl.textContent = `Cash ${formatPHP(summary.totalsByKind.cash)} · E-Wallets ${formatPHP(summary.totalsByKind.ewallet)} · Banks ${formatPHP(summary.totalsByKind.bank)}`;
+      }
+
+      const posCash = Math.max(0, summary.totalsByKind.cash);
+      const posEw = Math.max(0, summary.totalsByKind.ewallet);
+      const posBank = Math.max(0, summary.totalsByKind.bank);
+      const posSum = posCash + posEw + posBank;
+      const bCash = document.getElementById('tracker-wallets-bar-cash');
+      const bEw = document.getElementById('tracker-wallets-bar-ewallet');
+      const bBank = document.getElementById('tracker-wallets-bar-bank');
+      if (bCash) bCash.style.width = posSum > 0 ? `${Math.round((posCash / posSum) * 100)}%` : '0%';
+      if (bEw) bEw.style.width = posSum > 0 ? `${Math.round((posEw / posSum) * 100)}%` : '0%';
+      if (bBank) bBank.style.width = posSum > 0 ? `${Math.round((posBank / posSum) * 100)}%` : '0%';
+
+      const activeCls = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap';
+      const idleCls = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap';
+      ['all', 'cash', 'ewallet', 'bank'].forEach(k => {
+        const btn = document.getElementById(`tracker-wf-${k}`);
+        if (btn) btn.className = moneyWalletFilter === k ? activeCls : idleCls;
+      });
+
+      const shown = moneyWalletFilter === 'all'
+        ? summary.wallets
+        : summary.wallets.filter(w => w.kind === moneyWalletFilter);
+
+      if (shown.length === 0) {
+        gridEl.innerHTML = `<div class="col-span-full py-5 text-xs text-center" style="color: var(--text-muted)">No accounts in this category yet.</div>`;
+        return;
+      }
+
+      const kindLabel = { cash: 'Cash', ewallet: 'E-Wallet', bank: 'Bank' };
+      const kindAccent = {
+        cash: 'color: #d4af5f;',
+        ewallet: 'color: #45ab78;',
+        bank: 'color: #60a5fa;'
+      };
+
+      gridEl.innerHTML = shown.map(w => {
+        const initials = String(w.name || '?').trim().slice(0, 2).toUpperCase();
+        const safeNameAttr = escapeHtml(w.name).replace(/'/g, "\\'");
+        const hint = w.netEntries !== 0
+          ? `Entries: ${w.netEntries >= 0 ? '+' : ''}${formatPHP(w.netEntries)}`
+          : (w.hasOpening ? 'Starting balance set' : 'Tap Update to set balance');
+
+        return `
+          <div class="rounded-xl app-subcard p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
+            <div class="flex items-start justify-between gap-2 min-w-0">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0"
+                  style="background: var(--bg-input); ${kindAccent[w.kind]}">${escapeHtml(initials)}</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${escapeHtml(w.name)}</div>
+                  <div class="text-[10px]" style="color: var(--text-muted)">${kindLabel[w.kind]}</div>
+                </div>
+              </div>
+              <button type="button" onclick="openMoneyEntryModal('expense', '', '${safeNameAttr}')" title="Log entry for ${escapeHtml(w.name)}"
+                class="p-1.5 rounded-lg hover:bg-slate-500/15 opacity-70 hover:opacity-100 transition cursor-pointer shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="flex items-end justify-between gap-2 pt-1 border-t app-divider">
+              <div class="min-w-0">
+                <div class="text-sm sm:text-base font-bold mono-num ${w.actual < 0 ? 'text-rose-400' : ''}">${formatPHP(w.actual)}</div>
+                <div class="text-[10px] truncate" style="color: var(--text-muted)">${hint}</div>
+              </div>
+              <button type="button" onclick="openWalletBalanceModal('${safeNameAttr}')"
+                class="text-[11px] font-semibold text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer">
+                Update
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+      renderQuickMoneyWidget();
+    }
+
+    function filterMoneyEntries(entries, period = 'week', typeFilter = 'all', search = '', todayIso = getLocalTodayISO()) {
+      const weekStart = getMondayOfWeekISO(todayIso);
+      const weekEnd = addDaysISO(weekStart, 6);
+      const monthPrefix = todayIso.slice(0, 7);
+      const q = String(search || '').trim().toLowerCase();
+
+      return (entries || []).filter(e => {
+        if (period === 'week' && (e.date < weekStart || e.date > weekEnd)) return false;
+        if (period === 'month' && !String(e.date).startsWith(monthPrefix)) return false;
+        if (typeFilter === 'expense' && e.type !== 'expense') return false;
+        if (typeFilter === 'income' && e.type !== 'income') return false;
+        if (typeFilter === 'transfer' && e.type !== 'transfer') return false;
+        if (q) {
+          const hay = `${e.desc} ${e.category} ${e.bank} ${e.toBank || ''} ${e.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function computeMoneyTrackerStats(entries, period = 'week', todayIso = getLocalTodayISO()) {
+      const scoped = filterMoneyEntries(entries, period, 'all', '', todayIso);
+      let moneyIn = 0;
+      let expensesOut = 0;
+      let transfersCount = 0;
+      const byCategory = {};
+      const byWallet = {};
+
+      scoped.forEach(e => {
+        if (e.type === 'transfer') {
+          transfersCount++;
+          return;
+        }
+        if (e.type === 'income') {
+          moneyIn += e.amount;
+        } else {
+          expensesOut += e.amount;
+          byCategory[e.category] = Number(((byCategory[e.category] || 0) + e.amount).toFixed(2));
+          byWallet[e.bank] = Number(((byWallet[e.bank] || 0) + e.amount).toFixed(2));
+        }
+      });
+
+      moneyIn = Number(moneyIn.toFixed(2));
+      expensesOut = Number(expensesOut.toFixed(2));
+      const net = Number((moneyIn - expensesOut).toFixed(2));
+
+      const thisWeekScoped = filterMoneyEntries(entries, 'week', 'all', '', todayIso);
+      let weekIn = 0;
+      let weekOut = 0;
+      const weekByCategory = {};
+      thisWeekScoped.forEach(e => {
+        if (e.type === 'transfer') return;
+        if (e.type === 'income') weekIn += e.amount;
+        else {
+          weekOut += e.amount;
+          weekByCategory[e.category] = Number(((weekByCategory[e.category] || 0) + e.amount).toFixed(2));
+        }
+      });
+
+      return {
+        scoped,
+        moneyIn,
+        expensesOut,
+        net,
+        transfersCount,
+        byCategory,
+        byWallet,
+        weekIn: Number(weekIn.toFixed(2)),
+        weekOut: Number(weekOut.toFixed(2)),
+        weekByCategory
+      };
+    }
+
+    function computePlannedWeeklySnapshot() {
+      const plannedBase = getEffectiveBaseIncome();
+      const plannedExtra = getEffectiveExtraIncome();
+      const plannedIncome = Number((plannedBase + plannedExtra).toFixed(2));
+      const plannedDebt = Number(((Number(appState.spaylaterWeekly) || 0) + (Number(appState.sloanWeekly) || 0) + (Number(appState.otherDebtsWeekly) || 0)).toFixed(2));
+      const plannedFixed = (appState.fixedItems || [])
+        .filter(item => item && item.enabled !== false)
+        .reduce((sum, item) => sum + (Number(item.weeklyAmount) || 0), 0);
+      const minFoodWeekly = Number(((Number(appState.minDailyFood) || 0) * 7).toFixed(2));
+      const netAfterDebt = Math.max(0, plannedIncome - plannedDebt);
+      const netAfterFixed = Math.max(0, netAfterDebt - plannedFixed);
+      const plannedVarFood = (appState.variableCategories || [])
+        .filter(cat => cat && String(cat.name || '').toLowerCase().includes('food'))
+        .reduce((sum, cat) => {
+          const pct = Math.max(0, Number(cat.pct) || 0);
+          return sum + (netAfterFixed * (pct / 100));
+        }, 0);
+      const foodBudget = Number(Math.max(minFoodWeekly, plannedVarFood).toFixed(2));
+      return {
+        plannedBase,
+        plannedExtra,
+        plannedIncome,
+        plannedDebt,
+        plannedFixed: Number(plannedFixed.toFixed(2)),
+        foodBudget
+      };
+    }
+
+    function setMoneyPeriod(period) {
+      moneyPeriodFilter = ['week', 'month', 'all'].includes(period) ? period : 'week';
+      renderMoneyTrackerPage();
+    }
+
+    function setMoneyTypeFilter(type) {
+      moneyTypeFilter = ['all', 'expense', 'income', 'transfer'].includes(type) ? type : 'all';
+      renderMoneyTrackerPage();
+    }
+
+    function setMoneyBreakdownMode(mode) {
+      moneyBreakdownMode = mode === 'wallet' ? 'wallet' : 'category';
+      renderMoneyTrackerPage();
+    }
+
+    function setMoneySearch(val) {
+      moneySearchQuery = String(val || '');
+      renderMoneyTrackerLedgerOnly();
+    }
+
+    function populateMoneyModalSelects(type, selectedCat = '', selectedBank = '') {
+      const catEl = document.getElementById('money-entry-category');
+      const bankEl = document.getElementById('money-entry-bank');
+      if (catEl) {
+        const list = type === 'income' ? MONEY_INCOME_CATEGORIES : MONEY_EXPENSE_CATEGORIES;
+        const chosen = list.includes(selectedCat) ? selectedCat : list[0];
+        catEl.innerHTML = list.map(c => `<option value="${escapeHtml(c)}" ${c === chosen ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+      }
+      if (bankEl) {
+        const bankNames = (appState.banks || []).map(b => String(b.name || '').trim()).filter(Boolean);
+        if (!bankNames.includes('Cash')) bankNames.push('Cash');
+        const chosen = bankNames.includes(selectedBank) ? selectedBank : (bankNames[0] || 'Cash');
+        bankEl.innerHTML = bankNames.map(b => `<option value="${escapeHtml(b)}" ${b === chosen ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('');
+      }
+    }
+
+    function setMoneyEntryModalType(type) {
+      const isIncome = type === 'income';
+      const typeInput = document.getElementById('money-entry-type');
+      const expBtn = document.getElementById('money-modal-type-expense');
+      const incBtn = document.getElementById('money-modal-type-income');
+      const titleEl = document.getElementById('money-modal-title');
+      const saveBtn = document.getElementById('money-entry-save-btn');
+      const editingId = document.getElementById('money-entry-id')?.value || '';
+
+      if (typeInput) typeInput.value = isIncome ? 'income' : 'expense';
+      if (expBtn) {
+        expBtn.className = !isIncome
+          ? 'py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white transition cursor-pointer'
+          : 'py-2 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer';
+      }
+      if (incBtn) {
+        incBtn.className = isIncome
+          ? 'py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition cursor-pointer'
+          : 'py-2 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer';
+      }
+      if (titleEl) {
+        titleEl.textContent = editingId
+          ? (isIncome ? 'Edit Income' : 'Edit Expense')
+          : (isIncome ? 'Log Money In' : 'Log Expense');
+      }
+      if (saveBtn) {
+        saveBtn.textContent = editingId ? 'Update Entry' : (isIncome ? 'Save Income' : 'Save Expense');
+      }
+      populateMoneyModalSelects(isIncome ? 'income' : 'expense');
+    }
+
+    function updateMoneyAmountPreview(raw) {
+      const prev = document.getElementById('money-entry-amount-preview');
+      if (!prev) return;
+      const text = String(raw || '').trim();
+      if (!text || !hasMathEquationOperators(text)) {
+        prev.classList.add('hidden');
+        return;
+      }
+      const val = Math.max(0, evaluateLiveMathExpression(text));
+      prev.textContent = `= ${formatPHP(val)}`;
+      prev.classList.remove('hidden');
+    }
+
+    function openMoneyEntryModal(defaultType = 'expense', editId = '', presetBank = '') {
+      const modal = document.getElementById('money-entry-modal');
+      if (!modal) return;
+      const idEl = document.getElementById('money-entry-id');
+      const amtEl = document.getElementById('money-entry-amount');
+      const descEl = document.getElementById('money-entry-desc');
+      const dateEl = document.getElementById('money-entry-date');
+      const noteEl = document.getElementById('money-entry-note');
+      const delBtn = document.getElementById('money-entry-delete-btn');
+      const prevEl = document.getElementById('money-entry-amount-preview');
+
+      if (prevEl) prevEl.classList.add('hidden');
+
+      if (editId) {
+        const entry = getMoneyTrackerEntries().find(e => e.id === editId);
+        if (!entry) return;
+        if (idEl) idEl.value = entry.id;
+        setMoneyEntryModalType(entry.type);
+        populateMoneyModalSelects(entry.type, entry.category, entry.bank);
+        if (amtEl) amtEl.value = String(entry.amount);
+        if (descEl) descEl.value = entry.desc;
+        if (dateEl) dateEl.value = entry.date;
+        if (noteEl) noteEl.value = entry.note || '';
+        if (delBtn) delBtn.classList.remove('hidden');
+      } else {
+        if (idEl) idEl.value = '';
+        setMoneyEntryModalType(defaultType === 'income' ? 'income' : 'expense');
+        populateMoneyModalSelects(defaultType === 'income' ? 'income' : 'expense', '', presetBank);
+        if (amtEl) amtEl.value = '';
+        if (descEl) descEl.value = '';
+        if (dateEl) dateEl.value = getLocalTodayISO();
+        if (noteEl) noteEl.value = '';
+        if (delBtn) delBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => amtEl && amtEl.focus(), 60);
+    }
+
+    function closeMoneyEntryModal() {
+      const modal = document.getElementById('money-entry-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleSaveMoneyEntry(e) {
+      e.preventDefault();
+      const editId = document.getElementById('money-entry-id')?.value || '';
+      const type = document.getElementById('money-entry-type')?.value === 'income' ? 'income' : 'expense';
+      const rawAmt = document.getElementById('money-entry-amount')?.value || '';
+      const evaluated = Math.max(0, Number(evaluateLiveMathExpression(rawAmt).toFixed(2)) || 0);
+      if (evaluated <= 0) {
+        showToast('Enter an amount greater than ₱0.');
+        return;
+      }
+      const desc = String(document.getElementById('money-entry-desc')?.value || '').trim();
+      const category = document.getElementById('money-entry-category')?.value || (type === 'income' ? 'Base Pay' : 'Food');
+      const bank = document.getElementById('money-entry-bank')?.value || 'Cash';
+      const date = document.getElementById('money-entry-date')?.value || getLocalTodayISO();
+      const note = String(document.getElementById('money-entry-note')?.value || '').trim();
+
+      const list = getMoneyTrackerEntries();
+      if (editId) {
+        const idx = list.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], type, amount: evaluated, desc: desc || category, category, bank, date, note };
+        }
+      } else {
+        list.unshift({
+          id: 'mt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          type,
+          amount: evaluated,
+          desc: desc || category,
+          category,
+          bank,
+          date,
+          note,
+          createdAt: Date.now()
+        });
+      }
+      saveMoneyTrackerEntries(list);
+      closeMoneyEntryModal();
+      renderMoneyTrackerPage();
+      if (window.lucide) lucide.createIcons();
+      showToast(editId ? 'Entry updated.' : (type === 'income' ? `Logged +${formatPHP(evaluated)} income.` : `Logged -${formatPHP(evaluated)} expense.`));
+    }
+
+    function deleteMoneyEntry(entryId) {
+      const next = getMoneyTrackerEntries().filter(item => item.id !== entryId);
+      saveMoneyTrackerEntries(next);
+      renderMoneyTrackerPage();
+      if (window.lucide) lucide.createIcons();
+      showToast('Entry deleted.');
+    }
+
+    function deleteMoneyEntryFromModal() {
+      const editId = document.getElementById('money-entry-id')?.value || '';
+      if (!editId) return;
+      closeMoneyEntryModal();
+      deleteMoneyEntry(editId);
+    }
+
+    // ==================== TRANSFER MODAL ENGINE ====================
+    function getAllKnownWalletNames() {
+      const names = [];
+      const addUnique = (nm) => {
+        const clean = String(nm || '').trim();
+        if (clean && !names.includes(clean)) names.push(clean);
+      };
+      (appState.banks || []).forEach(b => addUnique(b && b.name));
+      addUnique('Cash');
+      const st = getMoneyTrackerStore();
+      Object.keys(st.openingBalances || {}).forEach(addUnique);
+      return names.length > 0 ? names : ['Cash', 'GCash'];
+    }
+
+    function populateTransferSelects(fromBank = '', toBank = '') {
+      const fromEl = document.getElementById('transfer-from-bank');
+      const toEl = document.getElementById('transfer-to-bank');
+      const names = getAllKnownWalletNames();
+      const chosenFrom = names.includes(fromBank) ? fromBank : (names[0] || 'Cash');
+      const fallbackTo = names.find(n => n !== chosenFrom) || chosenFrom;
+      const chosenTo = (names.includes(toBank) && toBank !== chosenFrom) ? toBank : fallbackTo;
+      if (fromEl) {
+        fromEl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === chosenFrom ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+      }
+      if (toEl) {
+        toEl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === chosenTo ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+      }
+    }
+
+    function swapTransferWallets() {
+      const fromEl = document.getElementById('transfer-from-bank');
+      const toEl = document.getElementById('transfer-to-bank');
+      if (!fromEl || !toEl) return;
+      const prevFrom = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = prevFrom;
+    }
+
+    function updateTransferAmountPreview(raw) {
+      const prev = document.getElementById('transfer-amount-preview');
+      if (!prev) return;
+      const text = String(raw || '').trim();
+      if (!text || !hasMathEquationOperators(text)) {
+        prev.classList.add('hidden');
+        return;
+      }
+      const val = Math.max(0, evaluateLiveMathExpression(text));
+      prev.textContent = `= ${formatPHP(val)}`;
+      prev.classList.remove('hidden');
+    }
+
+    function openMoneyTransferModal(editId = '') {
+      const modal = document.getElementById('money-transfer-modal');
+      if (!modal) return;
+      const idEl = document.getElementById('transfer-entry-id');
+      const amtEl = document.getElementById('transfer-amount');
+      const dateEl = document.getElementById('transfer-date');
+      const noteEl = document.getElementById('transfer-note');
+      const titleEl = document.getElementById('transfer-modal-title');
+      const saveBtn = document.getElementById('transfer-save-btn');
+      const delBtn = document.getElementById('transfer-delete-btn');
+      const prevEl = document.getElementById('transfer-amount-preview');
+
+      if (prevEl) prevEl.classList.add('hidden');
+
+      if (editId) {
+        const entry = getMoneyTrackerEntries().find(item => item.id === editId && item.type === 'transfer');
+        if (!entry) return;
+        if (idEl) idEl.value = entry.id;
+        populateTransferSelects(entry.bank, entry.toBank);
+        if (amtEl) amtEl.value = String(entry.amount);
+        if (dateEl) dateEl.value = entry.date;
+        if (noteEl) noteEl.value = entry.note || '';
+        if (titleEl) titleEl.textContent = 'Edit Transfer';
+        if (saveBtn) saveBtn.textContent = 'Update Transfer';
+        if (delBtn) delBtn.classList.remove('hidden');
+      } else {
+        if (idEl) idEl.value = '';
+        populateTransferSelects();
+        if (amtEl) amtEl.value = '';
+        if (dateEl) dateEl.value = getLocalTodayISO();
+        if (noteEl) noteEl.value = '';
+        if (titleEl) titleEl.textContent = 'Transfer Money';
+        if (saveBtn) saveBtn.textContent = 'Save Transfer';
+        if (delBtn) delBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => amtEl && amtEl.focus(), 60);
+    }
+
+    function closeMoneyTransferModal() {
+      const modal = document.getElementById('money-transfer-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleSaveMoneyTransfer(e) {
+      e.preventDefault();
+      const editId = document.getElementById('transfer-entry-id')?.value || '';
+      const fromBank = String(document.getElementById('transfer-from-bank')?.value || '').trim();
+      const toBank = String(document.getElementById('transfer-to-bank')?.value || '').trim();
+      if (!fromBank || !toBank || fromBank === toBank) {
+        showToast('Choose two different wallets for the transfer.');
+        return;
+      }
+      const rawAmt = document.getElementById('transfer-amount')?.value || '';
+      const amount = Math.max(0, Number(evaluateLiveMathExpression(rawAmt).toFixed(2)) || 0);
+      if (amount <= 0) {
+        showToast('Enter an amount greater than ₱0.');
+        return;
+      }
+      const date = document.getElementById('transfer-date')?.value || getLocalTodayISO();
+      const note = String(document.getElementById('transfer-note')?.value || '').trim();
+      const desc = `${fromBank} → ${toBank}`;
+
+      const list = getMoneyTrackerEntries();
+      if (editId) {
+        const idx = list.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], type: 'transfer', amount, category: 'Transfer', bank: fromBank, toBank, desc, date, note };
+        }
+      } else {
+        list.unshift({
+          id: 'mt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          type: 'transfer',
+          amount,
+          category: 'Transfer',
+          bank: fromBank,
+          toBank,
+          desc,
+          date,
+          note,
+          createdAt: Date.now()
+        });
+      }
+      saveMoneyTrackerEntries(list);
+      closeMoneyTransferModal();
+      renderMoneyTrackerPage();
+      if (window.lucide) lucide.createIcons();
+      showToast(editId ? 'Transfer updated.' : `Transferred ${formatPHP(amount)} (${fromBank} → ${toBank}).`);
+    }
+
+    function deleteMoneyTransferFromModal() {
+      const editId = document.getElementById('transfer-entry-id')?.value || '';
+      if (!editId) return;
+      closeMoneyTransferModal();
+      deleteMoneyEntry(editId);
+    }
+
+    // ==================== QUICK MONEY WIDGET ENGINE ====================
+    function toggleQuickMoneyWidget(forceState = null) {
+      const panel = document.getElementById('qmw-panel');
+      if (!panel) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldOpen);
+      try {
+        localStorage.setItem(QMW_OPEN_KEY, shouldOpen ? '1' : '0');
+      } catch (_e) {}
+      if (shouldOpen) {
+        renderQuickMoneyWidget();
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function renderQuickMoneyWidget() {
+      const totalBtnEl = document.getElementById('qmw-total');
+      const panelTotalEl = document.getElementById('qmw-panel-total');
+      if (!totalBtnEl && !panelTotalEl) return;
+      const summary = getWalletBalancesSummary();
+      const fmtCompact = (v) => {
+        const num = Number(v) || 0;
+        const abs = Math.abs(num);
+        const sign = num < 0 ? '-' : '';
+        return `${sign}₱${abs.toLocaleString('en-PH', { maximumFractionDigits: abs % 1 === 0 ? 0 : 2 })}`;
+      };
+      if (totalBtnEl) {
+        totalBtnEl.textContent = formatPHP(summary.totalActual);
+        totalBtnEl.className = `text-xs sm:text-sm font-bold mono-num ${summary.totalActual < 0 ? 'text-rose-400' : ''}`;
+      }
+      if (panelTotalEl) {
+        panelTotalEl.textContent = formatPHP(summary.totalActual);
+        panelTotalEl.className = `text-lg font-bold font-display mono-num tracking-tight ${summary.totalActual < 0 ? 'text-rose-400' : ''}`;
+      }
+      const cashEl = document.getElementById('qmw-cash');
+      const ewEl = document.getElementById('qmw-ewallet');
+      const bankEl = document.getElementById('qmw-bank');
+      if (cashEl) cashEl.textContent = fmtCompact(summary.totalsByKind.cash);
+      if (ewEl) ewEl.textContent = fmtCompact(summary.totalsByKind.ewallet);
+      if (bankEl) bankEl.textContent = fmtCompact(summary.totalsByKind.bank);
+    }
+
+    // ==================== AI MONEY RECOMMENDATION PANEL ====================
+    function toggleMoneyBusinessProfile(forceState = null) {
+      const box = document.getElementById('tracker-business-profile-box');
+      if (!box) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) {
+        const input = document.getElementById('tracker-business-notes-input');
+        if (input) input.value = getMoneyTrackerStore().businessNotes || DEFAULT_MONEY_BUSINESS_NOTES;
+      }
+    }
+
+    function saveMoneyBusinessNotes() {
+      const input = document.getElementById('tracker-business-notes-input');
+      const text = String(input ? input.value : '').trim().slice(0, 1500);
+      const st = getMoneyTrackerStore();
+      saveMoneyTrackerStore({
+        ...st,
+        businessNotes: text || DEFAULT_MONEY_BUSINESS_NOTES
+      });
+      toggleMoneyBusinessProfile(false);
+      showToast('Business & income profile saved for AI advice.');
+    }
+
+    function buildMoneyAiSnapshot() {
+      const st = getMoneyTrackerStore();
+      const walletSummary = getWalletBalancesSummary(st);
+      const weekStats = computeMoneyTrackerStats(st.entries, 'week');
+      const monthStats = computeMoneyTrackerStats(st.entries, 'month');
+      const plan = computePlannedWeeklySnapshot();
+      const activeDebts = (appState.debts || [])
+        .filter(d => d && !d.paid)
+        .map(d => {
+          const m = calculateDebtMetrics(d);
+          return {
+            label: String(d.label || d.name || getDebtDisplayProvider(d) || 'Debt').slice(0, 80),
+            remaining: Number(m.totalRemainingAllBills || 0),
+            weeklyNeeded: Number(m.weeklyNeeded || 0),
+            dueDate: String(m.activeBillDueDate || d.dueDate || ''),
+            billLabel: m.installmentMonths > 1 ? `Bill ${m.activeBillNumber} of ${m.installmentMonths}` : 'Single Bill'
+          };
+        });
+      const totalDebtRemaining = Number(activeDebts.reduce((s, d) => s + d.remaining, 0).toFixed(2));
+      const topCategories = Object.entries(weekStats.byCategory)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([category, amount]) => ({ category, amount }));
+
+      return {
+        todayISO: getLocalTodayISO(),
+        totalActualBalance: walletSummary.totalActual,
+        totalsByKind: walletSummary.totalsByKind,
+        wallets: walletSummary.wallets.map(w => ({ name: w.name, kind: w.kind, balance: w.actual })),
+        weekly: {
+          loggedIn: weekStats.moneyIn,
+          loggedOut: weekStats.expensesOut,
+          plannedBase: plan.plannedBase,
+          plannedDebt: plan.plannedDebt,
+          plannedFixed: plan.plannedFixed,
+          foodBudget: plan.foodBudget,
+          topCategories
+        },
+        monthly: {
+          loggedIn: monthStats.moneyIn,
+          loggedOut: monthStats.expensesOut
+        },
+        debtFreeGoalDate: String(appState.debtFreeGoalDate || ''),
+        totalDebtRemaining,
+        activeDebts
+      };
+    }
+
+    function renderMoneyAiAdvice() {
+      const bodyEl = document.getElementById('tracker-ai-body');
+      const btnEl = document.getElementById('tracker-ai-ask-btn');
+      if (!bodyEl) return;
+
+      if (btnEl) {
+        btnEl.disabled = isMoneyAiLoading;
+        btnEl.innerHTML = isMoneyAiLoading
+          ? '<span class="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>Thinking...</span>'
+          : '<i data-lucide="wand-2" class="w-3.5 h-3.5"></i><span>Get Advice</span>';
+      }
+
+      if (isMoneyAiLoading) {
+        bodyEl.innerHTML = `
+          <div class="rounded-xl app-subcard p-4 text-xs" style="color: var(--text-secondary)">
+            Reviewing your Cash, E-Wallets, Banks, active debts, and business profile...
+          </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const st = getMoneyTrackerStore();
+      const advice = st.lastAiAdvice;
+      if (!advice || !advice.summary) {
+        const offlineNote = (!navigator.onLine)
+          ? 'You are currently offline. Connect to the internet to ask the AI Money Advisor.'
+          : 'Tap "Get Advice" to get a personalized plan for your cash, debts, keychains/pins/badges/trinkets restock, layout services, and JEMALY PRINT Signs & Services.';
+        bodyEl.innerHTML = `
+          <div class="rounded-xl app-subcard p-4 text-xs leading-relaxed" style="color: var(--text-secondary)">
+            ${offlineNote}
+          </div>`;
+        return;
+      }
+
+      const split = advice.suggestedSplit || {};
+      const recs = Array.isArray(advice.recommendations) ? advice.recommendations : [];
+      const genTime = advice.generatedAt
+        ? new Date(advice.generatedAt).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+        : '';
+
+      bodyEl.innerHTML = `
+        <div class="space-y-3">
+          <div class="text-xs sm:text-sm leading-relaxed font-medium">${escapeHtml(advice.summary)}</div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="rounded-xl app-subcard p-2.5">
+              <div class="text-[10px]" style="color: var(--text-muted)">Debts First</div>
+              <div class="text-xs sm:text-sm font-bold mono-num doom-brass-text mt-0.5">${formatPHP(Number(split.debts) || 0)}</div>
+            </div>
+            <div class="rounded-xl app-subcard p-2.5">
+              <div class="text-[10px]" style="color: var(--text-muted)">Essentials</div>
+              <div class="text-xs sm:text-sm font-bold mono-num mt-0.5">${formatPHP(Number(split.essentials) || 0)}</div>
+            </div>
+            <div class="rounded-xl app-subcard p-2.5">
+              <div class="text-[10px]" style="color: var(--text-muted)">Business Capital</div>
+              <div class="text-xs sm:text-sm font-bold mono-num text-blue-400 mt-0.5">${formatPHP(Number(split.businessCapital) || 0)}</div>
+            </div>
+            <div class="rounded-xl app-subcard p-2.5">
+              <div class="text-[10px]" style="color: var(--text-muted)">Savings &amp; Goals</div>
+              <div class="text-xs sm:text-sm font-bold mono-num text-emerald-400 mt-0.5">${formatPHP(Number(split.savingsGoals) || 0)}</div>
+            </div>
+          </div>
+
+          ${recs.length > 0 ? `
+            <div class="divide-y app-divider">
+              ${recs.map((r, idx) => `
+                <div class="py-2.5 flex items-start justify-between gap-3">
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="text-xs font-semibold">${idx + 1}. ${escapeHtml(r.title || '')}</div>
+                    <div class="text-[11px] leading-relaxed" style="color: var(--text-secondary)">${escapeHtml(r.action || '')}</div>
+                  </div>
+                  ${r.amountHint ? `<span class="text-[11px] font-bold mono-num text-emerald-400 whitespace-nowrap shrink-0">${escapeHtml(r.amountHint)}</span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${advice.businessTip ? `
+            <div class="rounded-xl app-subcard p-3 text-[11px] leading-relaxed">
+              <span class="font-bold text-emerald-400">Business tip:</span>
+              <span style="color: var(--text-secondary)"> ${escapeHtml(advice.businessTip)}</span>
+            </div>
+          ` : ''}
+
+          ${genTime ? `<div class="text-[10px] text-right" style="color: var(--text-muted)">Last updated ${escapeHtml(genTime)}${!navigator.onLine ? ' · Offline cached' : ''}</div>` : ''}
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleMoneyAiSubmit(e) {
+      e.preventDefault();
+      void requestMoneyAiAdvice();
+    }
+
+    async function requestMoneyAiAdvice() {
+      if (isMoneyAiLoading) return;
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        showToast('Connect to the internet to ask the AI Money Advisor.');
+        return;
+      }
+      const qInput = document.getElementById('tracker-ai-question');
+      const question = String(qInput ? qInput.value : '').trim();
+      const st = getMoneyTrackerStore();
+      const snapshot = buildMoneyAiSnapshot();
+
+      isMoneyAiLoading = true;
+      renderMoneyAiAdvice();
+
+      try {
+        const res = await fetch('/api/money-ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question,
+            businessNotes: st.businessNotes || DEFAULT_MONEY_BUSINESS_NOTES,
+            snapshot
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data && data.error ? data.error : 'Could not get AI recommendation right now.');
+        }
+        const latest = getMoneyTrackerStore();
+        saveMoneyTrackerStore({
+          ...latest,
+          lastAiAdvice: data
+        });
+        if (qInput) qInput.value = '';
+        showToast('AI money recommendation updated.');
+      } catch (err) {
+        showToast((err && err.message) ? err.message : 'AI advice failed. Please try again.');
+      } finally {
+        isMoneyAiLoading = false;
+        renderMoneyAiAdvice();
+      }
+    }
+
+    // ==================== PWA SHORTCUT LAUNCH HANDLER ====================
+    function handlePwaLaunchShortcuts() {
+      try {
+        const url = new URL(window.location.href);
+        const action = url.searchParams.get('action');
+        const page = url.searchParams.get('page');
+        if (!action && !page) return;
+        if (page === 'tracker') navigateTo('tracker');
+        if (action === 'expense') {
+          navigateTo('tracker');
+          openMoneyEntryModal('expense');
+        } else if (action === 'income') {
+          navigateTo('tracker');
+          openMoneyEntryModal('income');
+        } else if (action === 'transfer') {
+          navigateTo('tracker');
+          openMoneyTransferModal();
+        }
+        url.searchParams.delete('action');
+        url.searchParams.delete('page');
+        window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+      } catch (_e) {}
+    }
+
+    function syncLoggedIncomeToAllocator() {
+      const stats = computeMoneyTrackerStats(getMoneyTrackerEntries(), 'week');
+      if (stats.weekIn <= 0) {
+        showToast('Log at least one income entry this week first.');
+        return;
+      }
+      appState.incomeCycleMode = 'weekly';
+      appState.baseIncomeValue = Number(stats.weekIn.toFixed(2));
+      appState.baseIncomeExpr = String(stats.weekIn.toFixed(2));
+      appState.bufferTopUpValue = 0;
+      persistUserData(true);
+      renderAllocationPage();
+      navigateTo('allocation');
+      showToast(`Base weekly income synced to ${formatPHP(stats.weekIn)}.`);
+    }
+
+    function exportMoneyTrackerCsv() {
+      const entries = getMoneyTrackerEntries();
+      if (entries.length === 0) {
+        showToast('No entries to export yet.');
+        return;
+      }
+      const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const header = ['Date', 'Type', 'Amount (PHP)', 'Category', 'Wallet', 'Description', 'Note'];
+      const rows = entries.map(e => [
+        csvCell(e.date),
+        csvCell(e.type === 'income' ? 'Income' : (e.type === 'transfer' ? 'Transfer' : 'Expense')),
+        csvCell(e.amount.toFixed(2)),
+        csvCell(e.category),
+        csvCell(e.type === 'transfer' && e.toBank ? `${e.bank} -> ${e.toBank}` : e.bank),
+        csvCell(e.desc),
+        csvCell(e.note || '')
+      ].join(','));
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `von-money-tracker-${getLocalTodayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${entries.length} entries to CSV.`);
+    }
+
+    function formatFriendlyDateHeading(isoDate) {
+      const todayIso = getLocalTodayISO();
+      if (isoDate === todayIso) return 'Today';
+      if (isoDate === addDaysISO(todayIso, -1)) return 'Yesterday';
+      return formatCompactRangeLabel(isoDate, isoDate);
+    }
+
+    function renderMoneyTrackerLedgerOnly() {
+      const ledgerEl = document.getElementById('tracker-ledger-list');
+      if (!ledgerEl) return;
+      const allEntries = getMoneyTrackerEntries();
+      const filtered = filterMoneyEntries(allEntries, moneyPeriodFilter, moneyTypeFilter, moneySearchQuery);
+
+      if (filtered.length === 0) {
+        ledgerEl.innerHTML = `
+          <div class="py-10 text-center space-y-2">
+            <div class="text-sm font-semibold">No entries found</div>
+            <p class="text-xs max-w-xs mx-auto" style="color: var(--text-muted)">
+              ${allEntries.length === 0
+                ? 'Start logging daily expenses and income so you can clearly see where every peso goes.'
+                : 'Try switching period, type filter, or clearing your search.'}
+            </p>
+            ${allEntries.length === 0 ? `
+              <button type="button" onclick="openMoneyEntryModal('expense')"
+                class="mt-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer">
+                Log your first entry
+              </button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      // Group by date
+      const groups = new Map();
+      filtered.forEach(e => {
+        if (!groups.has(e.date)) groups.set(e.date, []);
+        groups.get(e.date).push(e);
+      });
+
+      const html = [];
+      groups.forEach((items, dateIso) => {
+        const dayNet = items.reduce((s, x) => s + (x.type === 'transfer' ? 0 : (x.type === 'income' ? x.amount : -x.amount)), 0);
+        html.push(`
+          <div class="py-3 first:pt-1 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-semibold" style="color: var(--text-muted)">
+              <span>${escapeHtml(formatFriendlyDateHeading(dateIso))}</span>
+              <span class="mono-num ${dayNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${dayNet >= 0 ? '+' : ''}${formatPHP(dayNet)}</span>
+            </div>
+            <div class="space-y-1">
+              ${items.map(item => {
+                const isTransfer = item.type === 'transfer';
+                const isIncome = item.type === 'income';
+                const amtClass = isTransfer ? 'text-blue-400' : (isIncome ? 'text-emerald-400' : 'text-rose-400');
+                const amtPrefix = isTransfer ? '⇄ ' : (isIncome ? '+' : '-');
+                const subText = isTransfer
+                  ? `Transfer · ${escapeHtml(item.bank)} → ${escapeHtml(item.toBank || '')}${item.note ? ` · ${escapeHtml(item.note)}` : ''}`
+                  : `${escapeHtml(item.category)} · ${escapeHtml(item.bank)}${item.note ? ` · ${escapeHtml(item.note)}` : ''}`;
+                const editFn = isTransfer
+                  ? `openMoneyTransferModal('${escapeHtml(item.id)}')`
+                  : `openMoneyEntryModal('${item.type}', '${escapeHtml(item.id)}')`;
+                return `
+                  <div class="flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-slate-500/5 transition group">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(item.desc)}</div>
+                      <div class="text-[11px] truncate" style="color: var(--text-muted)">${subText}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-xs sm:text-sm font-bold mono-num ${amtClass}">${amtPrefix}${formatPHP(item.amount)}</span>
+                      <button type="button" onclick="${editFn}" title="Edit"
+                        class="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:bg-slate-500/15 transition cursor-pointer">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `);
+      });
+      ledgerEl.innerHTML = html.join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderMoneyTrackerPage() {
+      const entries = getMoneyTrackerEntries();
+      const stats = computeMoneyTrackerStats(entries, moneyPeriodFilter);
+      const plan = computePlannedWeeklySnapshot();
+
+      const periodLabels = { week: 'This Week', month: 'This Month', all: 'All Time' };
+      const pLbl = document.getElementById('tracker-period-label');
+      if (pLbl) pLbl.textContent = periodLabels[moneyPeriodFilter] || 'This Week';
+
+      const netEl = document.getElementById('tracker-net-total');
+      const netSubEl = document.getElementById('tracker-net-sub');
+      const inEl = document.getElementById('tracker-in-total');
+      const outEl = document.getElementById('tracker-out-total');
+      const countEl = document.getElementById('tracker-entry-count');
+      const inBar = document.getElementById('tracker-in-bar');
+      const outBar = document.getElementById('tracker-out-bar');
+
+      if (netEl) {
+        netEl.textContent = formatPHP(stats.net);
+        netEl.className = `text-3xl sm:text-4xl font-bold font-display mono-num tracking-tight ${stats.net < 0 ? 'text-rose-400' : (stats.net > 0 ? 'text-emerald-400' : '')}`;
+      }
+      if (inEl) inEl.textContent = formatPHP(stats.moneyIn);
+      if (outEl) outEl.textContent = formatPHP(stats.expensesOut);
+      if (countEl) countEl.textContent = String(stats.scoped.length);
+
+      const flowSum = stats.moneyIn + stats.expensesOut;
+      if (inBar) inBar.style.width = flowSum > 0 ? `${Math.round((stats.moneyIn / flowSum) * 100)}%` : '0%';
+      if (outBar) outBar.style.width = flowSum > 0 ? `${Math.round((stats.expensesOut / flowSum) * 100)}%` : '0%';
+
+      if (netSubEl) {
+        if (stats.scoped.length === 0) {
+          netSubEl.textContent = 'Log your income & expenses to see where your money goes';
+        } else if (stats.net < 0) {
+          netSubEl.textContent = `Spending is ${formatPHP(Math.abs(stats.net))} above logged income — check your top category below.`;
+        } else {
+          const pctSpent = stats.moneyIn > 0 ? Math.round((stats.expensesOut / stats.moneyIn) * 100) : 0;
+          netSubEl.textContent = stats.moneyIn > 0
+            ? `${pctSpent}% of logged income spent · ${formatPHP(stats.net)} still available to allocate`
+            : `${formatPHP(stats.expensesOut)} logged out · Add income to see your real net left`;
+        }
+      }
+
+      // Sync segmented button states
+      const activeCls = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap';
+      const idleCls = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap';
+      ['week', 'month', 'all'].forEach(p => {
+        const b = document.getElementById(`tracker-period-${p}`);
+        if (b) b.className = moneyPeriodFilter === p ? activeCls : idleCls;
+      });
+      ['all', 'expense', 'income', 'transfer'].forEach(t => {
+        const b = document.getElementById(`tracker-type-${t}`);
+        if (b) b.className = moneyTypeFilter === t ? activeCls : idleCls;
+      });
+      const bdCat = document.getElementById('tracker-bd-category');
+      const bdWal = document.getElementById('tracker-bd-wallet');
+      if (bdCat) bdCat.className = moneyBreakdownMode === 'category'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap';
+      if (bdWal) bdWal.className = moneyBreakdownMode === 'wallet'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 text-white transition cursor-pointer whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold opacity-70 hover:opacity-100 transition cursor-pointer whitespace-nowrap';
+
+      // Breakdown card: Where your money goes
+      const bdEl = document.getElementById('tracker-breakdown-body');
+      if (bdEl) {
+        const map = moneyBreakdownMode === 'wallet' ? stats.byWallet : stats.byCategory;
+        const rows = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        if (rows.length === 0) {
+          bdEl.innerHTML = `<div class="py-6 text-xs text-center" style="color: var(--text-muted)">No expenses logged in this period yet.</div>`;
+        } else {
+          const totalOut = Math.max(1, stats.expensesOut);
+          const budgetMap = moneyBreakdownMode === 'category' ? {
+            'Food': plan.foodBudget,
+            'Bills': plan.plannedFixed,
+            'Debt Payment': plan.plannedDebt
+          } : {};
+
+          bdEl.innerHTML = rows.slice(0, 7).map(([label, amt]) => {
+            const pct = Math.min(100, Math.round((amt / totalOut) * 100));
+            const plannedCap = moneyPeriodFilter === 'week' ? (budgetMap[label] || 0) : 0;
+            const isOver = plannedCap > 0 && amt > plannedCap;
+            const budgetHint = plannedCap > 0
+              ? ` · ${isOver ? `Over by ${formatPHP(amt - plannedCap)}` : `${formatPHP(plannedCap - amt)} left of ${formatPHP(plannedCap)}`}`
+              : '';
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-semibold truncate">${escapeHtml(label)}</span>
+                  <span class="mono-num shrink-0 font-semibold ${isOver ? 'text-rose-400' : ''}">${formatPHP(amt)} <span class="opacity-60 font-normal">(${pct}%)</span></span>
+                </div>
+                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-input)">
+                  <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: ${isOver ? '#e11d48' : '#23945a'};"></div>
+                </div>
+                ${budgetHint ? `<div class="text-[10px] ${isOver ? 'text-rose-400' : ''}" style="${isOver ? '' : 'color: var(--text-muted)'}">${budgetHint}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Smart Allocation Advisor card: Where to allocate next
+      const advEl = document.getElementById('tracker-advice-body');
+      if (advEl) {
+        const availableCash = Math.max(0, stats.weekIn > 0 ? stats.weekIn - stats.weekOut : plan.plannedIncome - stats.weekOut);
+        const debtRemainingThisWk = Math.max(0, Number((plan.plannedDebt - (stats.weekByCategory['Debt Payment'] || 0)).toFixed(2)));
+        const foodRemainingThisWk = Math.max(0, Number((plan.foodBudget - (stats.weekByCategory['Food'] || 0)).toFixed(2)));
+        const billsRemainingThisWk = Math.max(0, Number((plan.plannedFixed - (stats.weekByCategory['Bills'] || 0)).toFixed(2)));
+        const safeSurplus = Math.max(0, Number((availableCash - debtRemainingThisWk - foodRemainingThisWk - billsRemainingThisWk).toFixed(2)));
+        const foodOver = plan.foodBudget > 0 && (stats.weekByCategory['Food'] || 0) > plan.foodBudget;
+        const canSyncIncome = stats.weekIn > 0 && Math.abs(stats.weekIn - plan.plannedBase) >= 1;
+
+        advEl.innerHTML = `
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b app-divider">
+              <div>
+                <div class="font-semibold">1. Active Debt Bills</div>
+                <div class="text-[11px]" style="color: var(--text-muted)">${debtRemainingThisWk > 0 ? 'Set aside first to stay penalty-free' : 'Covered or no active weekly debt'}</div>
+              </div>
+              <span class="font-bold mono-num ${debtRemainingThisWk > 0 ? 'doom-brass-text' : 'text-emerald-400'}">${formatPHP(debtRemainingThisWk)}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pb-2 border-b app-divider">
+              <div>
+                <div class="font-semibold">2. Food &amp; Fixed Bills</div>
+                <div class="text-[11px] ${foodOver ? 'text-rose-400' : ''}" style="${foodOver ? '' : 'color: var(--text-muted)'}">
+                  ${foodOver
+                    ? `Food over by ${formatPHP((stats.weekByCategory['Food'] || 0) - plan.foodBudget)} this week — slow down Wants`
+                    : 'Remaining essentials needed this week'}
+                </div>
+              </div>
+              <span class="font-bold mono-num">${formatPHP(foodRemainingThisWk + billsRemainingThisWk)}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold">3. Safe for Goals / Wants</div>
+                <div class="text-[11px]" style="color: var(--text-muted)">
+                  ${safeSurplus > 0 ? 'Available after debts & essentials' : 'Focus on essentials first this week'}
+                </div>
+              </div>
+              <span class="font-bold mono-num text-emerald-400">${formatPHP(safeSurplus)}</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            ${canSyncIncome ? `
+              <button type="button" onclick="syncLoggedIncomeToAllocator()"
+                class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                Sync ${formatPHP(stats.weekIn)} to Allocate
+              </button>
+            ` : ''}
+            <button type="button" onclick="openMoneyEntryModal('income')"
+              class="px-3 py-1.5 rounded-xl app-subcard hover:border-emerald-500/40 text-xs font-semibold text-emerald-400 transition cursor-pointer whitespace-nowrap">
+              + Log Income
+            </button>
+            <button type="button" onclick="openMoneyEntryModal('expense')"
+              class="px-3 py-1.5 rounded-xl app-subcard hover:border-rose-500/40 text-xs font-semibold text-rose-400 transition cursor-pointer whitespace-nowrap">
+              + Log Expense
+            </button>
+          </div>
+        `;
+      }
+
+      renderWalletBalancesSection();
+      renderMoneyAiAdvice();
+      renderMoneyTrackerLedgerOnly();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderAll() {
       autoLockDueStartDateDebts({ notify: true, triggerPersist: hasCompletedInitialLoad });
       recalculateDebtsWeekly(false);
@@ -20958,6 +22881,8 @@ npm run dist</div>
       renderMiniCalendar();
       renderAllocationPage();
       renderDoomMomentumBar();
+      renderQuickMoneyWidget();
+      if (currentPage === 'tracker') renderMoneyTrackerPage();
       if (currentPage === 'debts') renderDebtsPage();
       if (currentPage === 'to-buy') renderToBuyPage();
       if (currentPage === 'goals') renderGoalsPage();
@@ -20968,56 +22893,48 @@ npm run dist</div>
       if (window.lucide) lucide.createIcons();
     }
 
-    // ==================== PWA / APK / DESKTOP APP PACKAGER & SERVICE WORKER ====================
+    // ==================== PWA / APK / DESKTOP APP PACKAGER & OFFLINE SERVICE WORKER ====================
     let deferredInstallPrompt = null;
+
+    function updateOfflineAndInstallUI() {
+      const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+      const offlineBanner = document.getElementById('offline-status-banner');
+      if (offlineBanner) offlineBanner.classList.toggle('hidden', isOnline);
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const sidebarInstallBtn = document.getElementById('sidebar-install-app-btn');
+      const headerInstallBtn = document.getElementById('header-install-app-btn');
+      if (sidebarInstallBtn) sidebarInstallBtn.classList.toggle('hidden', isStandalone);
+      if (headerInstallBtn) headerInstallBtn.classList.toggle('hidden', isStandalone);
+      const badge = document.getElementById('app-standalone-badge');
+      if (badge) badge.classList.toggle('hidden', !isStandalone);
+    }
+
+    window.addEventListener('online', () => {
+      updateOfflineAndInstallUI();
+      showToast('Back online — syncing changes...');
+      if (typeof hasPendingCloudPush !== 'undefined' && hasPendingCloudPush && typeof manualCloudSync === 'function') {
+        manualCloudSync();
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      updateOfflineAndInstallUI();
+      showToast('Offline mode active — your data stays saved on this device.');
+    });
 
     function registerMobileAndDesktopPwa() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0d1511"/><rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#c9a452" stroke-opacity="0.7" stroke-width="18"/><path d="M128 144 L256 384 L384 144 L312 144 L256 268 L200 144 Z" fill="#23945a"/></svg>`;
-        const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
-
-        const manifestObj = {
-          name: 'Von Allocator — Budget Allocation for Vhon',
-          short_name: 'Von Allocator',
-          description: 'Debt-first weekly budget allocator, QRPh transfer scanner, and Firebase realtime sync for mobile & desktop.',
-          start_url: window.location.href.split('#')[0],
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#080c0a',
-          theme_color: '#080c0a',
-          icons: [
-            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        const manifestLink = document.getElementById('pwa-manifest-link');
-        if (manifestLink) manifestLink.setAttribute('href', manifestUrl);
-
-        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-          const swCode = `
-            const CACHE_NAME = 'von-allocator-v1';
-            self.addEventListener('install', (e) => { self.skipWaiting(); });
-            self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
-            self.addEventListener('fetch', (e) => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(
-                fetch(e.request).then((res) => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
-                  return res;
-                }).catch(() => caches.match(e.request))
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
+        updateOfflineAndInstallUI();
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' })
+            .then((reg) => {
+              if (reg && reg.update) reg.update().catch(() => {});
+            })
+            .catch(() => {});
         }
       } catch (e) {
-        console.warn('PWA manifest registration skipped:', e);
+        console.warn('PWA service worker registration skipped:', e);
       }
     }
 
@@ -21026,13 +22943,13 @@ npm run dist</div>
       deferredInstallPrompt = e;
       const label = document.getElementById('pkg-native-install-label');
       if (label) label.textContent = 'Install Native App Now (1-Click)';
+      updateOfflineAndInstallUI();
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      showToast('Von Allocator installed as an app!');
-      const badge = document.getElementById('app-standalone-badge');
-      if (badge) badge.classList.remove('hidden');
+      showToast('Von Allocator installed! You can now open it offline.');
+      updateOfflineAndInstallUI();
     });
 
     function openAppPackagerModal(tab = 'install') {

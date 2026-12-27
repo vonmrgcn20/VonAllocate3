@@ -608,6 +608,221 @@ async function startServer() {
     }
   });
 
+  app.post('/api/money-ai', async (req: Request, res: Response) => {
+    try {
+      const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+      const userQuestion = clampString(body.question, 600);
+      const businessNotes = clampString(body.businessNotes, 1500);
+      const rawSnapshot = body.snapshot && typeof body.snapshot === 'object'
+        ? (body.snapshot as Record<string, unknown>)
+        : {};
+
+      const safeSnapshot = {
+        todayISO: clampString(rawSnapshot.todayISO, 20) || new Date().toISOString().slice(0, 10),
+        totalActualBalance: clampNumber(rawSnapshot.totalActualBalance, -100000000, 100000000),
+        totalsByKind: {
+          cash: clampNumber(
+            (rawSnapshot.totalsByKind as Record<string, unknown> | undefined)?.cash,
+            -100000000,
+            100000000
+          ),
+          ewallet: clampNumber(
+            (rawSnapshot.totalsByKind as Record<string, unknown> | undefined)?.ewallet,
+            -100000000,
+            100000000
+          ),
+          bank: clampNumber(
+            (rawSnapshot.totalsByKind as Record<string, unknown> | undefined)?.bank,
+            -100000000,
+            100000000
+          ),
+        },
+        wallets: Array.isArray(rawSnapshot.wallets)
+          ? rawSnapshot.wallets.slice(0, 30).map((w) => {
+              const obj = w && typeof w === 'object' ? (w as Record<string, unknown>) : {};
+              return {
+                name: clampString(obj.name, 40),
+                kind: clampString(obj.kind, 16),
+                balance: clampNumber(obj.balance, -100000000, 100000000),
+              };
+            })
+          : [],
+        weekly: {
+          loggedIn: clampNumber((rawSnapshot.weekly as Record<string, unknown> | undefined)?.loggedIn),
+          loggedOut: clampNumber((rawSnapshot.weekly as Record<string, unknown> | undefined)?.loggedOut),
+          plannedBase: clampNumber((rawSnapshot.weekly as Record<string, unknown> | undefined)?.plannedBase),
+          plannedDebt: clampNumber((rawSnapshot.weekly as Record<string, unknown> | undefined)?.plannedDebt),
+          plannedFixed: clampNumber((rawSnapshot.weekly as Record<string, unknown> | undefined)?.plannedFixed),
+          foodBudget: clampNumber((rawSnapshot.weekly as Record<string, unknown> | undefined)?.foodBudget),
+          topCategories: Array.isArray((rawSnapshot.weekly as Record<string, unknown> | undefined)?.topCategories)
+            ? ((rawSnapshot.weekly as Record<string, unknown>).topCategories as unknown[]).slice(0, 10).map((c) => {
+                const obj = c && typeof c === 'object' ? (c as Record<string, unknown>) : {};
+                return {
+                  category: clampString(obj.category, 40),
+                  amount: clampNumber(obj.amount),
+                };
+              })
+            : [],
+        },
+        monthly: {
+          loggedIn: clampNumber((rawSnapshot.monthly as Record<string, unknown> | undefined)?.loggedIn),
+          loggedOut: clampNumber((rawSnapshot.monthly as Record<string, unknown> | undefined)?.loggedOut),
+        },
+        debtFreeGoalDate: clampString(rawSnapshot.debtFreeGoalDate, 20),
+        totalDebtRemaining: clampNumber(rawSnapshot.totalDebtRemaining),
+        activeDebts: Array.isArray(rawSnapshot.activeDebts)
+          ? rawSnapshot.activeDebts.slice(0, 20).map((d) => {
+              const obj = d && typeof d === 'object' ? (d as Record<string, unknown>) : {};
+              return {
+                label: clampString(obj.label, 80),
+                remaining: clampNumber(obj.remaining),
+                weeklyNeeded: clampNumber(obj.weeklyNeeded),
+                dueDate: clampString(obj.dueDate, 20),
+                billLabel: clampString(obj.billLabel, 30),
+              };
+            })
+          : [],
+      };
+
+      const defaultKnowledgeBase = [
+        'User known income & business profile (always remember and use when relevant):',
+        '- Sells small physical merch: keychains, pins, badges, and trinkets (needs restock/capital protection separate from personal spending).',
+        '- Accepts layout and graphic design services from Mama.',
+        '- Helps run / earn from Mama\'s business "JEMALY PRINT Signs & Services", which accepts any kind of printing services and outsources production to earn a profit margin (must ALWAYS protect supplier/outsource cost first before counting net profit).',
+        '- Goal: Stay disciplined with weekly allocation, avoid late debt fees, and become debt-free before graduation.',
+      ].join('\n');
+
+      const systemInstruction = [
+        'You are the practical Filipino-friendly personal money & side-business advisor inside Von Allocator.',
+        'Speak in clear, natural Taglish (concise, warm, encouraging, direct — never robotic or preachy).',
+        'Use exact Philippine Peso (₱) numbers grounded strictly in the provided financial snapshot.',
+        'Follow these practical rules:',
+        '1) Protect active debt bills (especially soonest due) first to avoid penalties.',
+        '2) Separate business/outsourcing capital (supplier payments for JEMALY PRINT Signs & Services, restock budget for keychains/pins/badges/trinkets) from personal spendable cash.',
+        '3) Recommend concrete, immediate actions the user can execute today with their actual Cash, E-Wallet, and Bank balances.',
+        '4) Never invent balances or debts that are not in the snapshot.',
+        defaultKnowledgeBase,
+        businessNotes ? `Additional user notes:\n${businessNotes}` : '',
+      ].filter(Boolean).join('\n');
+
+      const prompt = [
+        'USER FINANCIAL SNAPSHOT (PHP):',
+        JSON.stringify(safeSnapshot, null, 2),
+        '',
+        userQuestion
+          ? `USER QUESTION: ${userQuestion}`
+          : 'Give a crisp, actionable recommendation on what I should do with my actual money right now across debts, essentials, business/outsourcing capital (keychains/pins/badges/trinkets, layout services, and JEMALY PRINT Signs & Services), and savings.',
+      ].join('\n');
+
+      const ai = createGeminiClient();
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        input: prompt,
+        system_instruction: systemInstruction,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              summary: {
+                type: 'string',
+                description: '1-2 concise sentences summarizing their current money health and #1 priority in natural Taglish.',
+              },
+              recommendations: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    title: { type: 'string' },
+                    action: { type: 'string' },
+                    amountHint: { type: 'string' },
+                  },
+                  required: ['title', 'action'],
+                },
+              },
+              businessTip: {
+                type: 'string',
+                description: '1 practical tip tailored to their merch (keychains/pins/badges/trinkets), design services, or JEMALY PRINT Signs & Services outsourcing.',
+              },
+              suggestedSplit: {
+                type: 'object',
+                properties: {
+                  debts: { type: 'number' },
+                  essentials: { type: 'number' },
+                  businessCapital: { type: 'number' },
+                  savingsGoals: { type: 'number' },
+                },
+                required: ['debts', 'essentials', 'businessCapital', 'savingsGoals'],
+              },
+            },
+            required: ['summary', 'recommendations', 'businessTip', 'suggestedSplit'],
+          },
+        },
+      });
+
+      const rawText = (interaction.output_text ?? '{}').trim();
+      let parsed: Record<string, unknown> = {};
+      try {
+        parsed = JSON.parse(rawText) as Record<string, unknown>;
+      } catch {
+        parsed = {
+          summary: rawText.slice(0, 320) || 'Keep prioritizing active debt bills, business capital, and daily essentials.',
+          recommendations: [],
+          businessTip: 'Ihiwalay agad ang supplier cost sa JEMALY PRINT at restock fund ng keychains/pins bago maglaan ng personal spending.',
+          suggestedSplit: { debts: 0, essentials: 0, businessCapital: 0, savingsGoals: 0 },
+        };
+      }
+
+      const recs = Array.isArray(parsed.recommendations)
+        ? parsed.recommendations.slice(0, 5).map((r) => {
+            const obj = r && typeof r === 'object' ? (r as Record<string, unknown>) : {};
+            return {
+              title: clampString(obj.title, 80),
+              action: clampString(obj.action, 260),
+              amountHint: clampString(obj.amountHint, 50),
+            };
+          }).filter((r) => r.title && r.action)
+        : [];
+
+      const rawSplit = parsed.suggestedSplit && typeof parsed.suggestedSplit === 'object'
+        ? (parsed.suggestedSplit as Record<string, unknown>)
+        : {};
+
+      res.json({
+        summary: clampString(parsed.summary, 420),
+        recommendations: recs,
+        businessTip: clampString(parsed.businessTip, 320),
+        suggestedSplit: {
+          debts: clampNumber(rawSplit.debts),
+          essentials: clampNumber(rawSplit.essentials),
+          businessCapital: clampNumber(rawSplit.businessCapital),
+          savingsGoals: clampNumber(rawSplit.savingsGoals),
+        },
+        generatedAt: Date.now(),
+      });
+    } catch (err) {
+      const errorObj = err as Error & { status?: number; statusCode?: number };
+      const status = errorObj.statusCode || errorObj.status || 500;
+      const msg = errorObj.message || 'Failed to generate AI money recommendation.';
+      console.error('Money AI API error:', msg);
+      if (status === 403 || status === 400 || msg.includes('API_KEY_INVALID') || msg.includes('PERMISSION_DENIED')) {
+        res.status(403).json({
+          error: 'Gemini API key validation failed. Check your API key in Settings > Secrets.',
+        });
+        return;
+      }
+      if (status === 429 || msg.includes('RESOURCE_EXHAUSTED')) {
+        res.status(429).json({
+          error: 'Gemini rate limit reached. Please wait a moment and try again.',
+        });
+        return;
+      }
+      res.status(status >= 400 && status < 600 ? status : 500).json({ error: msg });
+    }
+  });
+
   const isProd = process.env.NODE_ENV === 'production';
   const distDir = path.resolve(__dirname, 'dist');
 
